@@ -1,0 +1,87 @@
+@extends('admin.layout')
+
+@php($editing = $organization->exists)
+
+@section('title', $editing ? $organization->name : 'Yeni firma')
+
+@section('content')
+    <div class="head">
+        <div>
+            <a href="{{ route('panel.organizations.index') }}" class="muted" style="text-decoration: none;">← Firmalar</a>
+            <h1 style="margin-top: 6px;">{{ $editing ? $organization->name : 'Yeni firma' }}</h1>
+        </div>
+        @if ($editing && $organization->isActive())
+            <a href="{{ $organization->url('/giris') }}" target="_blank" rel="noopener" class="btn ghost">Çalışma alanını aç ↗</a>
+        @endif
+    </div>
+
+    <div class="card">
+        <h2>Firma bilgileri</h2>
+        <form method="POST" action="{{ $editing ? route('panel.organizations.update', $organization) : route('panel.organizations.store') }}">
+            @csrf
+            @if ($editing) @method('PUT') @endif
+
+            <div class="row">
+                <div class="field">
+                    <label for="name">Firma adı</label>
+                    <input id="name" name="name" type="text" value="{{ old('name', $organization->name) }}" required maxlength="120">
+                    @error('name') <div class="err">{{ $message }}</div> @enderror
+                </div>
+                <div class="field">
+                    <label for="subdomain">Alt alan adı</label>
+                    <div class="suffix">
+                        <input id="subdomain" name="subdomain" type="text" value="{{ old('subdomain', $organization->subdomain) }}" required maxlength="30" autocomplete="off">
+                        <span>.{{ config('platform.domain') }}</span>
+                    </div>
+                    @error('subdomain') <div class="err">{{ $message }}</div> @enderror
+                    @if ($editing)
+                        <div class="hint">Değiştirilirse firmanın eski adresi çalışmaz ve kullanıcıların yeniden giriş yapması gerekir.</div>
+                    @else
+                        <div class="hint">3-30 karakter; küçük harf, rakam ve tire.</div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label for="user_capacity">Kullanıcı kapasitesi</label>
+                    <input id="user_capacity" name="user_capacity" type="number" min="1" max="10000" value="{{ old('user_capacity', $organization->user_capacity) }}" required>
+                    @error('user_capacity') <div class="err">{{ $message }}</div> @enderror
+                </div>
+                <div class="field">
+                    <label for="status">Durum</label>
+                    <select id="status" name="status">
+                        <option value="active" @selected(old('status', $organization->status) === 'active')>Aktif</option>
+                        <option value="suspended" @selected(old('status', $organization->status) === 'suspended')>Askıda (kimse giriş yapamaz)</option>
+                    </select>
+                    @error('status') <div class="err">{{ $message }}</div> @enderror
+                </div>
+            </div>
+
+            <button type="submit" class="btn">{{ $editing ? 'Kaydet' : 'Firmayı oluştur' }}</button>
+        </form>
+    </div>
+
+    @if ($editing)
+        <div class="card">
+            <h2>Üyeler</h2>
+            @if ($members->isEmpty())
+                <p class="muted">Bu firmada henüz üye yok. Sahip daveti bir sonraki adımda (Core 3) eklenecek.</p>
+            @else
+                <table>
+                    <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach ($members as $m)
+                            <tr>
+                                <td>{{ $m->user->name }}</td>
+                                <td class="muted">{{ $m->user->email }}</td>
+                                <td>{{ $m->roleLabel() }}</td>
+                                <td><span class="pill {{ $m->isActive() ? 'active' : 'suspended' }}">{{ $m->isActive() ? 'Aktif' : 'Kapalı' }}</span></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </div>
+    @endif
+@endsection

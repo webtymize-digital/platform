@@ -1,5 +1,8 @@
 <?php
 
+use App\Admin\Http\Controllers\AdminLoginController;
+use App\Admin\Http\Controllers\OrganizationController;
+use App\Admin\Http\Middleware\AuthenticateAdmin;
 use App\Core\Authentication\Http\LoginController;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Core\Tenancy\EnsureOrganizationMember;
@@ -8,12 +11,24 @@ use Illuminate\Support\Facades\Route;
 
 $domain = config('platform.domain');
 
-// ── Webtymize yönetim paneli: panel.<domain> (Core 2'de doldurulacak) ──
+// ── Webtymize yönetim paneli: panel.<domain> (ayrı hesaplar, "admin" guard'ı) ──
 Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function () {
-    Route::get('/', fn () => view('core.panel-home'))->name('panel.home');
+    Route::get('/giris', [AdminLoginController::class, 'show'])->name('panel.login');
+    Route::post('/giris', [AdminLoginController::class, 'store'])->name('panel.login.store');
+    Route::post('/cikis', [AdminLoginController::class, 'destroy'])->name('panel.logout');
+
+    Route::middleware(AuthenticateAdmin::class)->group(function () {
+        Route::get('/', fn () => redirect()->route('panel.organizations.index'))->name('panel.home');
+
+        Route::get('/firmalar', [OrganizationController::class, 'index'])->name('panel.organizations.index');
+        Route::get('/firmalar/yeni', [OrganizationController::class, 'create'])->name('panel.organizations.create');
+        Route::post('/firmalar', [OrganizationController::class, 'store'])->name('panel.organizations.store');
+        Route::get('/firmalar/{organization}', [OrganizationController::class, 'edit'])->whereNumber('organization')->name('panel.organizations.edit');
+        Route::put('/firmalar/{organization}', [OrganizationController::class, 'update'])->whereNumber('organization')->name('panel.organizations.update');
+    });
 });
 
-// ── Müşteri çalışma alanı: <firma>.<domain> ──
+// ── Müşteri çalışma alanı: <firma>.<domain> ("web" guard'ı) ──
 Route::domain('{organization}.'.$domain)
     ->middleware(ResolveOrganization::class)
     ->group(function () {
@@ -23,7 +38,7 @@ Route::domain('{organization}.'.$domain)
         Route::post('/cikis', [LoginController::class, 'destroy'])->name('logout');
 
         // Giriş gerektiren sayfalar: yalnızca bu firmanın aktif üyeleri
-        Route::middleware(['auth', EnsureOrganizationMember::class])->group(function () {
+        Route::middleware(['auth:web', EnsureOrganizationMember::class])->group(function () {
             Route::get('/', fn (CurrentOrganization $current) => view('core.home', [
                 'organization' => $current->getOrFail(),
                 'membership' => $current->membership(),

@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="card">
-        <h1>Hoş geldiniz, {{ auth()->user()->name }}</h1>
+        <h1>Hoş geldiniz, {{ auth('web')->user()->name }}</h1>
         <p><strong>{{ $organization->name }}</strong> çalışma alanındasınız · Rolünüz: {{ $membership->roleLabel() }}</p>
         <span class="badge">Core 1 · giriş ve oturum çalışıyor</span>
 

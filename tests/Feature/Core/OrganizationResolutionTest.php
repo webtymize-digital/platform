@@ -48,7 +48,10 @@ class OrganizationResolutionTest extends TestCase
 
     public function test_panel_adresi_firma_olarak_cozumlenmez(): void
     {
-        $this->get($this->url(config('platform.panel_subdomain')))->assertOk()->assertSee('Yönetim Paneli');
+        // panel.<domain> bir firma değildir: firma girişine değil, panelin kendi girişine gider
+        $panel = config('platform.panel_subdomain');
+        $this->get($this->url($panel))->assertRedirect($this->url($panel, '/giris'));
+        $this->get($this->url($panel, '/giris'))->assertOk()->assertSee('Webtymize Yönetim Paneli');
     }
 
     public function test_alt_alan_adi_kurallari(): void

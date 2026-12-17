@@ -22,7 +22,7 @@ class LoginController
 
     public function show(): View|RedirectResponse
     {
-        if (Auth::check()) {
+        if (Auth::guard('web')->check()) {
             return redirect()->route('workspace.home');
         }
 
@@ -55,7 +55,7 @@ class LoginController
         }
 
         RateLimiter::clear($key);
-        Auth::login($user, $request->boolean('remember'));
+        Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $request->session()->put(self::SESSION_KEY, $organization->getKey());
 
@@ -64,7 +64,7 @@ class LoginController
 
     public function destroy(Request $request): RedirectResponse
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

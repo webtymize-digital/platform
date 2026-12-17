@@ -19,13 +19,13 @@ class EnsureOrganizationMember
     public function handle(Request $request, Closure $next): Response
     {
         $organization = $this->current->getOrFail();
-        $user = $request->user();
+        $user = Auth::guard('web')->user();
 
         $sameOrganization = (int) $request->session()->get(LoginController::SESSION_KEY) === $organization->getKey();
         $membership = $user?->activeMembershipIn($organization);
 
         if (! $user || ! $sameOrganization || ! $membership) {
-            Auth::logout();
+            Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
