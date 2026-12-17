@@ -11,10 +11,14 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Adresin alt alan adından firmayı bulur: abc.webtymize.com → "abc".
  * Firma yoksa 404, askıdaysa 403 döner; hiçbir firma verisi okunmaz.
+ * Firma bulunursa istek boyunca veritabanı da o firmaya kilitlenir (RLS).
  */
 class ResolveOrganization
 {
-    public function __construct(private CurrentOrganization $current) {}
+    public function __construct(
+        private CurrentOrganization $current,
+        private DatabaseContext $database,
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -35,7 +39,14 @@ class ResolveOrganization
         // Rota tanımındaki {organization} parametresi controller'lara iletilmesin
         $request->route()?->forgetParameter('organization');
 
-        return $next($request);
+        // Veritabanı oturumunu bu firmaya kilitle (RLS); istek bitince geri al
+        $this->database->enter($organization->getKey());
+
+        try {
+            return $next($request);
+        } finally {
+            $this->database->leave();
+        }
     }
 
     private function subdomainOf(string $host): ?string

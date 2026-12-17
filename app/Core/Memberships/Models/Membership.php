@@ -2,7 +2,7 @@
 
 namespace App\Core\Memberships\Models;
 
-use App\Core\Organizations\Models\Organization;
+use App\Core\Tenancy\BelongsToOrganization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Bir kullanıcının bir firmadaki üyeliği ve firma rolü. */
 class Membership extends Model
 {
+    use BelongsToOrganization;
+
     public const ROLE_OWNER = 'owner';
     public const ROLE_ADMIN = 'admin';
     public const ROLE_MEMBER = 'member';
@@ -24,11 +26,6 @@ class Membership extends Model
     ];
 
     protected $fillable = ['organization_id', 'user_id', 'role', 'status'];
-
-    public function organization(): BelongsTo
-    {
-        return $this->belongsTo(Organization::class);
-    }
 
     public function user(): BelongsTo
     {

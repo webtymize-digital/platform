@@ -14,4 +14,8 @@ return [
         'interview', 'portal', 'pass', 'academy', 'hrm', 'crm', 'sign', 'cool', 'kb', 'destek',
         'blog', 'docs', 'status', 'test', 'demo', 'staging', 'dev',
     ],
+
+    // Firma isteklerinde veritabanı sorgularının çalıştığı kısıtlı PostgreSQL rolü.
+    // Bu rol süper kullanıcı değildir ve tablo sahibi değildir: RLS kuralları ona her zaman uygulanır.
+    'tenant_db_role' => env('PLATFORM_TENANT_DB_ROLE', 'platform_app'),
 ];
