@@ -1,0 +1,69 @@
+<?php
+
+namespace Tests\Feature\Core;
+
+use App\Core\Organizations\Models\Organization;
+use App\Core\Organizations\Rules\ValidSubdomain;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Validator;
+use Tests\TestCase;
+
+class OrganizationResolutionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function url(string $subdomain, string $path = '/'): string
+    {
+        return 'http://'.$subdomain.'.'.config('platform.domain').$path;
+    }
+
+    public function test_firma_kendi_alt_alan_adindan_acilir(): void
+    {
+        Organization::create(['name' => 'ABC Ltd', 'subdomain' => 'abc']);
+        Organization::create(['name' => 'XYZ AŞ', 'subdomain' => 'xyz']);
+
+        $this->get($this->url('abc'))->assertOk()->assertSee('ABC Ltd')->assertDontSee('XYZ AŞ');
+        $this->get($this->url('xyz'))->assertOk()->assertSee('XYZ AŞ')->assertDontSee('ABC Ltd');
+    }
+
+    public function test_olmayan_firma_404_doner(): void
+    {
+        $this->get($this->url('yokboyle'))->assertNotFound();
+    }
+
+    public function test_askidaki_firma_403_doner(): void
+    {
+        Organization::create(['name' => 'Askıda', 'subdomain' => 'askida', 'status' => Organization::STATUS_SUSPENDED]);
+
+        $this->get($this->url('askida'))->assertForbidden();
+    }
+
+    public function test_iki_seviyeli_alt_alan_adi_kabul_edilmez(): void
+    {
+        Organization::create(['name' => 'ABC Ltd', 'subdomain' => 'abc']);
+
+        $this->get($this->url('x.abc'))->assertNotFound();
+    }
+
+    public function test_panel_adresi_firma_olarak_cozumlenmez(): void
+    {
+        $this->get($this->url(config('platform.panel_subdomain')))->assertOk()->assertSee('Yönetim Paneli');
+    }
+
+    public function test_alt_alan_adi_kurallari(): void
+    {
+        $valid = fn (string $s) => Validator::make(['s' => $s], ['s' => [new ValidSubdomain]])->passes();
+
+        $this->assertTrue($valid('abc'));
+        $this->assertTrue($valid('abc-firma2'));
+        $this->assertFalse($valid('ab'));            // çok kısa
+        $this->assertFalse($valid('-abc'));          // tireyle başlıyor
+        $this->assertFalse($valid('abc-'));          // tireyle bitiyor
+        $this->assertFalse($valid('a--b'));          // çift tire
+        $this->assertFalse($valid('ABC'));           // büyük harf
+        $this->assertFalse($valid('şirket'));        // Türkçe karakter
+        $this->assertFalse($valid('panel'));         // yasaklı
+        $this->assertFalse($valid('interview'));     // yasaklı
+        $this->assertFalse($valid(str_repeat('a', 31))); // çok uzun
+    }
+}
