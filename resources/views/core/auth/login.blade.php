@@ -8,6 +8,10 @@
         <h1>Giriş yap</h1>
         <p style="margin-bottom: 20px;">{{ $organization->name }} çalışma alanına giriş yapın.</p>
 
+        @if (session('status'))
+            <p style="background:#e3f4ea;color:#1e7d4f;padding:12px 14px;border-radius:8px;margin:0 0 16px;font-size:14px;">{{ session('status') }}</p>
+        @endif
+
         <form method="POST" action="{{ route('login.store') }}">
             @csrf
             <label for="email" style="display:block;font-weight:600;margin-bottom:6px;">E-posta</label>
@@ -31,5 +35,6 @@
                 Giriş yap
             </button>
         </form>
+        <p style="margin: 16px 0 0; font-size: 14px; text-align: center;"><a href="{{ route('password.request') }}" style="color: var(--primary);">Şifremi unuttum</a></p>
     </div>
 @endsection

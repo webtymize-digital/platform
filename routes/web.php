@@ -8,6 +8,8 @@ use App\Admin\Http\Controllers\SubscriptionController;
 use App\Admin\Http\Middleware\AuthenticateAdmin;
 use App\Core\Audit\Http\AuditLogController;
 use App\Core\Authentication\Http\LoginController;
+use App\Core\Authentication\Http\PasswordResetController;
+use App\Core\Authentication\Http\ProfileController;
 use App\Core\Http\WorkspaceHomeController;
 use App\Core\Memberships\Http\AcceptInvitationController;
 use App\Core\Files\Http\FileController;
@@ -54,6 +56,12 @@ Route::domain('{organization}.'.$domain)
         Route::post('/giris', [LoginController::class, 'store'])->name('login.store');
         Route::post('/cikis', [LoginController::class, 'destroy'])->name('logout');
 
+        // Şifremi unuttum / yeni şifre (giriş gerektirmez)
+        Route::get('/sifremi-unuttum', [PasswordResetController::class, 'request'])->name('password.request');
+        Route::post('/sifremi-unuttum', [PasswordResetController::class, 'send'])->name('password.email');
+        Route::get('/sifre-sifirla/{token}', [PasswordResetController::class, 'edit'])->where('token', '[A-Za-z0-9]{20,128}')->name('password.reset');
+        Route::post('/sifre-sifirla', [PasswordResetController::class, 'update'])->name('password.update');
+
         // Firma logosu (giriş sayfasında da görünür; yalnızca bu firmanın logosu)
         Route::get('/marka/logo', [SettingsController::class, 'logo'])->name('branding.logo');
 
@@ -77,6 +85,11 @@ Route::domain('{organization}.'.$domain)
             Route::put('/ayarlar', [SettingsController::class, 'update'])->name('settings.update');
             Route::post('/ayarlar/logo', [SettingsController::class, 'uploadLogo'])->name('settings.logo.upload');
             Route::delete('/ayarlar/logo', [SettingsController::class, 'removeLogo'])->name('settings.logo.remove');
+
+            // Profil ve hesap (herkes, yalnızca kendi hesabı)
+            Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+            Route::put('/profil', [ProfileController::class, 'updateName'])->name('profile.update');
+            Route::put('/profil/sifre', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
             // Bildirimler (her kullanıcı yalnızca kendi bildirimlerini, yalnızca bu firmada görür)
             Route::get('/bildirimler', [NotificationController::class, 'index'])->name('notifications.index');
