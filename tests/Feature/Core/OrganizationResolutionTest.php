@@ -22,20 +22,21 @@ class OrganizationResolutionTest extends TestCase
         Organization::create(['name' => 'ABC Ltd', 'subdomain' => 'abc']);
         Organization::create(['name' => 'XYZ AŞ', 'subdomain' => 'xyz']);
 
-        $this->get($this->url('abc'))->assertOk()->assertSee('ABC Ltd')->assertDontSee('XYZ AŞ');
-        $this->get($this->url('xyz'))->assertOk()->assertSee('XYZ AŞ')->assertDontSee('ABC Ltd');
+        // Giriş sayfası firmanın kendi adıyla açılır
+        $this->get($this->url('abc', '/giris'))->assertOk()->assertSee('ABC Ltd')->assertDontSee('XYZ AŞ');
+        $this->get($this->url('xyz', '/giris'))->assertOk()->assertSee('XYZ AŞ')->assertDontSee('ABC Ltd');
     }
 
     public function test_olmayan_firma_404_doner(): void
     {
-        $this->get($this->url('yokboyle'))->assertNotFound();
+        $this->get($this->url('yokboyle', '/giris'))->assertNotFound();
     }
 
     public function test_askidaki_firma_403_doner(): void
     {
         Organization::create(['name' => 'Askıda', 'subdomain' => 'askida', 'status' => Organization::STATUS_SUSPENDED]);
 
-        $this->get($this->url('askida'))->assertForbidden();
+        $this->get($this->url('askida', '/giris'))->assertForbidden();
     }
 
     public function test_iki_seviyeli_alt_alan_adi_kabul_edilmez(): void

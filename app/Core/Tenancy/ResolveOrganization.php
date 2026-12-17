@@ -5,6 +5,7 @@ namespace App\Core\Tenancy;
 use App\Core\Organizations\Models\Organization;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -27,6 +28,9 @@ class ResolveOrganization
         abort_unless($organization->isActive(), 403, 'Bu çalışma alanı şu anda kullanıma kapalı.');
 
         $this->current->set($organization);
+
+        // route('login') gibi adresler otomatik olarak bu firmanın alt alan adıyla üretilsin
+        URL::defaults(['organization' => $organization->subdomain]);
 
         // Rota tanımındaki {organization} parametresi controller'lara iletilmesin
         $request->route()?->forgetParameter('organization');
