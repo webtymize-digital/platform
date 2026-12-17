@@ -25,11 +25,13 @@ class Organization extends Model
         return $this->status === self::STATUS_ACTIVE;
     }
 
-    /** Firmanın tam adresi, ör. https://abc.webtymize.com */
+    /** Firmanın tam adresi, ör. https://abc.webtymize.com (yerelde APP_URL'deki port da eklenir: :8000) */
     public function url(string $path = '/'): string
     {
-        $scheme = parse_url(config('app.url'), PHP_URL_SCHEME) ?: 'https';
+        $app = parse_url((string) config('app.url'));
+        $scheme = $app['scheme'] ?? 'https';
+        $port = isset($app['port']) ? ':'.$app['port'] : '';
 
-        return $scheme.'://'.$this->subdomain.'.'.config('platform.domain').'/'.ltrim($path, '/');
+        return $scheme.'://'.$this->subdomain.'.'.config('platform.domain').$port.'/'.ltrim($path, '/');
     }
 }

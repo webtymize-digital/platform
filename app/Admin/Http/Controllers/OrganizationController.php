@@ -2,6 +2,8 @@
 
 namespace App\Admin\Http\Controllers;
 
+use App\Core\Memberships\InvitationService;
+use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
 use App\Core\Organizations\Models\Organization;
 use App\Core\Organizations\Rules\ValidSubdomain;
@@ -43,12 +45,19 @@ class OrganizationController
         return view('admin.organizations.form', ['organization' => new Organization(['status' => 'active', 'user_capacity' => 5])]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, InvitationService $invitations): RedirectResponse
     {
-        $organization = Organization::create($this->validated($request));
+        $data = $this->validated($request, null, [
+            'owner_email' => ['required', 'email', 'max:254'],
+        ]);
+        $ownerEmail = $data['owner_email'];
+        unset($data['owner_email']);
+
+        $organization = Organization::create($data);
+        $invitations->invite($organization, $ownerEmail, Membership::ROLE_OWNER, ['invited_by_admin_id' => $request->user('admin')->id]);
 
         return redirect()->route('panel.organizations.edit', $organization)
-            ->with('status', 'Firma oluşturuldu: '.$organization->subdomain.'.'.config('platform.domain'));
+            ->with('status', 'Firma oluşturuldu ve '.$ownerEmail.' adresine sahip daveti gönderildi.');
     }
 
     public function edit(Organization $organization): View
@@ -59,7 +68,12 @@ class OrganizationController
             ->orderByRaw("case role when 'owner' then 0 when 'admin' then 1 else 2 end")
             ->get();
 
-        return view('admin.organizations.form', compact('organization', 'members'));
+        $invitations = Invitation::withoutGlobalScope(OrganizationScope::class)
+            ->where('organization_id', $organization->id)
+            ->latest('id')
+            ->get();
+
+        return view('admin.organizations.form', compact('organization', 'members', 'invitations'));
     }
 
     public function update(Request $request, Organization $organization): RedirectResponse
@@ -69,11 +83,14 @@ class OrganizationController
         return redirect()->route('panel.organizations.edit', $organization)->with('status', 'Değişiklikler kaydedildi.');
     }
 
-    private function validated(Request $request, ?Organization $organization = null): array
+    private function validated(Request $request, ?Organization $organization = null, array $extraRules = []): array
     {
         $request->merge(['subdomain' => Str::lower(trim((string) $request->input('subdomain')))]);
+        if ($request->has('owner_email')) {
+            $request->merge(['owner_email' => Str::lower(trim((string) $request->input('owner_email')))]);
+        }
 
-        return $request->validate([
+        return $request->validate($extraRules + [
             'name' => ['required', 'string', 'max:120'],
             'subdomain' => ['required', 'string', new ValidSubdomain, Rule::unique('organizations', 'subdomain')->ignore($organization?->id)],
             'user_capacity' => ['required', 'integer', 'min:1', 'max:10000'],
@@ -81,7 +98,7 @@ class OrganizationController
         ], [
             'subdomain.unique' => 'Bu alt alan adı başka bir firmada kullanılıyor.',
         ], [
-            'name' => 'firma adı', 'subdomain' => 'alt alan adı', 'user_capacity' => 'kullanıcı kapasitesi', 'status' => 'durum',
+            'name' => 'firma adı', 'subdomain' => 'alt alan adı', 'owner_email' => 'sahip e-postası', 'user_capacity' => 'kullanıcı kapasitesi', 'status' => 'durum',
         ]);
     }
 }

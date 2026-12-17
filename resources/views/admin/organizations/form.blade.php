@@ -42,6 +42,15 @@
                 </div>
             </div>
 
+            @unless ($editing)
+                <div class="field">
+                    <label for="owner_email">Sahip e-postası</label>
+                    <input id="owner_email" name="owner_email" type="email" value="{{ old('owner_email') }}" required maxlength="254">
+                    @error('owner_email') <div class="err">{{ $message }}</div> @enderror
+                    <div class="hint">Firma oluşturulunca bu adrese, şifresini belirleyip giriş yapabileceği bir davet bağlantısı gönderilir (7 gün geçerli).</div>
+                </div>
+            @endunless
+
             <div class="row">
                 <div class="field">
                     <label for="user_capacity">Kullanıcı kapasitesi</label>
@@ -64,9 +73,45 @@
 
     @if ($editing)
         <div class="card">
+            <h2>Davetler</h2>
+            @if ($invitations->isNotEmpty())
+                <table style="margin-bottom: 18px;">
+                    <thead><tr><th>E-posta</th><th>Rol</th><th>Durum</th><th>Geçerlilik</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach ($invitations as $inv)
+                            <tr>
+                                <td>{{ $inv->email }}</td>
+                                <td>{{ $inv->roleLabel() }}</td>
+                                <td><span class="pill {{ $inv->isPending() ? 'active' : ($inv->isAccepted() ? '' : 'suspended') }}">{{ $inv->statusLabel() }}</span></td>
+                                <td class="muted">{{ $inv->isAccepted() ? $inv->accepted_at->format('d.m.Y') : $inv->expires_at?->format('d.m.Y H:i') }}</td>
+                                <td style="text-align: right;">
+                                    @unless ($inv->isAccepted())
+                                        <form method="POST" action="{{ route('panel.invitations.resend', [$organization, $inv->id]) }}">
+                                            @csrf
+                                            <button type="submit" class="btn ghost" style="padding: 6px 12px;">Yeniden gönder</button>
+                                        </form>
+                                    @endunless
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+
+            <form method="POST" action="{{ route('panel.invitations.store', $organization) }}" style="display: flex; gap: 10px; align-items: flex-start;">
+                @csrf
+                <div style="flex: 1;">
+                    <input name="email" type="email" placeholder="sahip@firma.com" value="{{ old('email') }}" required maxlength="254">
+                    @error('email') <div class="err">{{ $message }}</div> @enderror
+                </div>
+                <button type="submit" class="btn">Sahip daveti gönder</button>
+            </form>
+        </div>
+
+        <div class="card">
             <h2>Üyeler</h2>
             @if ($members->isEmpty())
-                <p class="muted">Bu firmada henüz üye yok. Sahip daveti bir sonraki adımda (Core 3) eklenecek.</p>
+                <p class="muted">Bu firmada henüz üye yok. Sahip daveti kabul edildiğinde burada görünür.</p>
             @else
                 <table>
                     <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>Durum</th></tr></thead>

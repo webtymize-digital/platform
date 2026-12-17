@@ -1,9 +1,11 @@
 <?php
 
 use App\Admin\Http\Controllers\AdminLoginController;
+use App\Admin\Http\Controllers\InvitationController;
 use App\Admin\Http\Controllers\OrganizationController;
 use App\Admin\Http\Middleware\AuthenticateAdmin;
 use App\Core\Authentication\Http\LoginController;
+use App\Core\Memberships\Http\AcceptInvitationController;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Core\Tenancy\EnsureOrganizationMember;
 use App\Core\Tenancy\ResolveOrganization;
@@ -25,6 +27,10 @@ Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function ()
         Route::post('/firmalar', [OrganizationController::class, 'store'])->name('panel.organizations.store');
         Route::get('/firmalar/{organization}', [OrganizationController::class, 'edit'])->whereNumber('organization')->name('panel.organizations.edit');
         Route::put('/firmalar/{organization}', [OrganizationController::class, 'update'])->whereNumber('organization')->name('panel.organizations.update');
+
+        Route::post('/firmalar/{organization}/davetler', [InvitationController::class, 'store'])->whereNumber('organization')->name('panel.invitations.store');
+        Route::post('/firmalar/{organization}/davetler/{invitation}/yeniden-gonder', [InvitationController::class, 'resend'])
+            ->whereNumber(['organization', 'invitation'])->name('panel.invitations.resend');
     });
 });
 
@@ -36,6 +42,10 @@ Route::domain('{organization}.'.$domain)
         Route::get('/giris', [LoginController::class, 'show'])->name('login');
         Route::post('/giris', [LoginController::class, 'store'])->name('login.store');
         Route::post('/cikis', [LoginController::class, 'destroy'])->name('logout');
+
+        // Davet kabulü (giriş gerektirmez; kod tek kullanımlık ve süreli)
+        Route::get('/davet/{token}', [AcceptInvitationController::class, 'show'])->where('token', '[A-Za-z0-9]{64}')->name('invitation.show');
+        Route::post('/davet/{token}', [AcceptInvitationController::class, 'accept'])->where('token', '[A-Za-z0-9]{64}')->name('invitation.accept');
 
         // Giriş gerektiren sayfalar: yalnızca bu firmanın aktif üyeleri
         Route::middleware(['auth:web', EnsureOrganizationMember::class])->group(function () {

@@ -7,6 +7,7 @@ use App\Core\Memberships\Models\Membership;
 use App\Core\Organizations\Models\Organization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class PanelTest extends TestCase
@@ -18,6 +19,7 @@ class PanelTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Mail::fake();
 
         $this->admin = AdminUser::create(['name' => 'Panel Yöneticisi', 'email' => 'yonetici@webtymize.test', 'password' => 'cok-gizli-sifre']);
     }
@@ -91,7 +93,7 @@ class PanelTest extends TestCase
     public function test_firma_olusturulur(): void
     {
         $this->actingAs($this->admin, 'admin')
-            ->post($this->panel('/firmalar'), ['name' => 'Yeni Firma', 'subdomain' => ' YeniFirma ', 'user_capacity' => 10, 'status' => 'active'])
+            ->post($this->panel('/firmalar'), ['name' => 'Yeni Firma', 'subdomain' => ' YeniFirma ', 'user_capacity' => 10, 'status' => 'active', 'owner_email' => 'sahip@yenifirma.com'])
             ->assertSessionHasNoErrors();
 
         $org = Organization::where('subdomain', 'yenifirma')->firstOrFail();
@@ -107,7 +109,7 @@ class PanelTest extends TestCase
         $this->actingAs($this->admin, 'admin');
 
         foreach (['panel', 'interview', 'mevcut', 'ab', '-tire', 'Türkçe'] as $subdomain) {
-            $this->post($this->panel('/firmalar'), ['name' => 'X', 'subdomain' => $subdomain, 'user_capacity' => 5, 'status' => 'active'])
+            $this->post($this->panel('/firmalar'), ['name' => 'X', 'subdomain' => $subdomain, 'user_capacity' => 5, 'status' => 'active', 'owner_email' => 'x@test.com'])
                 ->assertSessionHasErrors('subdomain');
         }
 
