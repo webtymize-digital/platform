@@ -6,6 +6,7 @@ use App\Admin\Http\Controllers\OrganizationController;
 use App\Admin\Http\Middleware\AuthenticateAdmin;
 use App\Core\Authentication\Http\LoginController;
 use App\Core\Memberships\Http\AcceptInvitationController;
+use App\Core\Memberships\Http\MemberController;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Core\Tenancy\EnsureOrganizationMember;
 use App\Core\Tenancy\ResolveOrganization;
@@ -53,6 +54,14 @@ Route::domain('{organization}.'.$domain)
                 'organization' => $current->getOrFail(),
                 'membership' => $current->membership(),
             ]))->name('workspace.home');
+
+            // Kullanıcı yönetimi (Sahip ve Yönetici; yetkiler MemberPolicy'de)
+            Route::get('/kullanicilar', [MemberController::class, 'index'])->name('members.index');
+            Route::post('/kullanicilar/davet', [MemberController::class, 'invite'])->name('members.invite');
+            Route::put('/kullanicilar/{membership}/rol', [MemberController::class, 'updateRole'])->whereNumber('membership')->name('members.role');
+            Route::post('/kullanicilar/{membership}/durum', [MemberController::class, 'toggleStatus'])->whereNumber('membership')->name('members.status');
+            Route::post('/kullanicilar/davetler/{invitation}/yeniden-gonder', [MemberController::class, 'resendInvitation'])->whereNumber('invitation')->name('members.invitations.resend');
+            Route::delete('/kullanicilar/davetler/{invitation}', [MemberController::class, 'cancelInvitation'])->whereNumber('invitation')->name('members.invitations.cancel');
         });
     });
 

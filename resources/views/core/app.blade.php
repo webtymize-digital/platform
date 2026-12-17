@@ -1,0 +1,80 @@
+{{-- Giriş yapılmış firma sayfaları için ortak düzen (üst menü + içerik) --}}
+@php
+    $currentOrg = app(\App\Core\Tenancy\CurrentOrganization::class);
+    $org = $currentOrg->get();
+    $me = $currentOrg->membership();
+    $authUser = auth('web')->user();
+    $canMembers = $authUser && \Illuminate\Support\Facades\Gate::forUser($authUser)->allows('members.view');
+@endphp
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', $org?->name ?? 'Webtymize')</title>
+    <style>
+        :root { --primary: #201F5B; --accent: #F26228; --bg: #F4F4F2; --text: #1d1d2b; --muted: #6b6b7b; --line: #e4e4ea; --danger: #c0392b; --ok: #1e7d4f; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
+        a { color: var(--primary); }
+        .top { background: var(--primary); color: #fff; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 28px; }
+        .top strong { font-size: 16px; white-space: nowrap; }
+        .top nav { display: flex; gap: 4px; flex: 1; }
+        .top nav a { color: rgba(255,255,255,.75); text-decoration: none; padding: 8px 12px; border-radius: 8px; font-weight: 500; }
+        .top nav a.active, .top nav a:hover { color: #fff; background: rgba(255,255,255,.1); }
+        .top .who { display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(255,255,255,.8); }
+        .top .who button { background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .wrap { max-width: 1080px; margin: 28px auto; padding: 0 20px; }
+        .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+        h1 { margin: 0; font-size: 22px; color: var(--primary); }
+        h2 { margin: 0 0 14px; font-size: 17px; color: var(--primary); }
+        p { line-height: 1.6; }
+        .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 1px 2px rgba(0,0,0,.06); margin-bottom: 18px; }
+        .btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--primary); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; }
+        .btn.accent { background: var(--accent); }
+        .btn.ghost { background: #fff; color: var(--primary); border: 1px solid var(--line); }
+        .btn.small { padding: 6px 11px; font-size: 13px; }
+        .btn.danger { background: #fff; color: var(--danger); border: 1px solid #f1c7c2; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+        th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 600; }
+        tr:last-child td { border-bottom: 0; }
+        .muted { color: var(--muted); }
+        .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+        .pill.active { background: #e3f4ea; color: var(--ok); }
+        .pill.disabled { background: #fbe7e5; color: var(--danger); }
+        .pill.role { background: rgba(32,31,91,.08); color: var(--primary); }
+        .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; background: #e3f4ea; color: var(--ok); }
+        .alert.error { background: #fbe7e5; color: var(--danger); }
+        input[type=text], input[type=email], select { padding: 9px 11px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; background: #fff; }
+        .inline { display: inline-flex; gap: 6px; align-items: center; margin: 0; }
+        .badge { display: inline-block; margin-top: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(242,98,40,.12); color: var(--accent); font-size: 13px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <strong>{{ $org?->name }}</strong>
+        <nav>
+            <a href="{{ route('workspace.home') }}" class="{{ request()->routeIs('workspace.home') ? 'active' : '' }}">Ana sayfa</a>
+            @if ($canMembers)
+                <a href="{{ route('members.index') }}" class="{{ request()->routeIs('members.*') ? 'active' : '' }}">Kullanıcılar</a>
+            @endif
+        </nav>
+        @if ($authUser)
+            <div class="who">
+                <span>{{ $authUser->name }} · {{ $me?->roleLabel() }}</span>
+                <form method="POST" action="{{ route('logout') }}" class="inline">
+                    @csrf
+                    <button type="submit">Çıkış</button>
+                </form>
+            </div>
+        @endif
+    </div>
+    <div class="wrap">
+        @if (session('status'))
+            <div class="alert">{{ session('status') }}</div>
+        @endif
+        @yield('content')
+    </div>
+</body>
+</html>
