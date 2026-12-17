@@ -63,6 +63,24 @@ class MemberPolicy
             && ! ($target->isActive() && $this->isLastActiveOwner($target));
     }
 
+    /** Ürün erişimleri: Sahip ve Yönetici kendi erişimlerini de düzenleyebilir; Sahiplerinkini yalnızca Sahip. */
+    public function manageProducts(User $user, Membership $target): bool
+    {
+        if (! $this->view($user) || $target->organization_id !== $this->current->id()) {
+            return false;
+        }
+
+        return $target->id === $this->actor($user)->id
+            || $this->isOwner($user)
+            || $target->role !== Membership::ROLE_OWNER;
+    }
+
+    /** Yalnızca Sahip (ör. firma adını değiştirme). */
+    public function owner(User $user): bool
+    {
+        return $this->isOwner($user);
+    }
+
     public function manageInvitation(User $user, Invitation $invitation): bool
     {
         return $this->view($user)

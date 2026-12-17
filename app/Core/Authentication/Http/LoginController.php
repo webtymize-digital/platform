@@ -2,6 +2,7 @@
 
 namespace App\Core\Authentication\Http;
 
+use App\Core\Audit\AuditLogger;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,7 @@ class LoginController
 {
     public const SESSION_KEY = 'organization_id';
 
-    public function __construct(private CurrentOrganization $current) {}
+    public function __construct(private CurrentOrganization $current, private AuditLogger $audit) {}
 
     public function show(): View|RedirectResponse
     {
@@ -50,6 +51,7 @@ class LoginController
 
         if (! $valid) {
             RateLimiter::hit($key, 60);
+            $this->audit->tenant('auth.failed', 'Hatalı giriş denemesi: '.Str::lower($data['email']), null, ['email' => Str::lower($data['email'])], actor: null);
             // Hesap var mı yok mu, bu firmada mı değil mi: hiçbirini belli etmeyen tek mesaj
             throw ValidationException::withMessages(['email' => 'E-posta adresi veya şifre hatalı.']);
         }
@@ -58,12 +60,16 @@ class LoginController
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $request->session()->put(self::SESSION_KEY, $organization->getKey());
+        $this->audit->tenant('auth.login', 'Giriş yaptı', null, [], $user);
 
         return redirect()->intended(route('workspace.home'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        if ($user = Auth::guard('web')->user()) {
+            $this->audit->tenant('auth.logout', 'Çıkış yaptı', null, [], $user);
+        }
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

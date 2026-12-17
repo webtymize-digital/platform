@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Core\Audit\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/** Tek bir işlem kaydı. Yalnızca eklenir; güncellenmez, silinmez. */
+class AuditLog extends Model
+{
+    public const UPDATED_AT = null;
+
+    protected $guarded = ['id'];
+
+    public const ACTION_LABELS = [
+        'auth.login' => 'Giriş',
+        'auth.failed' => 'Hatalı giriş denemesi',
+        'auth.logout' => 'Çıkış',
+        'invitation.sent' => 'Davet gönderildi',
+        'invitation.resent' => 'Davet yeniden gönderildi',
+        'invitation.cancelled' => 'Davet iptal edildi',
+        'invitation.accepted' => 'Davet kabul edildi',
+        'member.role_changed' => 'Rol değişti',
+        'member.disabled' => 'Kullanıcı kapatıldı',
+        'member.enabled' => 'Kullanıcı açıldı',
+        'member.products_changed' => 'Ürün erişimi değişti',
+        'settings.updated' => 'Ayarlar güncellendi',
+        'settings.logo_updated' => 'Logo güncellendi',
+        'settings.logo_removed' => 'Logo kaldırıldı',
+        'admin.login' => 'Panel girişi',
+        'organization.created' => 'Firma oluşturuldu',
+        'organization.updated' => 'Firma güncellendi',
+        'subscription.updated' => 'Abonelik güncellendi',
+    ];
+
+    protected function casts(): array
+    {
+        return ['details' => 'array', 'created_at' => 'datetime'];
+    }
+
+    public function actionLabel(): string
+    {
+        return self::ACTION_LABELS[$this->action] ?? $this->action;
+    }
+
+    public function save(array $options = []): bool
+    {
+        // Var olan kayıt değiştirilemez (veritabanında da UPDATE yetkisi yok)
+        if ($this->exists) {
+            throw new \LogicException('İşlem kayıtları değiştirilemez.');
+        }
+
+        return parent::save($options);
+    }
+}

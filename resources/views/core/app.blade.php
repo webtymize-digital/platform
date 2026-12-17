@@ -5,6 +5,8 @@
     $me = $currentOrg->membership();
     $authUser = auth('web')->user();
     $canMembers = $authUser && \Illuminate\Support\Facades\Gate::forUser($authUser)->allows('members.view');
+    $colors = $org?->themeColors() ?? \App\Core\Organizations\Theme::colors(null);
+    $logoUrl = $org?->logoPath() ? route('branding.logo', ['v' => $org->theme['logo_version'] ?? '1']) : null;
 @endphp
 <!DOCTYPE html>
 <html lang="tr">
@@ -13,7 +15,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', $org?->name ?? 'Webtymize')</title>
     <style>
-        :root { --primary: #201F5B; --accent: #F26228; --bg: #F4F4F2; --text: #1d1d2b; --muted: #6b6b7b; --line: #e4e4ea; --danger: #c0392b; --ok: #1e7d4f; }
+        :root { --primary: {{ $colors['primary'] }}; --accent: {{ $colors['accent'] }}; --bg: #F4F4F2; --text: #1d1d2b; --muted: #6b6b7b; --line: #e4e4ea; --danger: #c0392b; --ok: #1e7d4f; }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
         a { color: var(--primary); }
@@ -48,16 +50,23 @@
         .alert.error { background: #fbe7e5; color: var(--danger); }
         input[type=text], input[type=email], select { padding: 9px 11px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; background: #fff; }
         .inline { display: inline-flex; gap: 6px; align-items: center; margin: 0; }
+        .pager { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+        .err { font-size: 13px; color: var(--danger); margin-top: 5px; }
         .badge { display: inline-block; margin-top: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(242,98,40,.12); color: var(--accent); font-size: 13px; font-weight: 600; }
     </style>
 </head>
 <body>
     <div class="top">
-        <strong>{{ $org?->name }}</strong>
+        <strong style="display: flex; align-items: center; gap: 10px;">
+            @if ($logoUrl)<img src="{{ $logoUrl }}" alt="" style="height: 32px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px 4px;">@endif
+            {{ $org?->name }}
+        </strong>
         <nav>
             <a href="{{ route('workspace.home') }}" class="{{ request()->routeIs('workspace.home') ? 'active' : '' }}">Ana sayfa</a>
             @if ($canMembers)
                 <a href="{{ route('members.index') }}" class="{{ request()->routeIs('members.*') ? 'active' : '' }}">Kullanıcılar</a>
+                <a href="{{ route('settings.edit') }}" class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">Ayarlar</a>
+                <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">İşlem kayıtları</a>
             @endif
         </nav>
         @if ($authUser)

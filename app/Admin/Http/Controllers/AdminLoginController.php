@@ -2,6 +2,7 @@
 
 namespace App\Admin\Http\Controllers;
 
+use App\Core\Audit\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,7 @@ class AdminLoginController
         RateLimiter::clear($key);
         $request->session()->regenerate();
         Auth::guard('admin')->user()->forceFill(['last_login_at' => now()])->save();
+        app(AuditLogger::class)->panel('admin.login', 'Panele giriş yaptı');
 
         return redirect()->intended(route('panel.organizations.index'));
     }

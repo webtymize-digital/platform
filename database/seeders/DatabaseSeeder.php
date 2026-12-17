@@ -4,6 +4,9 @@ namespace Database\Seeders;
 
 use App\Core\Memberships\Models\Membership;
 use App\Core\Organizations\Models\Organization;
+use App\Core\Permissions\Models\ProductAccess;
+use App\Core\Subscriptions\Models\Subscription;
+use App\Core\Subscriptions\Models\SubscriptionItem;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -24,5 +27,29 @@ class DatabaseSeeder extends Seeder
         Membership::updateOrCreate(['organization_id' => $deneme->id, 'user_id' => $fatma->id], ['role' => 'member']);
         // Ali: yalnızca Deneme'de sahip
         Membership::updateOrCreate(['organization_id' => $deneme->id, 'user_id' => $ali->id], ['role' => 'owner']);
+
+        // Abonelikler: Webtymize'de üç ürün, Deneme'de Proje Yönetimi ve CRM
+        $this->subscribe($webtymize, ['projects', 'crm', 'hrm']);
+        $this->subscribe($deneme, ['projects', 'crm']);
+
+        // Ürün erişimleri
+        $fatmaW = Membership::where('organization_id', $webtymize->id)->where('user_id', $fatma->id)->first();
+        $aliD = Membership::where('organization_id', $deneme->id)->where('user_id', $ali->id)->first();
+        foreach (['projects', 'crm', 'hrm'] as $key) {
+            ProductAccess::updateOrCreate(['membership_id' => $fatmaW->id, 'product_key' => $key], ['organization_id' => $webtymize->id, 'role' => 'manager']);
+        }
+        ProductAccess::updateOrCreate(['membership_id' => $aliD->id, 'product_key' => 'projects'], ['organization_id' => $deneme->id, 'role' => 'manager']);
+    }
+
+    private function subscribe(Organization $organization, array $productKeys): void
+    {
+        $subscription = Subscription::updateOrCreate(['organization_id' => $organization->id], ['status' => 'active']);
+
+        foreach ($productKeys as $key) {
+            SubscriptionItem::updateOrCreate(
+                ['subscription_id' => $subscription->id, 'product_key' => $key],
+                ['organization_id' => $organization->id, 'starts_at' => now()->toDateString(), 'ends_at' => null, 'status' => 'active'],
+            );
+        }
     }
 }

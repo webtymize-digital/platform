@@ -2,10 +2,12 @@
 
 namespace App\Core\Memberships\Models;
 
+use App\Core\Permissions\Models\ProductAccess;
 use App\Core\Tenancy\BelongsToOrganization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Bir kullanıcının bir firmadaki üyeliği ve firma rolü. */
 class Membership extends Model
@@ -30,6 +32,11 @@ class Membership extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function productAccess(): HasMany
+    {
+        return $this->hasMany(ProductAccess::class);
     }
 
     public function isActive(): bool

@@ -6,6 +6,25 @@
     <div class="card">
         <h1>Hoş geldiniz, {{ auth('web')->user()->name }}</h1>
         <p class="muted" style="margin: 8px 0 0;"><strong>{{ $organization->name }}</strong> çalışma alanındasınız · Rolünüz: {{ $membership->roleLabel() }}</p>
-        <span class="badge">Ürünler (Proje Yönetimi, CRM, İK) Core tamamlanınca burada görünecek</span>
     </div>
+
+    <h2 style="margin: 26px 0 12px;">Ürünler</h2>
+    @if ($products->isEmpty())
+        <div class="card"><p class="muted" style="margin: 0;">Çalışma alanınızda henüz aktif bir ürün yok.</p></div>
+    @else
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;">
+            @foreach ($products as $product)
+                @php($role = $access[$product->key] ?? null)
+                <div class="card" style="margin: 0; border-top: 4px solid {{ $role ? 'var(--accent)' : 'var(--line)' }};">
+                    <h2 style="margin-bottom: 6px;">{{ $product->name }}</h2>
+                    @if ($role)
+                        <p class="muted" style="margin: 0 0 12px; font-size: 14px;">Rolünüz: {{ \App\Core\Permissions\Models\ProductAccess::ROLE_LABELS[$role] ?? $role }}</p>
+                        <span class="pill role">Yakında</span>
+                    @else
+                        <p class="muted" style="margin: 0; font-size: 14px;">Bu ürüne erişiminiz yok. Çalışma alanı yöneticinizden erişim isteyebilirsiniz.</p>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+    @endif
 @endsection

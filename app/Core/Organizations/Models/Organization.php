@@ -2,6 +2,7 @@
 
 namespace App\Core\Organizations\Models;
 
+use App\Core\Organizations\Theme;
 use Illuminate\Database\Eloquent\Model;
 
 class Organization extends Model
@@ -18,6 +19,18 @@ class Organization extends Model
             'settings' => 'array',
             'user_capacity' => 'integer',
         ];
+    }
+
+    /** Temadan gelen renkler: ['primary' => '#…', 'accent' => '#…'] */
+    public function themeColors(): array
+    {
+        return Theme::colors($this->theme);
+    }
+
+    /** Yüklenmiş logonun disk yolu (yoksa null). */
+    public function logoPath(): ?string
+    {
+        return $this->theme['logo_path'] ?? null;
     }
 
     public function isActive(): bool

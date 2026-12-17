@@ -1,13 +1,17 @@
 <?php
 
 use App\Admin\Http\Controllers\AdminLoginController;
+use App\Admin\Http\Controllers\AuditLogController as AdminAuditLogController;
 use App\Admin\Http\Controllers\InvitationController;
 use App\Admin\Http\Controllers\OrganizationController;
+use App\Admin\Http\Controllers\SubscriptionController;
 use App\Admin\Http\Middleware\AuthenticateAdmin;
+use App\Core\Audit\Http\AuditLogController;
 use App\Core\Authentication\Http\LoginController;
+use App\Core\Http\WorkspaceHomeController;
 use App\Core\Memberships\Http\AcceptInvitationController;
 use App\Core\Memberships\Http\MemberController;
-use App\Core\Tenancy\CurrentOrganization;
+use App\Core\Organizations\Http\SettingsController;
 use App\Core\Tenancy\EnsureOrganizationMember;
 use App\Core\Tenancy\ResolveOrganization;
 use Illuminate\Support\Facades\Route;
@@ -24,10 +28,14 @@ Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function ()
         Route::get('/', fn () => redirect()->route('panel.organizations.index'))->name('panel.home');
 
         Route::get('/firmalar', [OrganizationController::class, 'index'])->name('panel.organizations.index');
+        Route::get('/islem-kayitlari', AdminAuditLogController::class)->name('panel.audit.index');
         Route::get('/firmalar/yeni', [OrganizationController::class, 'create'])->name('panel.organizations.create');
         Route::post('/firmalar', [OrganizationController::class, 'store'])->name('panel.organizations.store');
         Route::get('/firmalar/{organization}', [OrganizationController::class, 'edit'])->whereNumber('organization')->name('panel.organizations.edit');
         Route::put('/firmalar/{organization}', [OrganizationController::class, 'update'])->whereNumber('organization')->name('panel.organizations.update');
+
+        Route::get('/firmalar/{organization}/abonelik', [SubscriptionController::class, 'edit'])->whereNumber('organization')->name('panel.subscriptions.edit');
+        Route::put('/firmalar/{organization}/abonelik', [SubscriptionController::class, 'update'])->whereNumber('organization')->name('panel.subscriptions.update');
 
         Route::post('/firmalar/{organization}/davetler', [InvitationController::class, 'store'])->whereNumber('organization')->name('panel.invitations.store');
         Route::post('/firmalar/{organization}/davetler/{invitation}/yeniden-gonder', [InvitationController::class, 'resend'])
@@ -44,23 +52,33 @@ Route::domain('{organization}.'.$domain)
         Route::post('/giris', [LoginController::class, 'store'])->name('login.store');
         Route::post('/cikis', [LoginController::class, 'destroy'])->name('logout');
 
+        // Firma logosu (giriş sayfasında da görünür; yalnızca bu firmanın logosu)
+        Route::get('/marka/logo', [SettingsController::class, 'logo'])->name('branding.logo');
+
         // Davet kabulü (giriş gerektirmez; kod tek kullanımlık ve süreli)
         Route::get('/davet/{token}', [AcceptInvitationController::class, 'show'])->where('token', '[A-Za-z0-9]{64}')->name('invitation.show');
         Route::post('/davet/{token}', [AcceptInvitationController::class, 'accept'])->where('token', '[A-Za-z0-9]{64}')->name('invitation.accept');
 
         // Giriş gerektiren sayfalar: yalnızca bu firmanın aktif üyeleri
         Route::middleware(['auth:web', EnsureOrganizationMember::class])->group(function () {
-            Route::get('/', fn (CurrentOrganization $current) => view('core.home', [
-                'organization' => $current->getOrFail(),
-                'membership' => $current->membership(),
-            ]))->name('workspace.home');
+            Route::get('/', WorkspaceHomeController::class)->name('workspace.home');
 
             // Kullanıcı yönetimi (Sahip ve Yönetici; yetkiler MemberPolicy'de)
             Route::get('/kullanicilar', [MemberController::class, 'index'])->name('members.index');
             Route::post('/kullanicilar/davet', [MemberController::class, 'invite'])->name('members.invite');
             Route::put('/kullanicilar/{membership}/rol', [MemberController::class, 'updateRole'])->whereNumber('membership')->name('members.role');
+            Route::put('/kullanicilar/{membership}/urunler', [MemberController::class, 'updateProducts'])->whereNumber('membership')->name('members.products');
             Route::post('/kullanicilar/{membership}/durum', [MemberController::class, 'toggleStatus'])->whereNumber('membership')->name('members.status');
             Route::post('/kullanicilar/davetler/{invitation}/yeniden-gonder', [MemberController::class, 'resendInvitation'])->whereNumber('invitation')->name('members.invitations.resend');
+            // Ayarlar ve tema (Sahip ve Yönetici; firma adı yalnızca Sahip)
+            Route::get('/ayarlar', [SettingsController::class, 'edit'])->name('settings.edit');
+            Route::put('/ayarlar', [SettingsController::class, 'update'])->name('settings.update');
+            Route::post('/ayarlar/logo', [SettingsController::class, 'uploadLogo'])->name('settings.logo.upload');
+            Route::delete('/ayarlar/logo', [SettingsController::class, 'removeLogo'])->name('settings.logo.remove');
+
+            // İşlem kayıtları (Sahip ve Yönetici)
+            Route::get('/islem-kayitlari', AuditLogController::class)->name('audit.index');
+
             Route::delete('/kullanicilar/davetler/{invitation}', [MemberController::class, 'cancelInvitation'])->whereNumber('invitation')->name('members.invitations.cancel');
         });
     });

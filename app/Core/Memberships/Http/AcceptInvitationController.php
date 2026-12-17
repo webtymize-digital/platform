@@ -2,6 +2,7 @@
 
 namespace App\Core\Memberships\Http;
 
+use App\Core\Audit\AuditLogger;
 use App\Core\Authentication\Http\LoginController;
 use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
@@ -22,7 +23,7 @@ use Illuminate\Validation\ValidationException;
  */
 class AcceptInvitationController
 {
-    public function __construct(private CurrentOrganization $current) {}
+    public function __construct(private CurrentOrganization $current, private AuditLogger $audit) {}
 
     public function show(string $token): Response
     {
@@ -88,6 +89,8 @@ class AcceptInvitationController
 
             $invitation->forceFill(['accepted_at' => now(), 'accepted_user_id' => $user->id])->save();
         });
+
+        $this->audit->tenant('invitation.accepted', $user->name.' daveti kabul etti ('.$invitation->roleLabel().')', $invitation, ['email' => $invitation->email], $user);
 
         RateLimiter::clear($key);
         Auth::guard('web')->login($user);

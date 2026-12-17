@@ -5,7 +5,7 @@
 @section('content')
     <div class="head">
         <h1>Kullanıcılar</h1>
-        <span class="muted">{{ $members->where('status', 'active')->count() }} aktif üye · kapasite {{ $organization->user_capacity }}</span>
+        <span class="muted">{{ $members->where('status', 'active')->count() }} aktif üye · Kapasite: <strong style="color: {{ $usedSeats >= $organization->user_capacity ? 'var(--danger)' : 'var(--primary)' }};">{{ $usedSeats }} / {{ $organization->user_capacity }}</strong> kullanıcı</span>
     </div>
 
     @if ($errors->any())
@@ -24,12 +24,12 @@
             </select>
             <button type="submit" class="btn accent">Davet gönder</button>
         </form>
-        <p class="muted" style="margin: 10px 0 0; font-size: 13px;">Davet bağlantısı 7 gün geçerlidir. Yönetici kullanıcı davet edip rolleri yönetebilir; Sahip ayrıca firma, abonelik ve ödeme işlemlerini yapar.</p>
+        <p class="muted" style="margin: 10px 0 0; font-size: 13px;">Davet kabul edildikten sonra kişiye aşağıdaki listeden ürün erişimi verilir; kapasiteden yalnızca en az bir ürüne erişimi olan kullanıcılar düşer. Davet bağlantısı 7 gün geçerlidir. Yönetici kullanıcı davet edip rolleri yönetebilir; Sahip ayrıca firma, abonelik ve ödeme işlemlerini yapar.</p>
     </div>
 
     <div class="card" style="padding: 8px 22px;">
         <table>
-            <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>Durum</th><th></th></tr></thead>
+            <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>Ürün erişimi</th><th>Durum</th><th></th></tr></thead>
             <tbody>
                 @foreach ($members as $m)
                     <tr>
@@ -50,6 +50,33 @@
                                 </form>
                             @else
                                 <span class="pill role">{{ $m->roleLabel() }}</span>
+                            @endif
+                        </td>
+                        <td>
+                            @if ($products->isEmpty())
+                                <span class="muted">—</span>
+                            @elseif ($m->can_products)
+                                <form method="POST" action="{{ route('members.products', ['membership' => $m->id]) }}" style="display: flex; flex-direction: column; gap: 4px; margin: 0;">
+                                    @csrf @method('PUT')
+                                    @foreach ($products as $product)
+                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+                                            <span style="min-width: 110px;">{{ $product->name }}</span>
+                                            <select name="access[{{ $product->key }}]" onchange="this.form.submit()" style="padding: 4px 8px; font-size: 13px;">
+                                                <option value="">Erişim yok</option>
+                                                @foreach (\App\Core\Permissions\Models\ProductAccess::ROLE_LABELS as $value => $label)
+                                                    <option value="{{ $value }}" @selected(($m->access[$product->key] ?? null) === $value)>{{ $label }}</option>
+                                                @endforeach
+                                            </select>
+                                        </label>
+                                    @endforeach
+                                    <noscript><button type="submit" class="btn small ghost">Kaydet</button></noscript>
+                                </form>
+                            @else
+                                @forelse ($m->access as $key => $role)
+                                    <div style="font-size: 13px;">{{ $products->firstWhere('key', $key)?->name }}: {{ \App\Core\Permissions\Models\ProductAccess::ROLE_LABELS[$role] ?? $role }}</div>
+                                @empty
+                                    <span class="muted" style="font-size: 13px;">Erişim yok</span>
+                                @endforelse
                             @endif
                         </td>
                         <td><span class="pill {{ $m->isActive() ? 'active' : 'disabled' }}">{{ $m->isActive() ? 'Aktif' : 'Kapalı' }}</span></td>

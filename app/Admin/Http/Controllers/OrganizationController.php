@@ -2,6 +2,7 @@
 
 namespace App\Admin\Http\Controllers;
 
+use App\Core\Audit\AuditLogger;
 use App\Core\Memberships\InvitationService;
 use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
@@ -55,6 +56,7 @@ class OrganizationController
 
         $organization = Organization::create($data);
         $invitations->invite($organization, $ownerEmail, Membership::ROLE_OWNER, ['invited_by_admin_id' => $request->user('admin')->id]);
+        app(AuditLogger::class)->panel('organization.created', $organization->name.' firmasını oluşturdu ('.$organization->subdomain.'), sahip daveti: '.$ownerEmail, $organization, ['organization_id' => $organization->id]);
 
         return redirect()->route('panel.organizations.edit', $organization)
             ->with('status', 'Firma oluşturuldu ve '.$ownerEmail.' adresine sahip daveti gönderildi.');
@@ -78,7 +80,13 @@ class OrganizationController
 
     public function update(Request $request, Organization $organization): RedirectResponse
     {
-        $organization->update($this->validated($request, $organization));
+        $organization->fill($this->validated($request, $organization));
+        $changes = collect($organization->getDirty())->map(fn ($new, $key) => [$organization->getOriginal($key), $new])->all();
+        $organization->save();
+
+        if ($changes) {
+            app(AuditLogger::class)->panel('organization.updated', $organization->name.' firmasını güncelledi ('.implode(', ', array_keys($changes)).')', $organization, ['organization_id' => $organization->id, 'changes' => $changes]);
+        }
 
         return redirect()->route('panel.organizations.edit', $organization)->with('status', 'Değişiklikler kaydedildi.');
     }

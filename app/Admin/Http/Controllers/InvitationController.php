@@ -2,6 +2,7 @@
 
 namespace App\Admin\Http\Controllers;
 
+use App\Core\Audit\AuditLogger;
 use App\Core\Memberships\InvitationService;
 use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
@@ -20,7 +21,8 @@ class InvitationController
         $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $email = $request->validate(['email' => ['required', 'email', 'max:254']], [], ['email' => 'e-posta'])['email'];
 
-        $this->invitations->invite($organization, $email, Membership::ROLE_OWNER, ['invited_by_admin_id' => $request->user('admin')->id]);
+        $invitation = $this->invitations->invite($organization, $email, Membership::ROLE_OWNER, ['invited_by_admin_id' => $request->user('admin')->id]);
+        app(AuditLogger::class)->panel('invitation.sent', $organization->name.' için '.$email.' adresine sahip daveti gönderdi', $invitation, ['organization_id' => $organization->id]);
 
         return back()->with('status', $email.' adresine sahip daveti gönderildi.');
     }
@@ -37,6 +39,7 @@ class InvitationController
         }
 
         $this->invitations->resend($invitation);
+        app(AuditLogger::class)->panel('invitation.resent', $organization->name.' için '.$invitation->email.' davetini yeniden gönderdi', $invitation, ['organization_id' => $organization->id]);
 
         return back()->with('status', $invitation->email.' adresine davet yeniden gönderildi. Eski bağlantı artık çalışmaz.');
     }

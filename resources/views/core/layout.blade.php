@@ -1,3 +1,8 @@
+@php
+    $layoutOrg = app(\App\Core\Tenancy\CurrentOrganization::class)->get();
+    $layoutColors = $layoutOrg?->themeColors() ?? \App\Core\Organizations\Theme::colors(null);
+    $layoutLogo = $layoutOrg?->logoPath() ? route('branding.logo', ['v' => $layoutOrg->theme['logo_version'] ?? '1']) : null;
+@endphp
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -5,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Webtymize')</title>
     <style>
-        :root { --primary: #201F5B; --accent: #F26228; --bg: #F4F4F2; --text: #1d1d2b; --muted: #6b6b7b; }
+        :root { --primary: {{ $layoutColors['primary'] }}; --accent: {{ $layoutColors['accent'] }}; --bg: #F4F4F2; --text: #1d1d2b; --muted: #6b6b7b; }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
         .top { background: var(--primary); color: #fff; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
@@ -18,7 +23,12 @@
     </style>
 </head>
 <body>
-    <div class="top"><strong>@yield('brand', 'Webtymize')</strong></div>
+    <div class="top">
+        <strong style="display: flex; align-items: center; gap: 10px;">
+            @if ($layoutLogo)<img src="{{ $layoutLogo }}" alt="" style="height: 32px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px 4px;">@endif
+            @yield('brand', 'Webtymize')
+        </strong>
+    </div>
     <div class="wrap">@yield('content')</div>
 </body>
 </html>

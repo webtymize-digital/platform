@@ -10,8 +10,13 @@
             <a href="{{ route('panel.organizations.index') }}" class="muted" style="text-decoration: none;">← Firmalar</a>
             <h1 style="margin-top: 6px;">{{ $editing ? $organization->name : 'Yeni firma' }}</h1>
         </div>
-        @if ($editing && $organization->isActive())
-            <a href="{{ $organization->url('/giris') }}" target="_blank" rel="noopener" class="btn ghost">Çalışma alanını aç ↗</a>
+        @if ($editing)
+            <div style="display: flex; gap: 10px;">
+                <a href="{{ route('panel.subscriptions.edit', $organization) }}" class="btn">Abonelik ve ürünler</a>
+                @if ($organization->isActive())
+                    <a href="{{ $organization->url('/giris') }}" target="_blank" rel="noopener" class="btn ghost">Çalışma alanını aç ↗</a>
+                @endif
+            </div>
         @endif
     </div>
 
