@@ -54,6 +54,8 @@
             <strong>Webtymize <span>·</span> Panel</strong>
             <nav>
                 <a href="{{ route('panel.organizations.index') }}" class="{{ request()->routeIs('panel.organizations.*', 'panel.subscriptions.*') ? 'active' : '' }}">Firmalar</a>
+                <a href="{{ route('panel.capacity.index') }}" class="{{ request()->routeIs('panel.capacity.*') ? 'active' : '' }}">Kapasite paketleri</a>
+                <a href="{{ route('panel.products.index') }}" class="{{ request()->routeIs('panel.products.*') ? 'active' : '' }}">Ürünler</a>
                 <a href="{{ route('panel.audit.index') }}" class="{{ request()->routeIs('panel.audit.*') ? 'active' : '' }}">İşlem kayıtları</a>
             </nav>
             <form method="POST" action="{{ route('panel.logout') }}">

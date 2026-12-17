@@ -5,6 +5,7 @@
     $me = $currentOrg->membership();
     $authUser = auth('web')->user();
     $canMembers = $authUser && \Illuminate\Support\Facades\Gate::forUser($authUser)->allows('members.view');
+    $canSubscription = $authUser && \Illuminate\Support\Facades\Gate::forUser($authUser)->allows('subscription.view');
     $unread = $authUser ? \App\Core\Notifications\Models\WorkspaceNotification::forUser($authUser)->whereNull('read_at')->count() : 0;
     $colors = $org?->themeColors() ?? \App\Core\Organizations\Theme::colors(null);
     $logoUrl = $org?->logoPath() ? route('branding.logo', ['v' => $org->theme['logo_version'] ?? '1']) : null;
@@ -68,6 +69,9 @@
                 <a href="{{ route('members.index') }}" class="{{ request()->routeIs('members.*') ? 'active' : '' }}">Kullanıcılar</a>
                 <a href="{{ route('settings.edit') }}" class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">Ayarlar</a>
                 <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">İşlem kayıtları</a>
+            @endif
+            @if ($canSubscription)
+                <a href="{{ route('subscription.show') }}" class="{{ request()->routeIs('subscription.*') ? 'active' : '' }}">Abonelik</a>
             @endif
         </nav>
         @if ($authUser)

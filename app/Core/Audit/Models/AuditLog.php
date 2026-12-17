@@ -35,6 +35,9 @@ class AuditLog extends Model
         'organization.created' => 'Firma oluşturuldu',
         'organization.updated' => 'Firma güncellendi',
         'subscription.updated' => 'Abonelik güncellendi',
+        'capacity_tier.created' => 'Kapasite paketi eklendi',
+        'capacity_tier.updated' => 'Kapasite paketi güncellendi',
+        'product.updated' => 'Ürün güncellendi',
     ];
 
     protected function casts(): array

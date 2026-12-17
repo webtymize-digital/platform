@@ -5,6 +5,7 @@ namespace App\Admin\Http\Controllers;
 use App\Core\Audit\AuditLogger;
 use App\Core\Organizations\Models\Organization;
 use App\Core\Subscriptions\Entitlements;
+use App\Core\Subscriptions\Models\CapacityTier;
 use App\Core\Subscriptions\Models\Product;
 use App\Core\Subscriptions\Models\Subscription;
 use App\Core\Subscriptions\Models\SubscriptionItem;
@@ -35,6 +36,7 @@ class SubscriptionController
             'items' => $items,
             'activeKeys' => $this->entitlements->activeProductKeys($organization),
             'usedSeats' => $this->entitlements->usedSeats($organization),
+            'tiers' => CapacityTier::where('is_active', true)->orWhere('id', $subscription?->capacity_tier_id ?? 0)->orderBy('min_users')->get(),
         ]);
     }
 
@@ -43,13 +45,19 @@ class SubscriptionController
         $productKeys = Product::pluck('key')->all();
 
         $data = $request->validate([
-            'user_capacity' => ['required', 'integer', 'min:1', 'max:10000'],
+            'capacity_tier_id' => ['nullable', 'integer', 'exists:capacity_tiers,id'],
+            'billing_period' => ['nullable', 'in:'.Subscription::PERIOD_MONTHLY.','.Subscription::PERIOD_YEARLY],
+            'user_capacity' => ['required_without:capacity_tier_id', 'nullable', 'integer', 'min:1', 'max:100000'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'items' => ['array'],
             'items.*.enabled' => ['nullable', 'boolean'],
             'items.*.starts_at' => ['nullable', 'date'],
             'items.*.ends_at' => ['nullable', 'date'],
-        ], [], ['user_capacity' => 'kullanıcı kapasitesi', 'notes' => 'not']);
+        ], [], ['user_capacity' => 'kullanıcı kapasitesi', 'notes' => 'not', 'capacity_tier_id' => 'kapasite paketi', 'billing_period' => 'ödeme dönemi']);
+
+        // Paket seçildiyse kapasite paketin üst sınırıdır; seçilmediyse elle girilen değer geçerli
+        $tier = ! empty($data['capacity_tier_id']) ? CapacityTier::find($data['capacity_tier_id']) : null;
+        $data['user_capacity'] = $tier ? $tier->max_users : (int) $data['user_capacity'];
 
         $errors = [];
         foreach ($data['items'] ?? [] as $key => $item) {
@@ -66,11 +74,15 @@ class SubscriptionController
             return back()->withErrors($errors)->withInput();
         }
 
-        DB::transaction(function () use ($organization, $data, $productKeys) {
+        DB::transaction(function () use ($organization, $data, $productKeys, $tier) {
             $organization->update(['user_capacity' => $data['user_capacity']]);
 
             $subscription = $this->subscriptionOf($organization) ?? Subscription::create(['organization_id' => $organization->id]);
-            $subscription->update(['notes' => $data['notes'] ?? null]);
+            $subscription->update([
+                'notes' => $data['notes'] ?? null,
+                'capacity_tier_id' => $tier?->id,
+                'billing_period' => $data['billing_period'] ?? null,
+            ]);
 
             foreach ($productKeys as $key) {
                 $item = $data['items'][$key] ?? [];

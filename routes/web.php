@@ -2,6 +2,8 @@
 
 use App\Admin\Http\Controllers\AdminLoginController;
 use App\Admin\Http\Controllers\AuditLogController as AdminAuditLogController;
+use App\Admin\Http\Controllers\CapacityTierController;
+use App\Admin\Http\Controllers\ProductController;
 use App\Admin\Http\Controllers\InvitationController;
 use App\Admin\Http\Controllers\OrganizationController;
 use App\Admin\Http\Controllers\SubscriptionController;
@@ -16,6 +18,7 @@ use App\Core\Files\Http\FileController;
 use App\Core\Memberships\Http\MemberController;
 use App\Core\Notifications\Http\NotificationController;
 use App\Core\Organizations\Http\SettingsController;
+use App\Core\Subscriptions\Http\SubscriptionOverviewController;
 use App\Core\Tenancy\EnsureOrganizationMember;
 use App\Core\Tenancy\ResolveOrganization;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +36,14 @@ Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function ()
 
         Route::get('/firmalar', [OrganizationController::class, 'index'])->name('panel.organizations.index');
         Route::get('/islem-kayitlari', AdminAuditLogController::class)->name('panel.audit.index');
+
+        Route::get('/kapasite-paketleri', [CapacityTierController::class, 'index'])->name('panel.capacity.index');
+        Route::post('/kapasite-paketleri', [CapacityTierController::class, 'store'])->name('panel.capacity.store');
+        Route::put('/kapasite-paketleri/{tier}', [CapacityTierController::class, 'update'])->whereNumber('tier')->name('panel.capacity.update');
+        Route::post('/kapasite-paketleri/{tier}/durum', [CapacityTierController::class, 'toggle'])->whereNumber('tier')->name('panel.capacity.toggle');
+
+        Route::get('/urunler', [ProductController::class, 'index'])->name('panel.products.index');
+        Route::put('/urunler/{product}', [ProductController::class, 'update'])->whereNumber('product')->name('panel.products.update');
         Route::get('/firmalar/yeni', [OrganizationController::class, 'create'])->name('panel.organizations.create');
         Route::post('/firmalar', [OrganizationController::class, 'store'])->name('panel.organizations.store');
         Route::get('/firmalar/{organization}', [OrganizationController::class, 'edit'])->whereNumber('organization')->name('panel.organizations.edit');
@@ -99,6 +110,9 @@ Route::domain('{organization}.'.$domain)
             // Ortak dosyalar (ürün modülleri yükler; indirme/silme her zaman yetki kontrolünden geçer)
             Route::get('/dosyalar/{file}/indir', [FileController::class, 'download'])->whereNumber('file')->name('files.download');
             Route::delete('/dosyalar/{file}', [FileController::class, 'destroy'])->whereNumber('file')->name('files.destroy');
+
+            // Abonelik ve paket (yalnızca Sahip)
+            Route::get('/abonelik', SubscriptionOverviewController::class)->name('subscription.show');
 
             // İşlem kayıtları (Sahip ve Yönetici)
             Route::get('/islem-kayitlari', AuditLogController::class)->name('audit.index');

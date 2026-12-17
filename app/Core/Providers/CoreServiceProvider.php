@@ -33,6 +33,7 @@ class CoreServiceProvider extends ServiceProvider
         Gate::define('settings.manage', [MemberPolicy::class, 'view']);
         Gate::define('settings.rename', [MemberPolicy::class, 'owner']);
         Gate::define('audit.view', [MemberPolicy::class, 'view']);
+        Gate::define('subscription.view', [MemberPolicy::class, 'owner']);
 
         // Ortak dosyalar
         Gate::define('files.download', [FilePolicy::class, 'download']);
