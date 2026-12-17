@@ -6,6 +6,7 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Authentication\Http\LoginController;
 use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
+use App\Core\Notifications\Messages\InvitationAccepted;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -89,6 +90,13 @@ class AcceptInvitationController
 
             $invitation->forceFill(['accepted_at' => now(), 'accepted_user_id' => $user->id])->save();
         });
+
+        // Daveti firma içinden gönderen kişiye haber ver
+        if ($invitation->invited_by_user_id && $inviter = User::find($invitation->invited_by_user_id)) {
+            if (Membership::where('user_id', $inviter->id)->where('status', Membership::STATUS_ACTIVE)->exists()) {
+                $inviter->notify(new InvitationAccepted($this->current->getOrFail(), $user->name, $invitation->email));
+            }
+        }
 
         $this->audit->tenant('invitation.accepted', $user->name.' daveti kabul etti ('.$invitation->roleLabel().')', $invitation, ['email' => $invitation->email], $user);
 

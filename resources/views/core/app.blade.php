@@ -5,6 +5,7 @@
     $me = $currentOrg->membership();
     $authUser = auth('web')->user();
     $canMembers = $authUser && \Illuminate\Support\Facades\Gate::forUser($authUser)->allows('members.view');
+    $unread = $authUser ? \App\Core\Notifications\Models\WorkspaceNotification::forUser($authUser)->whereNull('read_at')->count() : 0;
     $colors = $org?->themeColors() ?? \App\Core\Organizations\Theme::colors(null);
     $logoUrl = $org?->logoPath() ? route('branding.logo', ['v' => $org->theme['logo_version'] ?? '1']) : null;
 @endphp
@@ -71,6 +72,7 @@
         </nav>
         @if ($authUser)
             <div class="who">
+                <a href="{{ route('notifications.index') }}" title="Bildirimler" style="color: #fff; text-decoration: none; position: relative; font-size: 18px;">🔔@if ($unread)<span style="position: absolute; top: -6px; right: -10px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
                 <span>{{ $authUser->name }} · {{ $me?->roleLabel() }}</span>
                 <form method="POST" action="{{ route('logout') }}" class="inline">
                     @csrf

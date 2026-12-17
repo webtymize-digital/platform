@@ -10,7 +10,9 @@ use App\Core\Audit\Http\AuditLogController;
 use App\Core\Authentication\Http\LoginController;
 use App\Core\Http\WorkspaceHomeController;
 use App\Core\Memberships\Http\AcceptInvitationController;
+use App\Core\Files\Http\FileController;
 use App\Core\Memberships\Http\MemberController;
+use App\Core\Notifications\Http\NotificationController;
 use App\Core\Organizations\Http\SettingsController;
 use App\Core\Tenancy\EnsureOrganizationMember;
 use App\Core\Tenancy\ResolveOrganization;
@@ -75,6 +77,15 @@ Route::domain('{organization}.'.$domain)
             Route::put('/ayarlar', [SettingsController::class, 'update'])->name('settings.update');
             Route::post('/ayarlar/logo', [SettingsController::class, 'uploadLogo'])->name('settings.logo.upload');
             Route::delete('/ayarlar/logo', [SettingsController::class, 'removeLogo'])->name('settings.logo.remove');
+
+            // Bildirimler (her kullanıcı yalnızca kendi bildirimlerini, yalnızca bu firmada görür)
+            Route::get('/bildirimler', [NotificationController::class, 'index'])->name('notifications.index');
+            Route::post('/bildirimler/okundu', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+            Route::get('/bildirimler/{notification}', [NotificationController::class, 'open'])->whereUuid('notification')->name('notifications.open');
+
+            // Ortak dosyalar (ürün modülleri yükler; indirme/silme her zaman yetki kontrolünden geçer)
+            Route::get('/dosyalar/{file}/indir', [FileController::class, 'download'])->whereNumber('file')->name('files.download');
+            Route::delete('/dosyalar/{file}', [FileController::class, 'destroy'])->whereNumber('file')->name('files.destroy');
 
             // İşlem kayıtları (Sahip ve Yönetici)
             Route::get('/islem-kayitlari', AuditLogController::class)->name('audit.index');

@@ -6,6 +6,8 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Memberships\InvitationService;
 use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
+use App\Core\Notifications\Messages\ProductAccessChanged;
+use App\Core\Notifications\Messages\RoleChanged;
 use App\Core\Organizations\Models\Organization;
 use App\Core\Permissions\Models\ProductAccess;
 use App\Core\Subscriptions\Entitlements;
@@ -111,6 +113,9 @@ class MemberController
 
         $oldLabel = $target->roleLabel();
         $target->update(['role' => $role]);
+        if ($oldLabel !== $target->roleLabel()) {
+            $target->user->notify(new RoleChanged($this->current->getOrFail(), $target->roleLabel(), $request->user('web')->name));
+        }
         $this->audit->tenant('member.role_changed', $target->user->name.' rolü: '.$oldLabel.' → '.$target->roleLabel(), $target, ['user_id' => $target->user_id]);
 
         return back()->with('status', $target->user->name.' artık '.$target->roleLabel().'.');
@@ -190,6 +195,11 @@ class MemberController
 
         if ($before != $wanted) {
             $this->audit->tenant('member.products_changed', $target->user->name.' ürün erişimleri güncellendi', $target, ['before' => $before, 'after' => $wanted]);
+
+            if ($target->user_id !== $request->user('web')->id) {
+                $names = $this->entitlements->activeProducts($organization)->whereIn('key', array_keys($wanted))->pluck('name')->all();
+                $target->user->notify(new ProductAccessChanged($organization, $names, $request->user('web')->name));
+            }
         }
 
         return back()->with('status', $target->user->name.' için ürün erişimleri güncellendi.');

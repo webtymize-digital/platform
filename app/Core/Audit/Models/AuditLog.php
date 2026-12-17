@@ -26,6 +26,7 @@ class AuditLog extends Model
         'settings.updated' => 'Ayarlar güncellendi',
         'settings.logo_updated' => 'Logo güncellendi',
         'settings.logo_removed' => 'Logo kaldırıldı',
+        'file.deleted' => 'Dosya silindi',
         'admin.login' => 'Panel girişi',
         'organization.created' => 'Firma oluşturuldu',
         'organization.updated' => 'Firma güncellendi',

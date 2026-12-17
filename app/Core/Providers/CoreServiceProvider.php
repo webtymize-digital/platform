@@ -2,6 +2,7 @@
 
 namespace App\Core\Providers;
 
+use App\Core\Files\FilePolicy;
 use App\Core\Permissions\MemberPolicy;
 use App\Core\Subscriptions\Entitlements;
 use App\Core\Tenancy\CurrentOrganization;
@@ -32,5 +33,9 @@ class CoreServiceProvider extends ServiceProvider
         Gate::define('settings.manage', [MemberPolicy::class, 'view']);
         Gate::define('settings.rename', [MemberPolicy::class, 'owner']);
         Gate::define('audit.view', [MemberPolicy::class, 'view']);
+
+        // Ortak dosyalar
+        Gate::define('files.download', [FilePolicy::class, 'download']);
+        Gate::define('files.delete', [FilePolicy::class, 'delete']);
     }
 }
