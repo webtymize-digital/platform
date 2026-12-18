@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Canlıda istekler Cloudflare → Coolify (Traefik) üzerinden gelir: https ve gerçek IP bu başlıklardan okunur
+        $middleware->trustProxies(at: '*');
+
         // Firma çözümleme, giriş kontrolünden ÖNCE çalışsın
         // (Laravel "auth" ara katmanını öne alıyor; bu satır sırayı düzeltir)
         $middleware->prependToPriorityList(Authenticate::class, ResolveOrganization::class);
