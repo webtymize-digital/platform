@@ -57,20 +57,18 @@
         </div>
 
         <div class="card">
-            <h2>Kapasite, paket ve not</h2>
+            <h2>Paket, dönem ve limitler</h2>
             <div class="row">
                 <div class="field">
-                    <label for="capacity_tier_id">Kapasite paketi</label>
-                    <select id="capacity_tier_id" name="capacity_tier_id">
-                        <option value="">Paket yok (kapasiteyi elle gir)</option>
-                        @foreach ($tiers as $tier)
-                            <option value="{{ $tier->id }}" @selected((string) old('capacity_tier_id', $subscription?->capacity_tier_id) === (string) $tier->id)>
-                                {{ $tier->label() }} · aylık {{ \App\Core\Subscriptions\Models\CapacityTier::formatPrice((float) $tier->monthly_price) }} / yıllık {{ \App\Core\Subscriptions\Models\CapacityTier::formatPrice((float) $tier->yearly_price) }} (ürün başına){{ $tier->is_active ? '' : ' · satışta değil' }}
-                            </option>
+                    <label for="plan_id">Kapasite paketi</label>
+                    <select id="plan_id" name="plan_id">
+                        <option value="">Özel (limitleri elle gir)</option>
+                        @foreach ($plans as $plan)
+                            <option value="{{ $plan->id }}" @selected((string) old('plan_id', $subscription?->plan_id) === (string) $plan->id)>{{ $plan->summary() }}{{ $plan->is_active ? '' : ' · satışta değil' }}</option>
                         @endforeach
                     </select>
-                    @error('capacity_tier_id') <div class="err">{{ $message }}</div> @enderror
-                    <div class="hint">Paket seçilirse kapasite paketin üst sınırı olur. Paketler: Kapasite paketleri menüsü.</div>
+                    @error('plan_id') <div class="err">{{ $message }}</div> @enderror
+                    <div class="hint">Paket seçilirse kullanıcı ve depolama limiti paketten gelir. Paketler ve fiyatlar: Paketler menüsü.</div>
                 </div>
                 <div class="field">
                     <label for="billing_period">Ödeme dönemi</label>
@@ -80,22 +78,35 @@
                             <option value="{{ $value }}" @selected(old('billing_period', $subscription?->billing_period) === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
-                    @if ($subscription && ($estimate = $subscription->estimatedPrice(count($activeKeys))) !== null)
-                        <div class="hint">Tahmini tutar: <strong>{{ \App\Core\Subscriptions\Models\CapacityTier::formatPrice($estimate) }}</strong> / {{ $subscription->billing_period === 'yearly' ? 'yıl' : 'ay' }} ({{ count($activeKeys) }} aktif ürün, KDV hariç)</div>
+                    @if ($quote)
+                        <div class="hint" style="margin-top: 8px;">
+                            @if ($quote['complete'])
+                                Tutar: <strong>{{ \App\Core\Subscriptions\Pricing::format($quote['total']) }}</strong> / {{ $quote['period'] === 'yearly' ? 'yıl' : 'ay' }} (KDV dahil)
+                                @if ($quote['discount'] > 0) · birlikte alım indirimi {{ \App\Core\Subscriptions\Pricing::format($quote['discount']) }}@endif
+                            @else
+                                Bu paket ve dönem için bazı ürün fiyatları tanımlı değil.
+                            @endif
+                        </div>
                     @endif
                 </div>
             </div>
             <div class="row">
                 <div class="field">
-                    <label for="user_capacity">Kullanıcı kapasitesi (paket yoksa)</label>
+                    <label for="user_capacity">Kullanıcı limiti (özel pakette)</label>
                     <input id="user_capacity" name="user_capacity" type="number" min="1" max="100000" value="{{ old('user_capacity', $organization->user_capacity) }}">
                     @error('user_capacity') <div class="err">{{ $message }}</div> @enderror
-                    <div class="hint">Tüm ürünler bu kapasiteyi paylaşır. Sayılan kullanıcı: en az bir aktif ürüne erişimi olan aktif üye.</div>
+                    <div class="hint">Şu an {{ $usedSeats }} / {{ $organization->user_capacity }} kullanıcı.</div>
                 </div>
                 <div class="field">
-                    <label for="notes">Not (yalnızca panelde görünür)</label>
-                    <input id="notes" name="notes" type="text" value="{{ old('notes', $subscription?->notes) }}" maxlength="2000">
+                    <label for="storage_gb">Depolama GB (özel pakette)</label>
+                    <input id="storage_gb" name="storage_gb" type="number" min="0.1" step="0.1" value="{{ old('storage_gb', round($organization->storage_mb / 1024, 1)) }}">
+                    @error('storage_gb') <div class="err">{{ $message }}</div> @enderror
+                    <div class="hint">Şu an {{ \App\Core\Subscriptions\Models\Plan::formatStorage((int) ceil($usedStorage / 1048576)) }} / {{ \App\Core\Subscriptions\Models\Plan::formatStorage($organization->storage_mb) }} kullanılıyor.</div>
                 </div>
+            </div>
+            <div class="field">
+                <label for="notes">Not (yalnızca panelde görünür)</label>
+                <input id="notes" name="notes" type="text" value="{{ old('notes', $subscription?->notes) }}" maxlength="2000">
             </div>
             <button type="submit" class="btn">Kaydet</button>
         </div>

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Core\Memberships\Models\Membership;
 use App\Core\Organizations\Models\Organization;
 use App\Core\Permissions\Models\ProductAccess;
+use App\Core\Subscriptions\Models\Plan;
 use App\Core\Subscriptions\Models\Subscription;
 use App\Core\Subscriptions\Models\SubscriptionItem;
 use App\Models\User;
@@ -29,8 +30,8 @@ class DatabaseSeeder extends Seeder
         Membership::updateOrCreate(['organization_id' => $deneme->id, 'user_id' => $ali->id], ['role' => 'owner']);
 
         // Abonelikler: Webtymize'de üç ürün, Deneme'de Proje Yönetimi ve CRM
-        $this->subscribe($webtymize, ['projects', 'crm', 'hrm']);
-        $this->subscribe($deneme, ['projects', 'crm']);
+        $this->subscribe($webtymize, ['projects', 'crm', 'hrm'], 'pro');
+        $this->subscribe($deneme, ['projects', 'crm'], 'baslangic');
 
         // Ürün erişimleri
         $fatmaW = Membership::where('organization_id', $webtymize->id)->where('user_id', $fatma->id)->first();
@@ -41,9 +42,11 @@ class DatabaseSeeder extends Seeder
         ProductAccess::updateOrCreate(['membership_id' => $aliD->id, 'product_key' => 'projects'], ['organization_id' => $deneme->id, 'role' => 'manager']);
     }
 
-    private function subscribe(Organization $organization, array $productKeys): void
+    private function subscribe(Organization $organization, array $productKeys, string $planKey): void
     {
-        $subscription = Subscription::updateOrCreate(['organization_id' => $organization->id], ['status' => 'active']);
+        $plan = Plan::where('key', $planKey)->firstOrFail();
+        $organization->update(['user_capacity' => $plan->max_users, 'storage_mb' => $plan->storage_mb]);
+        $subscription = Subscription::updateOrCreate(['organization_id' => $organization->id], ['status' => 'active', 'plan_id' => $plan->id, 'billing_period' => 'yearly']);
 
         foreach ($productKeys as $key) {
             SubscriptionItem::updateOrCreate(

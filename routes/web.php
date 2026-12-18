@@ -2,7 +2,7 @@
 
 use App\Admin\Http\Controllers\AdminLoginController;
 use App\Admin\Http\Controllers\AuditLogController as AdminAuditLogController;
-use App\Admin\Http\Controllers\CapacityTierController;
+use App\Admin\Http\Controllers\PlanController;
 use App\Admin\Http\Controllers\ProductController;
 use App\Admin\Http\Controllers\InvitationController;
 use App\Admin\Http\Controllers\OrganizationController;
@@ -10,6 +10,7 @@ use App\Admin\Http\Controllers\SubscriptionController;
 use App\Admin\Http\Middleware\AuthenticateAdmin;
 use App\Core\Audit\Http\AuditLogController;
 use App\Core\Authentication\Http\LoginController;
+use App\Core\Billing\Http\BillingController;
 use App\Core\Authentication\Http\PasswordResetController;
 use App\Core\Authentication\Http\ProfileController;
 use App\Core\Http\WorkspaceHomeController;
@@ -37,10 +38,12 @@ Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function ()
         Route::get('/firmalar', [OrganizationController::class, 'index'])->name('panel.organizations.index');
         Route::get('/islem-kayitlari', AdminAuditLogController::class)->name('panel.audit.index');
 
-        Route::get('/kapasite-paketleri', [CapacityTierController::class, 'index'])->name('panel.capacity.index');
-        Route::post('/kapasite-paketleri', [CapacityTierController::class, 'store'])->name('panel.capacity.store');
-        Route::put('/kapasite-paketleri/{tier}', [CapacityTierController::class, 'update'])->whereNumber('tier')->name('panel.capacity.update');
-        Route::post('/kapasite-paketleri/{tier}/durum', [CapacityTierController::class, 'toggle'])->whereNumber('tier')->name('panel.capacity.toggle');
+        Route::get('/paketler', [PlanController::class, 'index'])->name('panel.plans.index');
+        Route::put('/paketler/fiyatlar', [PlanController::class, 'updatePrices'])->name('panel.plans.prices');
+        Route::post('/paketler/birlikte-alim', [PlanController::class, 'storeBundle'])->name('panel.plans.bundles.store');
+        Route::put('/paketler/birlikte-alim', [PlanController::class, 'updateBundles'])->name('panel.plans.bundles.update');
+        Route::delete('/paketler/birlikte-alim', [PlanController::class, 'destroyBundle'])->name('panel.plans.bundles.destroy');
+        Route::put('/paketler/{plan}', [PlanController::class, 'updatePlan'])->whereNumber('plan')->name('panel.plans.update');
 
         Route::get('/urunler', [ProductController::class, 'index'])->name('panel.products.index');
         Route::put('/urunler/{product}', [ProductController::class, 'update'])->whereNumber('product')->name('panel.products.update');
@@ -113,6 +116,10 @@ Route::domain('{organization}.'.$domain)
 
             // Abonelik ve paket (yalnızca Sahip)
             Route::get('/abonelik', SubscriptionOverviewController::class)->name('subscription.show');
+
+            // Ödeme ve fatura bilgileri (yalnızca Sahip)
+            Route::get('/odeme', [BillingController::class, 'edit'])->name('billing.edit');
+            Route::put('/odeme', [BillingController::class, 'update'])->name('billing.update');
 
             // İşlem kayıtları (Sahip ve Yönetici)
             Route::get('/islem-kayitlari', AuditLogController::class)->name('audit.index');

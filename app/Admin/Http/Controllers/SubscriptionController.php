@@ -5,38 +5,48 @@ namespace App\Admin\Http\Controllers;
 use App\Core\Audit\AuditLogger;
 use App\Core\Organizations\Models\Organization;
 use App\Core\Subscriptions\Entitlements;
-use App\Core\Subscriptions\Models\CapacityTier;
+use App\Core\Subscriptions\Models\Plan;
 use App\Core\Subscriptions\Models\Product;
 use App\Core\Subscriptions\Models\Subscription;
 use App\Core\Subscriptions\Models\SubscriptionItem;
+use App\Core\Subscriptions\Pricing;
 use App\Core\Tenancy\OrganizationScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-/** Panel: firmaya ürün tanımlama, ürün süreleri ve kullanıcı kapasitesi. */
+/**
+ * Panel: firmaya ürün tanımlama, ürün süreleri, kapasite paketi ve ödeme dönemi.
+ * Süre uzatma şimdilik elle yapılır (ödeme altyapısı bağlanınca otomatikleşebilir).
+ */
 class SubscriptionController
 {
-    public function __construct(private Entitlements $entitlements) {}
+    public function __construct(private Entitlements $entitlements, private Pricing $pricing) {}
 
     public function edit(Organization $organization): View
     {
-        $subscription = $this->subscriptionOf($organization);
+        $subscription = $this->subscriptionOf($organization)?->load('plan');
 
         $items = SubscriptionItem::withoutGlobalScope(OrganizationScope::class)
             ->where('subscription_id', $subscription?->id ?? 0)
             ->get()
             ->keyBy('product_key');
 
+        $activeKeys = $this->entitlements->activeProductKeys($organization);
+
         return view('admin.organizations.subscription', [
             'organization' => $organization,
             'subscription' => $subscription,
             'products' => Product::orderBy('id')->get(),
             'items' => $items,
-            'activeKeys' => $this->entitlements->activeProductKeys($organization),
+            'activeKeys' => $activeKeys,
             'usedSeats' => $this->entitlements->usedSeats($organization),
-            'tiers' => CapacityTier::where('is_active', true)->orWhere('id', $subscription?->capacity_tier_id ?? 0)->orderBy('min_users')->get(),
+            'usedStorage' => $this->entitlements->usedStorageBytes($organization),
+            'plans' => Plan::where('is_active', true)->orWhere('id', $subscription?->plan_id ?? 0)->orderBy('sort')->get(),
+            'quote' => $subscription?->plan && $subscription->billing_period && $activeKeys
+                ? $this->pricing->quote($subscription->plan, $activeKeys, $subscription->billing_period)
+                : null,
         ]);
     }
 
@@ -45,19 +55,19 @@ class SubscriptionController
         $productKeys = Product::pluck('key')->all();
 
         $data = $request->validate([
-            'capacity_tier_id' => ['nullable', 'integer', 'exists:capacity_tiers,id'],
+            'plan_id' => ['nullable', 'integer', 'exists:plans,id'],
             'billing_period' => ['nullable', 'in:'.Subscription::PERIOD_MONTHLY.','.Subscription::PERIOD_YEARLY],
-            'user_capacity' => ['required_without:capacity_tier_id', 'nullable', 'integer', 'min:1', 'max:100000'],
+            'user_capacity' => ['required_without:plan_id', 'nullable', 'integer', 'min:1', 'max:100000'],
+            'storage_gb' => ['required_without:plan_id', 'nullable', 'numeric', 'min:0.1', 'max:10000'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'items' => ['array'],
             'items.*.enabled' => ['nullable', 'boolean'],
             'items.*.starts_at' => ['nullable', 'date'],
             'items.*.ends_at' => ['nullable', 'date'],
-        ], [], ['user_capacity' => 'kullanıcı kapasitesi', 'notes' => 'not', 'capacity_tier_id' => 'kapasite paketi', 'billing_period' => 'ödeme dönemi']);
-
-        // Paket seçildiyse kapasite paketin üst sınırıdır; seçilmediyse elle girilen değer geçerli
-        $tier = ! empty($data['capacity_tier_id']) ? CapacityTier::find($data['capacity_tier_id']) : null;
-        $data['user_capacity'] = $tier ? $tier->max_users : (int) $data['user_capacity'];
+        ], [], [
+            'plan_id' => 'paket', 'billing_period' => 'ödeme dönemi', 'user_capacity' => 'kullanıcı kapasitesi',
+            'storage_gb' => 'depolama', 'notes' => 'not',
+        ]);
 
         $errors = [];
         foreach ($data['items'] ?? [] as $key => $item) {
@@ -74,13 +84,19 @@ class SubscriptionController
             return back()->withErrors($errors)->withInput();
         }
 
-        DB::transaction(function () use ($organization, $data, $productKeys, $tier) {
-            $organization->update(['user_capacity' => $data['user_capacity']]);
+        // Paket seçildiyse limitler paketten gelir; seçilmediyse (özel) elle girilen değerler
+        $plan = ! empty($data['plan_id']) ? Plan::find($data['plan_id']) : null;
+        $limits = $plan
+            ? ['user_capacity' => $plan->max_users, 'storage_mb' => $plan->storage_mb]
+            : ['user_capacity' => (int) $data['user_capacity'], 'storage_mb' => (int) round($data['storage_gb'] * 1024)];
+
+        DB::transaction(function () use ($organization, $data, $productKeys, $plan, $limits) {
+            $organization->update($limits);
 
             $subscription = $this->subscriptionOf($organization) ?? Subscription::create(['organization_id' => $organization->id]);
             $subscription->update([
                 'notes' => $data['notes'] ?? null,
-                'capacity_tier_id' => $tier?->id,
+                'plan_id' => $plan?->id,
                 'billing_period' => $data['billing_period'] ?? null,
             ]);
 
@@ -103,9 +119,10 @@ class SubscriptionController
 
         app(AuditLogger::class)->panel(
             'subscription.updated',
-            $organization->name.' aboneliğini güncelledi: '.(implode(', ', $this->entitlements->activeProductKeys($organization)) ?: 'aktif ürün yok').', kapasite '.$organization->user_capacity,
+            $organization->name.' aboneliğini güncelledi: '.($plan?->name ?? 'özel paket').', '
+                .(implode(', ', $this->entitlements->activeProductKeys($organization)) ?: 'aktif ürün yok'),
             $organization,
-            ['organization_id' => $organization->id, 'items' => $data['items'] ?? [], 'user_capacity' => $data['user_capacity']],
+            ['organization_id' => $organization->id, 'items' => $data['items'] ?? [], 'plan_id' => $plan?->id] + $limits,
         );
 
         return redirect()->route('panel.subscriptions.edit', $organization)->with('status', 'Abonelik kaydedildi.');

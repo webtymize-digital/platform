@@ -5,7 +5,9 @@ namespace Tests\Feature\Core;
 use App\Core\Authentication\Http\LoginController;
 use App\Core\Memberships\Models\Membership;
 use App\Core\Organizations\Models\Organization;
-use App\Core\Subscriptions\Models\CapacityTier;
+use App\Core\Subscriptions\Models\BundlePrice;
+use App\Core\Subscriptions\Models\Plan;
+use App\Core\Subscriptions\Models\ProductPrice;
 use App\Core\Subscriptions\Models\Subscription;
 use App\Core\Subscriptions\Models\SubscriptionItem;
 use App\Models\User;
@@ -23,15 +25,20 @@ class SubscriptionOverviewTest extends TestCase
     {
         parent::setUp();
 
-        $this->a = Organization::create(['name' => 'Firma A', 'subdomain' => 'firmaa', 'user_capacity' => 5]);
+        $plan = Plan::where('key', 'business')->firstOrFail();
+        $this->a = Organization::create(['name' => 'Firma A', 'subdomain' => 'firmaa', 'user_capacity' => 10, 'storage_mb' => 5120]);
         $b = Organization::create(['name' => 'Firma B', 'subdomain' => 'firmab', 'user_capacity' => 50]);
 
-        $tier = CapacityTier::create(['min_users' => 1, 'max_users' => 5, 'monthly_price' => 500, 'yearly_price' => 5000]);
-        $sub = Subscription::create(['organization_id' => $this->a->id, 'capacity_tier_id' => $tier->id, 'billing_period' => 'monthly']);
-        SubscriptionItem::create(['organization_id' => $this->a->id, 'subscription_id' => $sub->id, 'product_key' => 'crm', 'starts_at' => now()->subMonth()->toDateString()]);
-        SubscriptionItem::create(['organization_id' => $this->a->id, 'subscription_id' => $sub->id, 'product_key' => 'hrm', 'starts_at' => now()->subYear()->toDateString(), 'ends_at' => now()->subDay()->toDateString()]);
+        ProductPrice::create(['plan_id' => $plan->id, 'product_key' => 'crm', 'monthly_price' => 400, 'yearly_price' => 4000]);
+        ProductPrice::create(['plan_id' => $plan->id, 'product_key' => 'hrm', 'monthly_price' => 300, 'yearly_price' => 3000]);
+        BundlePrice::create(['plan_id' => $plan->id, 'product_keys' => 'crm,hrm', 'monthly_price' => 500, 'yearly_price' => 5000]);
 
-        $bSub = Subscription::create(['organization_id' => $b->id, 'notes' => 'B firmasının gizli notu']);
+        $sub = Subscription::create(['organization_id' => $this->a->id, 'plan_id' => $plan->id, 'billing_period' => 'monthly']);
+        foreach (['crm', 'hrm'] as $key) {
+            SubscriptionItem::create(['organization_id' => $this->a->id, 'subscription_id' => $sub->id, 'product_key' => $key, 'starts_at' => now()->subMonth()->toDateString()]);
+        }
+
+        $bSub = Subscription::create(['organization_id' => $b->id]);
         SubscriptionItem::create(['organization_id' => $b->id, 'subscription_id' => $bSub->id, 'product_key' => 'projects', 'starts_at' => '2020-01-01']);
 
         foreach (['owner', 'admin', 'member'] as $role) {
@@ -47,14 +54,16 @@ class SubscriptionOverviewTest extends TestCase
             ->get('http://firmaa.'.config('platform.domain').$path);
     }
 
-    public function test_sahip_kendi_aboneligini_gorur(): void
+    public function test_sahip_paketini_limitlerini_ve_indirimli_tutari_gorur(): void
     {
         $this->getAs('owner')->assertOk()
-            ->assertSee('1–5 kullanıcı')
-            ->assertSee('Aylık')
-            ->assertSee('500,00 ₺')          // 1 aktif ürün × 500
-            ->assertSee('Süresi doldu')      // İK
-            ->assertSee('Abonelikte yok')    // Proje Yönetimi
+            ->assertSee('Business')
+            ->assertSee('0 / 10')            // kullanıcı
+            ->assertSee('5 GB')              // depolama limiti
+            ->assertSee('Birlikte alım indirimi')
+            ->assertSee('200,00 ₺')          // 700 − 500
+            ->assertSee('500,00 ₺')          // toplam, KDV dahil
+            ->assertSee('KDV dahil')
             ->assertDontSee('01.01.2020');   // B'nin kaydı
     }
 
@@ -64,9 +73,9 @@ class SubscriptionOverviewTest extends TestCase
         $this->getAs('member')->assertForbidden();
     }
 
-    public function test_menude_abonelik_yalnizca_sahibe_gorunur(): void
+    public function test_menude_abonelik_ve_odeme_yalnizca_sahibe_gorunur(): void
     {
-        $this->getAs('owner', '/')->assertSee('/abonelik', false);
-        $this->getAs('admin', '/')->assertDontSee('/abonelik', false);
+        $this->getAs('owner', '/')->assertSee('/abonelik', false)->assertSee('/odeme', false);
+        $this->getAs('admin', '/')->assertDontSee('/abonelik', false)->assertDontSee('/odeme', false);
     }
 }

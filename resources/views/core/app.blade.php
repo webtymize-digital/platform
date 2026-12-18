@@ -72,6 +72,7 @@
             @endif
             @if ($canSubscription)
                 <a href="{{ route('subscription.show') }}" class="{{ request()->routeIs('subscription.*') ? 'active' : '' }}">Abonelik</a>
+                <a href="{{ route('billing.edit') }}" class="{{ request()->routeIs('billing.*') ? 'active' : '' }}">Ödeme</a>
             @endif
         </nav>
         @if ($authUser)

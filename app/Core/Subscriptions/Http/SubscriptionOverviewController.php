@@ -6,6 +6,7 @@ use App\Core\Subscriptions\Entitlements;
 use App\Core\Subscriptions\Models\Product;
 use App\Core\Subscriptions\Models\Subscription;
 use App\Core\Subscriptions\Models\SubscriptionItem;
+use App\Core\Subscriptions\Pricing;
 use App\Core\Tenancy\CurrentOrganization;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -14,12 +15,12 @@ use Illuminate\View\View;
 /** Abonelik ve paket: /abonelik (yalnızca Sahip). Değişiklikler şimdilik Webtymize üzerinden yapılır. */
 class SubscriptionOverviewController
 {
-    public function __invoke(Request $request, CurrentOrganization $current, Entitlements $entitlements): View
+    public function __invoke(Request $request, CurrentOrganization $current, Entitlements $entitlements, Pricing $pricing): View
     {
         Gate::forUser($request->user('web'))->authorize('subscription.view');
 
         $organization = $current->getOrFail();
-        $subscription = Subscription::with('tier')->first();   // global scope + RLS: yalnızca bu firmanınki
+        $subscription = Subscription::with('plan')->first();   // global scope + RLS: yalnızca bu firmanınki
         $items = SubscriptionItem::get()->keyBy('product_key');
         $activeKeys = $entitlements->activeProductKeys($organization);
 
@@ -43,8 +44,11 @@ class SubscriptionOverviewController
             'subscription' => $subscription,
             'rows' => $rows,
             'usedSeats' => $entitlements->usedSeats($organization),
-            'estimate' => $subscription?->estimatedPrice(count($activeKeys)),
-            'activeCount' => count($activeKeys),
+            'usedStorage' => $entitlements->usedStorageBytes($organization),
+            'storageLimit' => $entitlements->storageLimitBytes($organization),
+            'quote' => $subscription?->plan && $subscription->billing_period && $activeKeys
+                ? $pricing->quote($subscription->plan, $activeKeys, $subscription->billing_period)
+                : null,
         ]);
     }
 }

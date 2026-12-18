@@ -38,6 +38,9 @@ class AuditLog extends Model
         'capacity_tier.created' => 'Kapasite paketi eklendi',
         'capacity_tier.updated' => 'Kapasite paketi güncellendi',
         'product.updated' => 'Ürün güncellendi',
+        'plan.updated' => 'Paket güncellendi',
+        'pricing.updated' => 'Fiyatlar güncellendi',
+        'billing.updated' => 'Fatura bilgileri güncellendi',
     ];
 
     protected function casts(): array

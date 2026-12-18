@@ -20,21 +20,11 @@ class Subscription extends Model
         self::PERIOD_YEARLY => 'Yıllık',
     ];
 
-    protected $fillable = ['organization_id', 'capacity_tier_id', 'billing_period', 'status', 'notes'];
+    protected $fillable = ['organization_id', 'plan_id', 'billing_period', 'status', 'notes'];
 
-    public function tier(): BelongsTo
+    public function plan(): BelongsTo
     {
-        return $this->belongsTo(CapacityTier::class, 'capacity_tier_id');
-    }
-
-    /** Tahmini dönem tutarı: paket fiyatı × aktif ürün sayısı (paket veya dönem yoksa null). */
-    public function estimatedPrice(int $activeProductCount): ?float
-    {
-        if (! $this->tier || ! $this->billing_period) {
-            return null;
-        }
-
-        return $this->tier->priceFor($this->billing_period) * $activeProductCount;
+        return $this->belongsTo(Plan::class);
     }
 
     public function items(): HasMany

@@ -31,7 +31,7 @@ class SubscriptionTest extends TestCase
 
     private function save(array $items, int $capacity = 5)
     {
-        return $this->put($this->url(), ['user_capacity' => $capacity, 'items' => $items]);
+        return $this->put($this->url(), ['user_capacity' => $capacity, 'storage_gb' => 2, 'items' => $items]);
     }
 
     public function test_abonelik_sayfasi_acilir(): void

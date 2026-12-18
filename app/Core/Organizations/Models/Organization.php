@@ -10,7 +10,10 @@ class Organization extends Model
     public const STATUS_ACTIVE = 'active';
     public const STATUS_SUSPENDED = 'suspended';
 
-    protected $fillable = ['name', 'subdomain', 'status', 'user_capacity', 'theme', 'settings'];
+    protected $fillable = ['name', 'subdomain', 'status', 'user_capacity', 'storage_mb', 'theme', 'settings'];
+
+    // Veritabanındaki varsayılanlarla aynı (yeni kayıt kaydedilmeden önce de doğru değerler okunsun)
+    protected $attributes = ['storage_mb' => 2048, 'status' => self::STATUS_ACTIVE];
 
     protected function casts(): array
     {
@@ -18,6 +21,7 @@ class Organization extends Model
             'theme' => 'array',
             'settings' => 'array',
             'user_capacity' => 'integer',
+            'storage_mb' => 'integer',
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Core\Subscriptions;
 
+use App\Core\Files\Models\StoredFile;
 use App\Core\Memberships\Models\Membership;
 use App\Core\Organizations\Models\Organization;
 use App\Core\Permissions\Models\ProductAccess;
@@ -57,6 +58,19 @@ class Entitlements
             ->whereIn('product_access.product_key', $this->activeProductKeys($organization))
             ->distinct()
             ->count('product_access.membership_id');
+    }
+
+    /** Firmanın kullandığı depolama (bayt): yüklenen tüm dosyaların toplamı. */
+    public function usedStorageBytes(Organization $organization): int
+    {
+        return (int) StoredFile::withoutGlobalScope(OrganizationScope::class)
+            ->where('organization_id', $organization->id)
+            ->sum('size');
+    }
+
+    public function storageLimitBytes(Organization $organization): int
+    {
+        return $organization->storage_mb * 1024 * 1024;
     }
 
     /** Bu üye şu an kapasiteden bir yer tutuyor mu? */

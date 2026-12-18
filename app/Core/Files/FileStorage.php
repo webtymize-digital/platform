@@ -3,6 +3,8 @@
 namespace App\Core\Files;
 
 use App\Core\Files\Models\StoredFile;
+use App\Core\Subscriptions\Entitlements;
+use App\Core\Subscriptions\Models\Plan;
 use App\Core\Tenancy\CurrentOrganization;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -29,7 +32,7 @@ class FileStorage
     /** @var array<string, Closure(\App\Models\User, StoredFile): bool> modüllerin kendi kayıtları için indirme kuralları */
     private static array $ownerRules = [];
 
-    public function __construct(private CurrentOrganization $current) {}
+    public function __construct(private CurrentOrganization $current, private Entitlements $entitlements) {}
 
     /** Bir modül, kendi kaydına bağlı dosyalar için ek yetki kuralı tanımlar (ör. görevi görebilen indirebilir). */
     public static function authorizeOwnerUsing(string $ownerType, Closure $rule): void
@@ -51,6 +54,14 @@ class FileStorage
         )->validate();
 
         $organization = $this->current->getOrFail();
+
+        // Depolama alanı işletme genelinde ortaktır (paketteki GB); dolarsa yükleme yapılamaz
+        if ($this->entitlements->usedStorageBytes($organization) + $file->getSize() > $this->entitlements->storageLimitBytes($organization)) {
+            throw ValidationException::withMessages([
+                'dosya' => 'Depolama alanınız dolu ('.Plan::formatStorage($organization->storage_mb).'). Yer açmak için dosya silin ya da daha büyük bir pakete geçin.',
+            ]);
+        }
+
         $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
         $directory = 'organizations/'.$organization->id.'/files/'.now()->format('Y/m');
         $path = $file->storeAs($directory, Str::uuid().'.'.$extension, self::DISK);
