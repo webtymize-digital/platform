@@ -19,7 +19,11 @@
                     <h2 style="margin-bottom: 6px;">{{ $product->name }}</h2>
                     @if ($role)
                         <p class="muted" style="margin: 0 0 14px; font-size: 14px;">Rolünüz: {{ \App\Core\Permissions\Models\ProductAccess::ROLE_LABELS[$role] ?? $role }}</p>
-                        <a href="{{ route($product->key.'.home') }}" class="btn small accent">Aç →</a>
+                        @if (\Illuminate\Support\Facades\Route::has($product->key.'.home'))
+                            <a href="{{ route($product->key.'.home') }}" class="btn small accent">Aç →</a>
+                        @else
+                            <span class="muted" style="font-size: 14px;">Yakında</span>
+                        @endif
                     @else
                         <p class="muted" style="margin: 0; font-size: 14px;">Bu ürüne erişiminiz yok. Çalışma alanı yöneticinizden erişim isteyebilirsiniz.</p>
                     @endif

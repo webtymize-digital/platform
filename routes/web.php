@@ -46,6 +46,7 @@ Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function ()
         Route::put('/paketler/{plan}', [PlanController::class, 'updatePlan'])->whereNumber('plan')->name('panel.plans.update');
 
         Route::get('/urunler', [ProductController::class, 'index'])->name('panel.products.index');
+        Route::post('/urunler', [ProductController::class, 'store'])->name('panel.products.store');
         Route::put('/urunler/{product}', [ProductController::class, 'update'])->whereNumber('product')->name('panel.products.update');
         Route::get('/firmalar/yeni', [OrganizationController::class, 'create'])->name('panel.organizations.create');
         Route::post('/firmalar', [OrganizationController::class, 'store'])->name('panel.organizations.store');
