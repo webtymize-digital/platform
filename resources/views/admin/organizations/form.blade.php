@@ -115,11 +115,13 @@
 
         <div class="card">
             <h2>Üyeler</h2>
+            @error('reset') <div class="err" style="margin-bottom: 12px;">{{ $message }}</div> @enderror
+            <p class="hint" style="margin-top: 0;">Şifreler şifrelenerek saklanır, görüntülenemez. Kullanıcı şifresini unuttuysa ona sıfırlama bağlantısı gönderebilirsiniz.</p>
             @if ($members->isEmpty())
                 <p class="muted">Bu firmada henüz üye yok. Sahip daveti kabul edildiğinde burada görünür.</p>
             @else
                 <table>
-                    <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>Durum</th></tr></thead>
+                    <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>Durum</th><th>Katılma</th><th></th></tr></thead>
                     <tbody>
                         @foreach ($members as $m)
                             <tr>
@@ -127,6 +129,15 @@
                                 <td class="muted">{{ $m->user->email }}</td>
                                 <td>{{ $m->roleLabel() }}</td>
                                 <td><span class="pill {{ $m->isActive() ? 'active' : 'suspended' }}">{{ $m->isActive() ? 'Aktif' : 'Kapalı' }}</span></td>
+                                <td class="muted">{{ $m->created_at?->format('d.m.Y') }}</td>
+                                <td style="text-align: right;">
+                                    @if ($m->isActive())
+                                        <form method="POST" action="{{ route('panel.members.password-reset', [$organization, $m->id]) }}" onsubmit="return confirm('{{ $m->user->email }} adresine şifre sıfırlama bağlantısı gönderilsin mi?');">
+                                            @csrf
+                                            <button type="submit" class="btn ghost" style="padding: 6px 12px;">Şifre sıfırlama gönder</button>
+                                        </form>
+                                    @endif
+                                </td>
                             </tr>
                         @endforeach
                     </tbody>

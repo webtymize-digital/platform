@@ -5,6 +5,7 @@ use App\Admin\Http\Controllers\AuditLogController as AdminAuditLogController;
 use App\Admin\Http\Controllers\PlanController;
 use App\Admin\Http\Controllers\ProductController;
 use App\Admin\Http\Controllers\InvitationController;
+use App\Admin\Http\Controllers\MemberPasswordController;
 use App\Admin\Http\Controllers\OrganizationController;
 use App\Admin\Http\Controllers\SubscriptionController;
 use App\Admin\Http\Middleware\AuthenticateAdmin;
@@ -57,6 +58,8 @@ Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function ()
         Route::get('/firmalar/{organization}/abonelik', [SubscriptionController::class, 'edit'])->whereNumber('organization')->name('panel.subscriptions.edit');
         Route::put('/firmalar/{organization}/abonelik', [SubscriptionController::class, 'update'])->whereNumber('organization')->name('panel.subscriptions.update');
 
+        Route::post('/firmalar/{organization}/uyeler/{membership}/sifre-sifirla', [MemberPasswordController::class, 'send'])
+            ->whereNumber(['organization', 'membership'])->name('panel.members.password-reset');
         Route::post('/firmalar/{organization}/davetler', [InvitationController::class, 'store'])->whereNumber('organization')->name('panel.invitations.store');
         Route::post('/firmalar/{organization}/davetler/{invitation}/yeniden-gonder', [InvitationController::class, 'resend'])
             ->whereNumber(['organization', 'invitation'])->name('panel.invitations.resend');
