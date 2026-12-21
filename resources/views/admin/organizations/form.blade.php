@@ -133,5 +133,18 @@
                 </table>
             @endif
         </div>
+
+        <div class="card" style="border: 1px solid #f0c4bf;">
+            <h2 style="color: var(--danger);">Firmayı sil</h2>
+            <p class="muted" style="margin-top: 0;">Firma, üyelikleri, davetleri, aboneliği, dosyaları ve firmanın işlem kayıtları kalıcı olarak silinir; başka firmada üyeliği olmayan kullanıcı hesapları da kaldırılır. <strong>Geri alınamaz.</strong> Geçici olarak kapatmak için durumu "Askıda" yapın.</p>
+            <form method="POST" action="{{ route('panel.organizations.destroy', $organization) }}" onsubmit="return confirm('{{ $organization->name }} firması kalıcı olarak silinecek. Emin misiniz?');" style="display: flex; gap: 10px; align-items: flex-start;">
+                @csrf @method('DELETE')
+                <div style="flex: 1;">
+                    <input name="confirm" type="text" placeholder="Onay için «{{ $organization->subdomain }}» yazın" autocomplete="off" required>
+                    @error('confirm') <div class="err">{{ $message }}</div> @enderror
+                </div>
+                <button type="submit" class="btn" style="background: var(--danger);">Firmayı sil</button>
+            </form>
+        </div>
     @endif
 @endsection

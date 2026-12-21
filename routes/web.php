@@ -52,6 +52,7 @@ Route::domain(config('platform.panel_subdomain').'.'.$domain)->group(function ()
         Route::post('/firmalar', [OrganizationController::class, 'store'])->name('panel.organizations.store');
         Route::get('/firmalar/{organization}', [OrganizationController::class, 'edit'])->whereNumber('organization')->name('panel.organizations.edit');
         Route::put('/firmalar/{organization}', [OrganizationController::class, 'update'])->whereNumber('organization')->name('panel.organizations.update');
+        Route::delete('/firmalar/{organization}', [OrganizationController::class, 'destroy'])->whereNumber('organization')->name('panel.organizations.destroy');
 
         Route::get('/firmalar/{organization}/abonelik', [SubscriptionController::class, 'edit'])->whereNumber('organization')->name('panel.subscriptions.edit');
         Route::put('/firmalar/{organization}/abonelik', [SubscriptionController::class, 'update'])->whereNumber('organization')->name('panel.subscriptions.update');

@@ -11,11 +11,13 @@ use App\Core\Organizations\Rules\ValidSubdomain;
 use App\Core\Tenancy\OrganizationScope;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** Panel: firma listesi, oluşturma, düzenleme ve askıya alma. */
+/** Panel: firma listesi, oluşturma, düzenleme, askıya alma ve silme. */
 class OrganizationController
 {
     public function index(Request $request): View
@@ -89,6 +91,38 @@ class OrganizationController
         }
 
         return redirect()->route('panel.organizations.edit', $organization)->with('status', 'Değişiklikler kaydedildi.');
+    }
+
+    /**
+     * Firmayı kalıcı olarak siler: üyelik, davet, abonelik, bildirim, dosya kayıtları ve firmanın işlem kayıtları
+     * veritabanında firmayla birlikte silinir; yüklenen dosyalar diskten kaldırılır. Başka firmada üyeliği olmayan
+     * kullanıcı hesapları da silinir. Geri alınamaz; onay için firmanın alt alan adı yazılmalıdır.
+     */
+    public function destroy(Request $request, Organization $organization): RedirectResponse
+    {
+        $request->validate([
+            'confirm' => ['required', 'string', 'in:'.$organization->subdomain],
+        ], ['confirm.in' => 'Onay için firmanın alt alan adını ('.$organization->subdomain.') aynen yazın.', 'confirm.required' => 'Onay için firmanın alt alan adını ('.$organization->subdomain.') yazın.']);
+
+        $details = ['organization_id' => $organization->id, 'name' => $organization->name, 'subdomain' => $organization->subdomain];
+
+        $removedUsers = DB::transaction(function () use ($organization) {
+            $userIds = DB::table('memberships')->where('organization_id', $organization->id)->pluck('user_id');
+
+            DB::table('organizations')->where('id', $organization->id)->delete();
+
+            // Başka firmada üyeliği kalmayan kullanıcı hesapları da kaldırılır
+            return DB::table('users')
+                ->whereIn('id', $userIds)
+                ->whereNotExists(fn ($q) => $q->from('memberships')->whereColumn('memberships.user_id', 'users.id'))
+                ->delete();
+        });
+
+        Storage::disk('local')->deleteDirectory('organizations/'.$organization->id);
+
+        app(AuditLogger::class)->panel('organization.deleted', $details['name'].' firmasını sildi ('.$details['subdomain'].')', null, $details + ['removed_users' => $removedUsers]);
+
+        return redirect()->route('panel.organizations.index')->with('status', $details['name'].' firması silindi.');
     }
 
     private function validated(Request $request, ?Organization $organization = null, array $extraRules = []): array
