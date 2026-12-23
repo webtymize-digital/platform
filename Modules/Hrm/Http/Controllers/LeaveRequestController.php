@@ -3,6 +3,9 @@
 namespace Modules\Hrm\Http\Controllers;
 
 use App\Core\Audit\AuditLogger;
+use App\Core\Tenancy\CurrentOrganization;
+use App\Models\User;
+use Modules\Hrm\Notifications\LeaveDecided;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -191,6 +194,7 @@ class LeaveRequestController
         $leave->update(['status' => HrmLeaveRequest::APPROVED, 'decided_by_user_id' => $request->user('web')->id, 'decided_at' => now(), 'decision_note' => $note]);
 
         $this->log("{$employee->fullName()} için {$type->name} talebi onaylandı ({$this->range($leave)}).", $leave, ['durum' => 'approved']);
+        $this->tell($leave, true, $request->user('web')->id);
 
         return back()->with('status', 'Talep onaylandı.');
     }
@@ -205,6 +209,7 @@ class LeaveRequestController
         $leave->update(['status' => HrmLeaveRequest::REJECTED, 'decided_by_user_id' => $request->user('web')->id, 'decided_at' => now(), 'decision_note' => $note]);
 
         $this->log("{$leave->employee->fullName()} için {$leave->type->name} talebi reddedildi ({$this->range($leave)}).", $leave, ['durum' => 'rejected']);
+        $this->tell($leave, false, $request->user('web')->id);
 
         return back()->with('status', 'Talep reddedildi.');
     }
@@ -236,6 +241,22 @@ class LeaveRequestController
     private function requests(): Builder
     {
         return HrmLeaveRequest::query()->whereIn('employee_id', $this->scope->query()->select('id'));
+    }
+
+    /** Talebi açan kullanıcıya karar bildirimi (bildirim modülü açıksa). Hata kararı bozmaz. */
+    private function tell(HrmLeaveRequest $leave, bool $approved, int $deciderId): void
+    {
+        $recipient = $leave->requested_by_user_id;
+        if (! $recipient || $recipient === $deciderId || ! $this->settings->moduleEnabled('bildirim')) {
+            return;
+        }
+
+        try {
+            $user = User::find($recipient);
+            $user?->notify(new LeaveDecided(app(CurrentOrganization::class)->getOrFail(), $approved, $leave->type->name, $this->range($leave), $this->settings->featureEnabled('bildirim', 'eposta')));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     private function findOpen(int $id): HrmLeaveRequest

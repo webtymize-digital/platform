@@ -98,7 +98,7 @@ final class Catalog
                 ],
             ],
             'belge' => [
-                'no' => 7, 'name' => 'Belge Yönetimi', 'ready' => false,
+                'no' => 7, 'name' => 'Belge Yönetimi', 'ready' => true,
                 'desc' => 'Personel belgeleri, geçerlilik takibi ve erişim kayıtları.',
                 'depends' => ['personel'], 'actions' => $std,
                 'features' => [
@@ -128,7 +128,7 @@ final class Catalog
                 ],
             ],
             'ucret' => [
-                'no' => 10, 'name' => 'Ücret ve Yan Haklar', 'ready' => false,
+                'no' => 10, 'name' => 'Ücret ve Yan Haklar', 'ready' => true,
                 'desc' => 'Ücret geçmişi, değişiklik onayı, yan haklar ve ücret planlama.',
                 'depends' => ['personel'], 'actions' => $std_approve,
                 'features' => [
@@ -156,7 +156,7 @@ final class Catalog
                 ],
             ],
             'bildirim' => [
-                'no' => 13, 'name' => 'Bildirim ve Duyuru', 'ready' => false,
+                'no' => 13, 'name' => 'Bildirim ve Duyuru', 'ready' => true,
                 'desc' => 'Sistem bildirimleri, duyurular ve otomatik hatırlatmalar.',
                 'depends' => [], 'actions' => ['view', 'create', 'update', 'delete'],
                 'features' => [

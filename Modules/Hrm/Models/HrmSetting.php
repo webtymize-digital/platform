@@ -12,7 +12,7 @@ class HrmSetting extends Model
 
     protected $table = 'hrm_settings';
 
-    protected $fillable = ['organization_id', 'modules', 'features', 'personnel_number_mode', 'leave_defaults_seeded'];
+    protected $fillable = ['organization_id', 'modules', 'features', 'personnel_number_mode', 'leave_defaults_seeded', 'document_defaults_seeded', 'salary_defaults_seeded'];
 
     protected function casts(): array
     {

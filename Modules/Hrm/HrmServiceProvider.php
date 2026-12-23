@@ -2,9 +2,11 @@
 
 namespace Modules\Hrm;
 
+use App\Core\Files\FileStorage;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Modules\Hrm\Models\HrmEmployee;
 use Modules\Hrm\Support\EmployeeAccess;
 use Modules\Hrm\Support\HrmAccess;
 use Modules\Hrm\Support\HrmSettings;
@@ -41,5 +43,9 @@ class HrmServiceProvider extends ModuleServiceProvider
 
         // İK yetkisi: Gate::allows('hrm', 'personel.view')  /  @can('hrm', 'izin.approve')
         Gate::define('hrm', fn (User $user, string $permission) => app(HrmAccess::class)->can($permission));
+
+        // Personele bağlı dosyalar (belgeler, fotoğraf) Core'un genel indirme adresinden verilmez:
+        // yalnızca İK rotaları (yetki + hassas belge kontrolü + erişim kaydı) üzerinden indirilir.
+        FileStorage::authorizeOwnerUsing((new HrmEmployee)->getMorphClass(), fn () => false);
     }
 }

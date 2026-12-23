@@ -2,7 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Hrm\Http\Controllers\AbsenceController;
+use Modules\Hrm\Http\Controllers\AnnouncementController;
+use Modules\Hrm\Http\Controllers\BenefitController;
 use Modules\Hrm\Http\Controllers\DepartmentController;
+use Modules\Hrm\Http\Controllers\DocumentCategoryController;
+use Modules\Hrm\Http\Controllers\DocumentController;
 use Modules\Hrm\Http\Controllers\EmployeeController;
 use Modules\Hrm\Http\Controllers\HolidayController;
 use Modules\Hrm\Http\Controllers\HomeController;
@@ -13,6 +17,8 @@ use Modules\Hrm\Http\Controllers\LeaveTypeController;
 use Modules\Hrm\Http\Controllers\LookupController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
 use Modules\Hrm\Http\Controllers\RoleController;
+use Modules\Hrm\Http\Controllers\SalaryController;
+use Modules\Hrm\Http\Controllers\SalaryPlanningController;
 use Modules\Hrm\Http\Controllers\SettingsController;
 use Modules\Hrm\Http\Middleware\EnsureHrmModule;
 use Modules\Hrm\Http\Middleware\HrmBootstrap;
@@ -99,6 +105,64 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::get('/devamsizlik', [AbsenceController::class, 'index'])->name('absences.index');
         Route::post('/devamsizlik', [AbsenceController::class, 'store'])->name('absences.store');
         Route::delete('/devamsizlik/{id}', [AbsenceController::class, 'destroy'])->whereNumber('id')->name('absences.destroy');
+    });
+
+    // Modül 7: Belge Yönetimi (kapsam ve hassas belge kuralları controller'da; yetkisiz/kapsam dışı belge 404)
+    Route::middleware(EnsureHrmModule::class.':belge')->prefix('belge')->name('belge.')->group(function () {
+        Route::get('/', [DocumentController::class, 'index'])->name('index');
+        Route::get('/yeni', [DocumentController::class, 'create'])->name('create');
+        Route::post('/', [DocumentController::class, 'store'])->name('store');
+        Route::get('/erisim-gecmisi', [DocumentController::class, 'accessLog'])->name('access-log');
+
+        Route::get('/kategoriler', [DocumentCategoryController::class, 'index'])->name('categories.index');
+        Route::post('/kategoriler', [DocumentCategoryController::class, 'store'])->name('categories.store');
+        Route::put('/kategoriler/{id}', [DocumentCategoryController::class, 'update'])->whereNumber('id')->name('categories.update');
+        Route::put('/kategoriler/{id}/durum', [DocumentCategoryController::class, 'toggle'])->whereNumber('id')->name('categories.toggle');
+        Route::delete('/kategoriler/{id}', [DocumentCategoryController::class, 'destroy'])->whereNumber('id')->name('categories.destroy');
+
+        Route::get('/{id}', [DocumentController::class, 'show'])->whereNumber('id')->name('show');
+        Route::get('/{id}/indir', [DocumentController::class, 'download'])->whereNumber('id')->name('download');
+        Route::get('/{id}/duzenle', [DocumentController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [DocumentController::class, 'update'])->whereNumber('id')->name('update');
+        Route::post('/{id}/surum', [DocumentController::class, 'newVersion'])->whereNumber('id')->name('version');
+        Route::delete('/{id}', [DocumentController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
+
+    // Modül 10: Ücret ve Yan Haklar (her ekran modül yetkisi + "ücret bilgilerini görme" alan yetkisi ister)
+    Route::middleware(EnsureHrmModule::class.':ucret')->prefix('ucret')->name('ucret.')->group(function () {
+        Route::get('/', [SalaryController::class, 'index'])->name('index');
+        Route::get('/disa-aktar', [SalaryController::class, 'export'])->name('export');
+        Route::get('/onaylar', [SalaryController::class, 'approvals'])->name('approvals');
+        Route::post('/kayitlar/{id}/onayla', [SalaryController::class, 'approve'])->whereNumber('id')->name('approve');
+        Route::post('/kayitlar/{id}/reddet', [SalaryController::class, 'reject'])->whereNumber('id')->name('reject');
+
+        Route::get('/planlama', [SalaryPlanningController::class, 'index'])->name('planning');
+        Route::put('/planlama/pozisyon/{position}', [SalaryPlanningController::class, 'saveBand'])->whereNumber('position')->name('planning.band');
+        Route::put('/planlama/departman/{department}', [SalaryPlanningController::class, 'saveBudget'])->whereNumber('department')->name('planning.budget');
+
+        Route::get('/yan-hak-turleri', [BenefitController::class, 'types'])->name('types.index');
+        Route::post('/yan-hak-turleri', [BenefitController::class, 'typeStore'])->name('types.store');
+        Route::put('/yan-hak-turleri/{id}/durum', [BenefitController::class, 'typeToggle'])->whereNumber('id')->name('types.toggle');
+        Route::delete('/yan-hak-turleri/{id}', [BenefitController::class, 'typeDestroy'])->whereNumber('id')->name('types.destroy');
+        Route::put('/yan-haklar/{id}/bitir', [BenefitController::class, 'end'])->whereNumber('id')->name('benefits.end');
+        Route::delete('/yan-haklar/{id}', [BenefitController::class, 'destroy'])->whereNumber('id')->name('benefits.destroy');
+
+        Route::get('/personel/{employee}', [SalaryController::class, 'show'])->whereNumber('employee')->name('show');
+        Route::post('/personel/{employee}', [SalaryController::class, 'store'])->whereNumber('employee')->name('store');
+        Route::post('/personel/{employee}/yan-haklar', [BenefitController::class, 'store'])->whereNumber('employee')->name('benefits.store');
+    });
+
+    // Modül 13: Bildirim ve Duyuru (okuma bildirim.view; yönetim bildirim.create/update/delete)
+    Route::middleware(EnsureHrmModule::class.':bildirim')->prefix('bildirim')->name('bildirim.')->group(function () {
+        Route::get('/', [AnnouncementController::class, 'index'])->name('index');
+        Route::get('/yonet', [AnnouncementController::class, 'manage'])->name('manage');
+        Route::get('/yeni', [AnnouncementController::class, 'create'])->name('create');
+        Route::post('/', [AnnouncementController::class, 'store'])->name('store');
+        Route::get('/{id}', [AnnouncementController::class, 'show'])->whereNumber('id')->name('show');
+        Route::get('/{id}/gorsel', [AnnouncementController::class, 'image'])->whereNumber('id')->name('image');
+        Route::get('/{id}/duzenle', [AnnouncementController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [AnnouncementController::class, 'update'])->whereNumber('id')->name('update');
+        Route::delete('/{id}', [AnnouncementController::class, 'destroy'])->whereNumber('id')->name('destroy');
     });
 
     // Modül 14: ayarlar ve roller (her zaman açık; yetki kontrolü controller'da)
