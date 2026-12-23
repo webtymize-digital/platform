@@ -30,7 +30,7 @@
             @if (count($hrmAccess->visibleModules()))
                 <div class="sep">Modüller</div>
                 @foreach ($hrmAccess->visibleModules() as $m)
-                    <a href="{{ route('hrm.module', ['module' => $m]) }}" class="{{ request()->is('ik/modul/'.$m) ? 'active' : '' }}">{{ $hrmModules[$m]['name'] }}</a>
+                    <a href="{{ $hrmModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]) }}" class="{{ request()->is('ik/modul/'.$m, 'ik/'.$m, 'ik/'.$m.'/*') ? 'active' : '' }}">{{ $hrmModules[$m]['name'] }}</a>
                 @endforeach
             @endif
 

@@ -45,7 +45,7 @@ final class Catalog
                 ],
             ],
             'organizasyon' => [
-                'no' => 2, 'name' => 'Organizasyon Yönetimi', 'ready' => false,
+                'no' => 2, 'name' => 'Organizasyon Yönetimi', 'ready' => true,
                 'desc' => 'Departman, pozisyon, iş unvanı, şube ve organizasyon şeması.',
                 'depends' => [], 'actions' => $std,
                 'features' => [

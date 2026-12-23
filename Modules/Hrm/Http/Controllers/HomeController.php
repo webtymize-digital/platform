@@ -2,6 +2,7 @@
 
 namespace Modules\Hrm\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use Modules\Hrm\Support\Catalog;
 use Modules\Hrm\Support\HrmAccess;
@@ -18,8 +19,15 @@ class HomeController
     }
 
     /** Henüz geliştirilmemiş modüllerin geçici sayfası. */
-    public function module(string $module): View
+    public function module(string $module): View|RedirectResponse
     {
-        return view('hrm::module', ['key' => $module, 'module' => Catalog::modules()[$module]]);
+        $def = Catalog::modules()[$module];
+
+        // Hazır modüller kendi sayfasına gider
+        if ($def['ready']) {
+            return redirect()->route("hrm.{$module}.index");
+        }
+
+        return view('hrm::module', ['key' => $module, 'module' => $def]);
     }
 }

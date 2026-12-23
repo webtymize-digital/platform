@@ -46,6 +46,7 @@ class AuditLog extends Model
         'hrm.role_updated' => 'İK rolü güncellendi',
         'hrm.role_deleted' => 'İK rolü silindi',
         'hrm.roles_assigned' => 'İK rolleri atandı',
+        'hrm.org_changed' => 'İK organizasyon değişikliği',
     ];
 
     protected function casts(): array

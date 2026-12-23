@@ -18,7 +18,7 @@
     @else
         <div class="hrm-grid2">
             @foreach ($modules as $key => $module)
-                <a href="{{ route('hrm.module', ['module' => $key]) }}" class="card" style="text-decoration: none; color: inherit; margin: 0;">
+                <a href="{{ $module['ready'] ? route("hrm.$key.index") : route('hrm.module', ['module' => $key]) }}" class="card" style="text-decoration: none; color: inherit; margin: 0;">
                     <h2 style="margin-bottom: 6px;">{{ $module['name'] }}</h2>
                     <p class="muted" style="margin: 0; font-size: 14px;">{{ $module['desc'] }}</p>
                 </a>
