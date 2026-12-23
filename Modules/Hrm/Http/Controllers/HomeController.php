@@ -1,0 +1,25 @@
+<?php
+
+namespace Modules\Hrm\Http\Controllers;
+
+use Illuminate\View\View;
+use Modules\Hrm\Support\Catalog;
+use Modules\Hrm\Support\HrmAccess;
+
+class HomeController
+{
+    public function __construct(private HrmAccess $access) {}
+
+    public function home(): View
+    {
+        return view('hrm::home', [
+            'modules' => collect($this->access->visibleModules())->mapWithKeys(fn ($m) => [$m => Catalog::modules()[$m]]),
+        ]);
+    }
+
+    /** Henüz geliştirilmemiş modüllerin geçici sayfası. */
+    public function module(string $module): View
+    {
+        return view('hrm::module', ['key' => $module, 'module' => Catalog::modules()[$module]]);
+    }
+}

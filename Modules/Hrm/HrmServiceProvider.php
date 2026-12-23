@@ -3,6 +3,10 @@
 namespace Modules\Hrm;
 
 use App\Core\Modules\ModuleServiceProvider;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Modules\Hrm\Support\HrmAccess;
+use Modules\Hrm\Support\HrmSettings;
 
 /** İnsan Kaynakları modülü: abc.webtymize.com/ik */
 class HrmServiceProvider extends ModuleServiceProvider
@@ -20,5 +24,20 @@ class HrmServiceProvider extends ModuleServiceProvider
     protected function modulePath(): string
     {
         return __DIR__;
+    }
+
+    public function register(): void
+    {
+        // Her istekte (ve kuyruk işinde) temiz örnek; CurrentOrganization gibi
+        $this->app->scoped(HrmSettings::class);
+        $this->app->scoped(HrmAccess::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        // İK yetkisi: Gate::allows('hrm', 'personel.view')  /  @can('hrm', 'izin.approve')
+        Gate::define('hrm', fn (User $user, string $permission) => app(HrmAccess::class)->can($permission));
     }
 }

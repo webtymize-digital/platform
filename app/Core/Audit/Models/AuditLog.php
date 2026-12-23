@@ -41,6 +41,11 @@ class AuditLog extends Model
         'plan.updated' => 'Paket güncellendi',
         'pricing.updated' => 'Fiyatlar güncellendi',
         'billing.updated' => 'Fatura bilgileri güncellendi',
+        'hrm.settings_updated' => 'İK modül ayarları güncellendi',
+        'hrm.role_created' => 'İK rolü oluşturuldu',
+        'hrm.role_updated' => 'İK rolü güncellendi',
+        'hrm.role_deleted' => 'İK rolü silindi',
+        'hrm.roles_assigned' => 'İK rolleri atandı',
     ];
 
     protected function casts(): array

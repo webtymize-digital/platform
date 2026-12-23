@@ -1,0 +1,21 @@
+<?php
+
+namespace Modules\Hrm\Models;
+
+use App\Core\Tenancy\BelongsToOrganization;
+use Illuminate\Database\Eloquent\Model;
+
+/** Firmanın İK ayarları: hangi modül ve özellikler açık. Firma başına tek kayıt. */
+class HrmSetting extends Model
+{
+    use BelongsToOrganization;
+
+    protected $table = 'hrm_settings';
+
+    protected $fillable = ['organization_id', 'modules', 'features', 'personnel_number_mode'];
+
+    protected function casts(): array
+    {
+        return ['modules' => 'array', 'features' => 'array'];
+    }
+}
