@@ -14,7 +14,7 @@ class HrmDepartment extends Model
 
     protected $table = 'hrm_departments';
 
-    protected $fillable = ['organization_id', 'parent_id', 'name', 'description', 'is_active'];
+    protected $fillable = ['organization_id', 'parent_id', 'manager_id', 'name', 'description', 'is_active'];
 
     protected function casts(): array
     {
@@ -24,6 +24,11 @@ class HrmDepartment extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(HrmEmployee::class, 'manager_id');
     }
 
     public function children(): HasMany
@@ -40,7 +45,7 @@ class HrmDepartment extends Model
     {
         $all = self::orderBy('name')->get();
         $byParent = $all->groupBy(fn (self $d) => $d->parent_id ?? 0);
-        $out = collect();
+        $out = new \Illuminate\Database\Eloquent\Collection;
 
         $walk = function (int $parent, int $depth) use (&$walk, $byParent, $out) {
             foreach ($byParent->get($parent, []) as $dept) {

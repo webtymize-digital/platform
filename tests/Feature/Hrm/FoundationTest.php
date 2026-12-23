@@ -102,7 +102,8 @@ class FoundationTest extends TestCase
     public function test_kapali_modul_acilmaz_acik_modul_acilir(): void
     {
         $this->as('sahip')->get($this->url('/ik/modul/izin'))->assertNotFound();
-        $this->as('sahip')->get($this->url('/ik/modul/personel'))->assertOk()->assertSee('Personel Yönetimi');
+        // Hazır modül kendi sayfasına yönlenir
+        $this->as('sahip')->get($this->url('/ik/modul/personel'))->assertRedirect();
         $this->as('sahip')->get($this->url('/ik/modul/olmayan'))->assertNotFound();
     }
 

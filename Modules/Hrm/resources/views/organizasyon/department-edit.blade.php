@@ -18,6 +18,16 @@
                     @endforeach
                 </select>
             </label>
+            @if ($managers->isNotEmpty() || $department->manager_id)
+                <label style="display: block; margin-bottom: 12px;">Departman yöneticisi<br>
+                    <select name="manager_id">
+                        <option value="">— (belirlenmemiş)</option>
+                        @foreach ($managers as $m)
+                            <option value="{{ $m->id }}" @selected((string) old('manager_id', $department->manager_id) === (string) $m->id)>{{ $m->fullName() }} ({{ $m->employee_number }})</option>
+                        @endforeach
+                    </select>
+                </label>
+            @endif
             <label style="display: block; margin-bottom: 12px;">Açıklama<br><input type="text" name="description" value="{{ old('description', $department->description) }}" maxlength="500" style="width: 420px;"></label>
             <label class="hrm-check"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $department->is_active))> <span>Aktif</span></label>
             <button type="submit" class="btn accent">Kaydet</button>

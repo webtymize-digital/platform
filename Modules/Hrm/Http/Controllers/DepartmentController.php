@@ -11,17 +11,19 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Hrm\Http\Controllers\Concerns\AuthorizesHrm;
 use Modules\Hrm\Models\HrmDepartment;
+use Modules\Hrm\Models\HrmEmployee;
+use Modules\Hrm\Support\HrmSettings;
 
 /** Modül 2: departmanlar ve alt departmanlar. Rota: /ik/organizasyon */
 class DepartmentController
 {
     use AuthorizesHrm;
 
-    public function __construct(private CurrentOrganization $current, private AuditLogger $audit) {}
+    public function __construct(private CurrentOrganization $current, private AuditLogger $audit, private HrmSettings $settings) {}
 
     public function index(): View
     {
-        return view('hrm::organizasyon.departments', ['tree' => HrmDepartment::tree()]);
+        return view('hrm::organizasyon.departments', ['tree' => HrmDepartment::tree()->load('manager')]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -46,6 +48,7 @@ class DepartmentController
         return view('hrm::organizasyon.department-edit', [
             'department' => $model,
             'parents' => HrmDepartment::tree()->reject(fn ($d) => in_array($d->id, $blocked, true)),
+            'managers' => $this->settings->moduleEnabled('personel') ? HrmEmployee::where('status', HrmEmployee::STATUS_ACTIVE)->orderBy('first_name')->get() : collect(),
         ]);
     }
 
@@ -58,6 +61,13 @@ class DepartmentController
 
         $data = $this->validated($request, $model);
         $data['is_active'] = $request->boolean('is_active');
+
+        // Yönetici seçimi yalnızca Personel modülü açıkken yapılır; kapalıyken mevcut değer korunur
+        if ($this->settings->moduleEnabled('personel') && $request->has('manager_id')) {
+            $data['manager_id'] = $request->validate([
+                'manager_id' => ['nullable', 'integer', Rule::exists('hrm_employees', 'id')->where('organization_id', $this->current->id())],
+            ])['manager_id'] ?? null;
+        }
 
         $model->update($data);
 
@@ -88,6 +98,10 @@ class DepartmentController
 
         if ($model->children()->exists()) {
             throw ValidationException::withMessages(['department' => 'Alt departmanı olan departman silinemez. Önce alt departmanları taşıyın ya da silin; ya da departmanı pasif yapın.']);
+        }
+
+        if (HrmEmployee::where('department_id', $model->id)->exists()) {
+            throw ValidationException::withMessages(['department' => 'Bu departmanda personel kayıtlı olduğu için silinemez. Silmek yerine pasif yapabilirsiniz.']);
         }
 
         $before = $this->snapshot($model);
@@ -131,7 +145,7 @@ class DepartmentController
 
     private function snapshot(HrmDepartment $d): array
     {
-        return ['ad' => $d->name, 'ust_departman' => $d->parent?->name, 'aktif' => (bool) $d->is_active, 'aciklama' => $d->description];
+        return ['ad' => $d->name, 'ust_departman' => $d->parent?->name, 'yonetici' => $d->manager?->fullName(), 'aktif' => (bool) $d->is_active, 'aciklama' => $d->description];
     }
 
     private function log(string $description, ?HrmDepartment $subject, ?array $before, ?array $after): void

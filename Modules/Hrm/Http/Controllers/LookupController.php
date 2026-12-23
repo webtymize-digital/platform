@@ -8,9 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Hrm\Http\Controllers\Concerns\AuthorizesHrm;
 use Modules\Hrm\Models\HrmBranch;
+use Modules\Hrm\Models\HrmEmployee;
 use Modules\Hrm\Models\HrmJobTitle;
 use Modules\Hrm\Models\HrmPosition;
 use Modules\Hrm\Support\HrmSettings;
@@ -90,6 +92,12 @@ class LookupController
         $this->allow($request, 'organizasyon.delete');
 
         $item = $def['model']::findOrFail($id);
+
+        $column = ['pozisyonlar' => 'position_id', 'unvanlar' => 'job_title_id', 'subeler' => 'branch_id'][$type];
+        if (HrmEmployee::where($column, $item->id)->exists()) {
+            throw ValidationException::withMessages(['name' => "Bu {$def['tur']} personel kayıtlarında kullanıldığı için silinemez. Silmek yerine pasif yapabilirsiniz."]);
+        }
+
         $before = $this->snapshot($item);
         $name = $item->name;
         $item->delete();

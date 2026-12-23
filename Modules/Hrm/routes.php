@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Hrm\Http\Controllers\DepartmentController;
+use Modules\Hrm\Http\Controllers\EmployeeController;
 use Modules\Hrm\Http\Controllers\HomeController;
 use Modules\Hrm\Http\Controllers\LookupController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
@@ -21,6 +22,25 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Henüz geliştirilmemiş modüllerin geçici sayfası; modül hazır oldukça kendi rotalarıyla yer değiştirir
     Route::get('/modul/{module}', [HomeController::class, 'module'])->middleware(EnsureHrmModule::class)->name('module');
+
+    // Modül 1: Personel (kapsam ve alan yetkileri controller'da; kapsam dışı kayıt 404)
+    Route::middleware(EnsureHrmModule::class.':personel')->prefix('personel')->name('personel.')->group(function () {
+        Route::get('/', [EmployeeController::class, 'index'])->name('index');
+        Route::get('/disa-aktar', [EmployeeController::class, 'export'])->name('export');
+        Route::get('/yeni', [EmployeeController::class, 'create'])->name('create');
+        Route::post('/', [EmployeeController::class, 'store'])->name('store');
+
+        Route::prefix('{employee}')->whereNumber('employee')->group(function () {
+            Route::get('/', [EmployeeController::class, 'show'])->name('show');
+            Route::get('/duzenle', [EmployeeController::class, 'edit'])->name('edit');
+            Route::put('/', [EmployeeController::class, 'update'])->name('update');
+            Route::get('/fotograf', [EmployeeController::class, 'photo'])->name('photo');
+            Route::post('/ayrildi', [EmployeeController::class, 'leave'])->name('leave');
+            Route::post('/yeniden-ise-al', [EmployeeController::class, 'rehire'])->name('rehire');
+            Route::post('/arsivle', [EmployeeController::class, 'archive'])->name('archive');
+            Route::post('/arsivden-cikar', [EmployeeController::class, 'unarchive'])->name('unarchive');
+        });
+    });
 
     // Modül 2: Organizasyon (modül kapalıysa 404, görüntüleme yetkisi yoksa 403; eylem yetkileri controller'larda)
     Route::middleware(EnsureHrmModule::class.':organizasyon')->prefix('organizasyon')->name('organizasyon.')->group(function () {

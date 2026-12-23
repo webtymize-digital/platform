@@ -31,11 +31,12 @@
             <p class="muted" style="margin: 14px 0;">Henüz departman yok.</p>
         @else
             <table>
-                <thead><tr><th>Departman</th><th>Açıklama</th><th>Durum</th><th></th></tr></thead>
+                <thead><tr><th>Departman</th><th>Yönetici</th><th>Açıklama</th><th>Durum</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($tree as $d)
                         <tr>
                             <td style="padding-left: {{ 10 + $d->depth * 22 }}px;">@if ($d->depth)<span class="muted">└ </span>@endif<strong>{{ $d->name }}</strong></td>
+                            <td class="muted">{{ $d->manager?->fullName() }}</td>
                             <td class="muted">{{ $d->description }}</td>
                             <td><span class="pill {{ $d->is_active ? 'active' : 'disabled' }}">{{ $d->is_active ? 'Aktif' : 'Pasif' }}</span></td>
                             <td style="text-align: right; white-space: nowrap;">

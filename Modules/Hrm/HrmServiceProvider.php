@@ -5,6 +5,7 @@ namespace Modules\Hrm;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Modules\Hrm\Support\EmployeeAccess;
 use Modules\Hrm\Support\HrmAccess;
 use Modules\Hrm\Support\HrmSettings;
 
@@ -31,6 +32,7 @@ class HrmServiceProvider extends ModuleServiceProvider
         // Her istekte (ve kuyruk işinde) temiz örnek; CurrentOrganization gibi
         $this->app->scoped(HrmSettings::class);
         $this->app->scoped(HrmAccess::class);
+        $this->app->scoped(EmployeeAccess::class);
     }
 
     public function boot(): void

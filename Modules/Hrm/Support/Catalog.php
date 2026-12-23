@@ -33,7 +33,7 @@ final class Catalog
 
         return [
             'personel' => [
-                'no' => 1, 'name' => 'Personel Yönetimi', 'ready' => false,
+                'no' => 1, 'name' => 'Personel Yönetimi', 'ready' => true,
                 'desc' => 'Personel kayıtları, profil, özel alanlar ve değişiklik geçmişi.',
                 'depends' => [], 'actions' => $std,
                 'features' => [
