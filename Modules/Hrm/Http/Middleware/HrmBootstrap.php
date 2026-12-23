@@ -8,6 +8,7 @@ use Modules\Hrm\Support\EmployeeAccess;
 use Modules\Hrm\Support\HrmAccess;
 use Modules\Hrm\Support\HrmRoles;
 use Modules\Hrm\Support\HrmSettings;
+use Modules\Hrm\Support\LeaveDefaults;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Her İK isteğinin başında: önbellekleri sıfırlar, hazır rollerin ve firma ayarının var olmasını sağlar. */
@@ -23,6 +24,7 @@ class HrmBootstrap
 
         HrmRoles::ensureDefaults();
         $this->settings->row();
+        LeaveDefaults::ensure($this->settings);
 
         return $next($request);
     }

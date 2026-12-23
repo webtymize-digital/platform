@@ -55,11 +55,12 @@ final class Catalog
                 ],
             ],
             'izin' => [
-                'no' => 3, 'name' => 'İzin ve Devamsızlık', 'ready' => false,
+                'no' => 3, 'name' => 'İzin ve Devamsızlık', 'ready' => true,
                 'desc' => 'İzin türleri, bakiyeler, talepler, onay süreçleri ve izin takvimi.',
                 'depends' => ['personel'], 'actions' => $std_approve,
                 'features' => [
                     'saatlik' => 'Saatlik ve yarım günlük izin',
+                    'devamsizlik' => 'Devamsızlık kayıtları',
                     'cok_asamali_onay' => 'Çok aşamalı onay',
                     'devir' => 'İzin devri',
                     'takvim' => 'İzin takvimi',

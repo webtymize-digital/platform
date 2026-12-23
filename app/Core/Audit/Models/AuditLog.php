@@ -49,6 +49,7 @@ class AuditLog extends Model
         'hrm.org_changed' => 'İK organizasyon değişikliği',
         'hrm.employee_changed' => 'İK personel kaydı değişti',
         'hrm.employee_exported' => 'İK personel listesi dışa aktarıldı',
+        'hrm.leave_changed' => 'İK izin kaydı değişti',
     ];
 
     protected function casts(): array

@@ -122,7 +122,7 @@ class FoundationTest extends TestCase
             'personnel_number_mode' => 'manual',
         ])->assertRedirect();
 
-        $this->as('sahip')->get($this->url('/ik/modul/izin'))->assertOk();
+        $this->as('sahip')->get($this->url('/ik/modul/izin'))->assertRedirect();   // hazır modül kendi sayfasına yönlenir
 
         app(CurrentOrganization::class)->set($this->a);
         $row = HrmSetting::first();

@@ -1,9 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Hrm\Http\Controllers\AbsenceController;
 use Modules\Hrm\Http\Controllers\DepartmentController;
 use Modules\Hrm\Http\Controllers\EmployeeController;
+use Modules\Hrm\Http\Controllers\HolidayController;
 use Modules\Hrm\Http\Controllers\HomeController;
+use Modules\Hrm\Http\Controllers\LeaveBalanceController;
+use Modules\Hrm\Http\Controllers\LeaveCalendarController;
+use Modules\Hrm\Http\Controllers\LeaveRequestController;
+use Modules\Hrm\Http\Controllers\LeaveTypeController;
 use Modules\Hrm\Http\Controllers\LookupController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
 use Modules\Hrm\Http\Controllers\RoleController;
@@ -61,6 +67,38 @@ Route::middleware(HrmBootstrap::class)->group(function () {
             Route::put('/{id}/durum', [LookupController::class, 'toggle'])->whereNumber('id')->name('toggle');
             Route::delete('/{id}', [LookupController::class, 'destroy'])->whereNumber('id')->name('destroy');
         });
+    });
+
+    // Modül 3: İzin ve Devamsızlık (kapsam ve eylem yetkileri controller'larda; kapsam dışı kayıt 404)
+    Route::middleware(EnsureHrmModule::class.':izin')->prefix('izin')->name('izin.')->group(function () {
+        Route::get('/', [LeaveRequestController::class, 'index'])->name('index');
+        Route::get('/yeni', [LeaveRequestController::class, 'create'])->name('create');
+        Route::post('/', [LeaveRequestController::class, 'store'])->name('store');
+        Route::post('/talepler/{id}/onayla', [LeaveRequestController::class, 'approve'])->whereNumber('id')->name('approve');
+        Route::post('/talepler/{id}/reddet', [LeaveRequestController::class, 'reject'])->whereNumber('id')->name('reject');
+        Route::post('/talepler/{id}/iptal', [LeaveRequestController::class, 'cancel'])->whereNumber('id')->name('cancel');
+
+        Route::get('/takvim', [LeaveCalendarController::class, 'index'])->name('calendar');
+
+        Route::get('/bakiyeler', [LeaveBalanceController::class, 'index'])->name('balances.index');
+        Route::get('/bakiyeler/{employee}', [LeaveBalanceController::class, 'edit'])->whereNumber('employee')->name('balances.edit');
+        Route::put('/bakiyeler/{employee}', [LeaveBalanceController::class, 'update'])->whereNumber('employee')->name('balances.update');
+
+        Route::get('/turler', [LeaveTypeController::class, 'index'])->name('types.index');
+        Route::post('/turler', [LeaveTypeController::class, 'store'])->name('types.store');
+        Route::get('/turler/{id}/duzenle', [LeaveTypeController::class, 'edit'])->whereNumber('id')->name('types.edit');
+        Route::put('/turler/{id}', [LeaveTypeController::class, 'update'])->whereNumber('id')->name('types.update');
+        Route::put('/turler/{id}/durum', [LeaveTypeController::class, 'toggle'])->whereNumber('id')->name('types.toggle');
+        Route::delete('/turler/{id}', [LeaveTypeController::class, 'destroy'])->whereNumber('id')->name('types.destroy');
+
+        Route::get('/tatiller', [HolidayController::class, 'index'])->name('holidays.index');
+        Route::post('/tatiller', [HolidayController::class, 'store'])->name('holidays.store');
+        Route::post('/tatiller/sabit', [HolidayController::class, 'fixed'])->name('holidays.fixed');
+        Route::delete('/tatiller/{id}', [HolidayController::class, 'destroy'])->whereNumber('id')->name('holidays.destroy');
+
+        Route::get('/devamsizlik', [AbsenceController::class, 'index'])->name('absences.index');
+        Route::post('/devamsizlik', [AbsenceController::class, 'store'])->name('absences.store');
+        Route::delete('/devamsizlik/{id}', [AbsenceController::class, 'destroy'])->whereNumber('id')->name('absences.destroy');
     });
 
     // Modül 14: ayarlar ve roller (her zaman açık; yetki kontrolü controller'da)
