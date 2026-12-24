@@ -142,6 +142,8 @@ class MaintenanceTest extends TestCase
         $bOld = HrmWebhookDelivery::create(['webhook_id' => $bHook->id, 'event' => 'test.ping', 'payload' => ['a' => 1], 'status' => 'success']);
         HrmWebhookDelivery::whereKey($bOld->id)->update(['created_at' => now()->subDays(40)]);
 
+        app(CurrentOrganization::class)->clear();   // komut firmasız bağlamdan çalışır (zamanlayıcıdaki gibi)
+        app(CurrentOrganization::class)->clear();
         $this->artisan('hrm:temizlik')->assertSuccessful();
 
         $this->inA();
