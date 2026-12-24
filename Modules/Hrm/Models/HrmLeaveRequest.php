@@ -22,7 +22,7 @@ class HrmLeaveRequest extends Model
         self::CANCELLED => 'İptal edildi',
     ];
 
-    public const DAY_PARTS = ['full' => 'Tam gün', 'morning' => 'Yarım gün (öğleden önce)', 'afternoon' => 'Yarım gün (öğleden sonra)'];
+    public const DAY_PARTS = ['full' => 'Tam gün', 'morning' => 'Yarım gün (öğleden önce)', 'afternoon' => 'Yarım gün (öğleden sonra)', 'hours' => 'Saat aralığı'];
 
     protected $table = 'hrm_leave_requests';
 
@@ -31,6 +31,12 @@ class HrmLeaveRequest extends Model
     protected function casts(): array
     {
         return ['start_date' => 'date', 'end_date' => 'date', 'days' => 'float', 'decided_at' => 'datetime'];
+    }
+
+    /** "13:00-15:00" gibi; saatli değilse null. */
+    public function timeRange(): ?string
+    {
+        return $this->day_part === 'hours' && $this->start_time && $this->end_time ? $this->start_time.'-'.$this->end_time : null;
     }
 
     public function employee(): BelongsTo

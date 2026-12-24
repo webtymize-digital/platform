@@ -42,7 +42,7 @@
                             <td>{{ $r->employee->fullName() }}<br><span class="muted" style="font-size: 12px;">{{ $r->employee->employee_number }}</span></td>
                             <td>{{ $r->type->name }}@if ($r->reason)<br><span class="muted" style="font-size: 12px;">{{ $r->reason }}</span>@endif</td>
                             <td>{{ $r->start_date->format('d.m.Y') }}@if (! $r->end_date->equalTo($r->start_date)) – {{ $r->end_date->format('d.m.Y') }}@endif
-                                @if ($r->day_part !== 'full')<br><span class="muted" style="font-size: 12px;">{{ \Modules\Hrm\Models\HrmLeaveRequest::DAY_PARTS[$r->day_part] }}</span>@endif</td>
+                                @if ($r->day_part !== 'full')<br><span class="muted" style="font-size: 12px;">{{ \Modules\Hrm\Models\HrmLeaveRequest::DAY_PARTS[$r->day_part] }}@if ($r->timeRange()) {{ $r->timeRange() }}@endif</span>@endif</td>
                             <td>{{ \Modules\Hrm\Support\LeaveCalculator::fmt($r->days) }}</td>
                             <td>
                                 <span class="pill {{ $r->status === 'approved' ? 'active' : ($r->status === 'pending' ? 'role' : 'disabled') }}">{{ \Modules\Hrm\Models\HrmLeaveRequest::STATUS_LABELS[$r->status] }}</span>

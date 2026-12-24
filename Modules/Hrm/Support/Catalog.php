@@ -89,7 +89,7 @@ final class Catalog
                 ],
             ],
             'surecler' => [
-                'no' => 6, 'name' => 'İşe Başlama ve İşten Ayrılma', 'ready' => false,
+                'no' => 6, 'name' => 'İşe Başlama ve İşten Ayrılma', 'ready' => true,
                 'desc' => 'Onboarding ve offboarding kontrol listeleri, görevler ve zimmet.',
                 'depends' => ['personel'], 'actions' => $std,
                 'features' => [
@@ -264,7 +264,7 @@ final class Catalog
             ],
             'departman_yoneticisi' => [
                 'name' => 'Departman yöneticisi', 'scope' => 'department',
-                'permissions' => ['personel.view', 'organizasyon.view', 'izin.view', 'izin.approve', 'devam.view', 'devam.approve', 'performans.view', 'performans.create', 'performans.update', 'egitim.view', 'self_servis.view', 'self_servis.update', 'rapor.view', 'bildirim.view', 'alan.iletisim'],
+                'permissions' => ['personel.view', 'organizasyon.view', 'izin.view', 'izin.approve', 'surecler.view', 'surecler.update', 'devam.view', 'devam.approve', 'performans.view', 'performans.create', 'performans.update', 'egitim.view', 'self_servis.view', 'self_servis.update', 'rapor.view', 'bildirim.view', 'alan.iletisim'],
             ],
             'personel' => [
                 'name' => 'Personel', 'scope' => 'self',

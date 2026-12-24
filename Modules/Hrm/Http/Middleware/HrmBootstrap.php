@@ -10,6 +10,7 @@ use Modules\Hrm\Support\HrmAccess;
 use Modules\Hrm\Support\HrmRoles;
 use Modules\Hrm\Support\HrmSettings;
 use Modules\Hrm\Support\LeaveDefaults;
+use Modules\Hrm\Support\ProcessDefaults;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Her İK isteğinin başında: önbellekleri sıfırlar, hazır rollerin ve firma ayarının var olmasını sağlar. */
@@ -27,6 +28,7 @@ class HrmBootstrap
         $this->settings->row();
         LeaveDefaults::ensure($this->settings);
         BelgeUcretDefaults::ensure($this->settings);
+        ProcessDefaults::ensure($this->settings);
 
         return $next($request);
     }

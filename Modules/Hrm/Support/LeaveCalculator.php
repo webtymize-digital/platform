@@ -109,13 +109,23 @@ final class LeaveCalculator
         return $out;
     }
 
-    /** 1.0 → "1", 2.5 → "2,5" */
+    /** Bir iş günü 8 saat sayılır; saat aralığı gün karşılığına çevrilir (en çok 1 gün, 2 ondalık). */
+    public static function daysFromHours(string $start, string $end): float
+    {
+        [$sh, $sm] = array_map('intval', explode(':', $start));
+        [$eh, $em] = array_map('intval', explode(':', $end));
+        $hours = max(0, (($eh * 60 + $em) - ($sh * 60 + $sm)) / 60);
+
+        return round(min(1.0, $hours / 8), 2);
+    }
+
+    /** 1.0 → "1", 2.5 → "2,5", 0.63 → "0,63" */
     public static function fmt(?float $n): string
     {
         if ($n === null) {
             return '—';
         }
 
-        return rtrim(rtrim(number_format($n, 1, ',', ''), '0'), ',');
+        return rtrim(rtrim(number_format($n, 2, ',', ''), '0'), ',');
     }
 }

@@ -114,11 +114,13 @@ class LeaveRequestController
             'leave_type_id' => ['required', 'integer'],
             'start_date' => ['required', 'date'],
             'end_date' => ['required', 'date', 'after_or_equal:start_date'],
-            'day_part' => ['nullable', 'in:full,morning,afternoon'],
+            'day_part' => ['nullable', 'in:full,morning,afternoon,hours'],
+            'start_time' => ['nullable', 'required_if:day_part,hours', 'date_format:H:i'],
+            'end_time' => ['nullable', 'required_if:day_part,hours', 'date_format:H:i', 'after:start_time'],
             'reason' => ['nullable', 'string', 'max:500'],
         ], [
             'start_date.required' => 'Başlangıç tarihi gerekli.', 'end_date.required' => 'Bitiş tarihi gerekli.',
-            'end_date.after_or_equal' => 'Bitiş tarihi başlangıçtan önce olamaz.', 'employee_id.required' => 'Personel seçin.', 'leave_type_id.required' => 'İzin türü seçin.',
+            'end_date.after_or_equal' => 'Bitiş tarihi başlangıçtan önce olamaz.', 'start_time.required_if' => 'Başlangıç saatini girin.', 'end_time.required_if' => 'Bitiş saatini girin.', 'end_time.after' => 'Bitiş saati başlangıçtan sonra olmalı.', 'start_time.date_format' => 'Saat SS:DD biçiminde olmalı.', 'end_time.date_format' => 'Saat SS:DD biçiminde olmalı.', 'employee_id.required' => 'Personel seçin.', 'leave_type_id.required' => 'İzin türü seçin.',
         ]);
 
         $employee = $this->requestableEmployees()->firstWhere('id', (int) $data['employee_id']);
@@ -149,7 +151,9 @@ class LeaveRequestController
         if ($days <= 0) {
             throw ValidationException::withMessages(['start_date' => 'Seçilen tarihlerde çalışma günü yok (hafta sonu ya da resmi tatil).']);
         }
-        if ($part !== 'full') {
+        if ($part === 'hours') {
+            $days = LeaveCalculator::daysFromHours($data['start_time'], $data['end_time']);
+        } elseif ($part !== 'full') {
             $days = 0.5;
         }
 
@@ -162,6 +166,7 @@ class LeaveRequestController
         $leave = HrmLeaveRequest::create([
             'employee_id' => $employee->id, 'leave_type_id' => $type->id,
             'start_date' => $start->toDateString(), 'end_date' => $end->toDateString(), 'day_part' => $part, 'days' => $days,
+            'start_time' => $part === 'hours' ? $data['start_time'] : null, 'end_time' => $part === 'hours' ? $data['end_time'] : null,
             'reason' => $data['reason'] ?? null, 'status' => HrmLeaveRequest::PENDING, 'requested_by_user_id' => $request->user('web')->id,
         ]);
 

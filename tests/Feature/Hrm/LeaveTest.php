@@ -269,6 +269,32 @@ class LeaveTest extends TestCase
         $post(['start_date' => '2027-07-05', 'end_date' => '2027-07-05', 'day_part' => 'afternoon'])->assertSessionHasErrors('day_part');
     }
 
+    public function test_saatli_izin_gun_karsiligi_hesaplanir_ve_saatler_dogrulanir(): void
+    {
+        $this->inA();
+        $e = $this->emp(['hire_date' => '2015-01-01']);
+        $mazeret = $this->typeId('Mazeret izni');
+        $post = fn (array $d) => $this->as('ik')->post($this->url('/ik/izin'), array_merge(['employee_id' => $e->id, 'leave_type_id' => $mazeret, 'start_date' => '2027-08-03', 'end_date' => '2027-08-03', 'day_part' => 'hours'], $d));
+
+        $post(['start_time' => '13:00', 'end_time' => '15:00'])->assertRedirect();
+        $post(['start_date' => '2027-08-04', 'end_date' => '2027-08-04', 'start_time' => '09:00', 'end_time' => '14:00'])->assertRedirect();   // 5 saat
+        $post(['start_date' => '2027-08-05', 'end_date' => '2027-08-05', 'start_time' => '15:00', 'end_time' => '14:00'])->assertSessionHasErrors('end_time');   // bitiş başlangıçtan önce
+        $post(['start_date' => '2027-08-06', 'end_date' => '2027-08-06'])->assertSessionHasErrors('start_time');                                              // saat yok
+        $post(['start_date' => '2027-08-09', 'end_date' => '2027-08-10', 'start_time' => '09:00', 'end_time' => '10:00'])->assertSessionHasErrors('day_part');   // saatli izin tek gün olmalı
+
+        $this->inA();
+        $two = HrmLeaveRequest::where('start_date', '2027-08-03')->firstOrFail();
+        $this->assertSame(0.25, $two->days);
+        $this->assertSame('13:00-15:00', $two->timeRange());
+        $this->assertSame(0.63, HrmLeaveRequest::where('start_date', '2027-08-04')->firstOrFail()->days);   // 5/8 gün
+        $this->assertSame(2, HrmLeaveRequest::count());
+        $this->assertSame('0,63', LeaveCalculator::fmt(0.63));
+        $this->assertSame('2,5', LeaveCalculator::fmt(2.5));
+        $this->assertSame('1', LeaveCalculator::fmt(1.0));
+
+        $this->as('ik')->get($this->url('/ik/izin'))->assertOk()->assertSee('13:00-15:00');
+    }
+
     public function test_ret_gerekce_ister_sonuclanan_talep_tekrar_islenmez(): void
     {
         $this->inA();

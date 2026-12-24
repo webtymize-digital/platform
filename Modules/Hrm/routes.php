@@ -16,6 +16,7 @@ use Modules\Hrm\Http\Controllers\LeaveRequestController;
 use Modules\Hrm\Http\Controllers\LeaveTypeController;
 use Modules\Hrm\Http\Controllers\LookupController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
+use Modules\Hrm\Http\Controllers\ProcessController;
 use Modules\Hrm\Http\Controllers\RoleController;
 use Modules\Hrm\Http\Controllers\SalaryController;
 use Modules\Hrm\Http\Controllers\SalaryPlanningController;
@@ -106,6 +107,35 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::get('/devamsizlik', [AbsenceController::class, 'index'])->name('absences.index');
         Route::post('/devamsizlik', [AbsenceController::class, 'store'])->name('absences.store');
         Route::delete('/devamsizlik/{id}', [AbsenceController::class, 'destroy'])->whereNumber('id')->name('absences.destroy');
+    });
+
+    // Modül 6: İşe Başlama ve İşten Ayrılma (kapsam controller'da; kapsam dışı süreç 404)
+    Route::middleware(EnsureHrmModule::class.':surecler')->prefix('surecler')->name('surecler.')->group(function () {
+        Route::get('/', [ProcessController::class, 'index'])->name('index');
+        Route::get('/yeni', [ProcessController::class, 'create'])->name('create');
+        Route::post('/', [ProcessController::class, 'store'])->name('store');
+
+        Route::get('/sablonlar', [ProcessController::class, 'templates'])->name('templates');
+        Route::post('/sablonlar', [ProcessController::class, 'storeTemplate'])->name('templates.store');
+        Route::put('/sablonlar/{id}', [ProcessController::class, 'updateTemplate'])->whereNumber('id')->name('templates.update');
+        Route::put('/sablonlar/{id}/durum', [ProcessController::class, 'toggleTemplate'])->whereNumber('id')->name('templates.toggle');
+        Route::delete('/sablonlar/{id}', [ProcessController::class, 'destroyTemplate'])->whereNumber('id')->name('templates.destroy');
+
+        Route::prefix('{id}')->whereNumber('id')->group(function () {
+            Route::get('/', [ProcessController::class, 'show'])->name('show');
+            Route::put('/', [ProcessController::class, 'update'])->name('update');
+            Route::post('/tamamla', [ProcessController::class, 'complete'])->name('complete');
+            Route::post('/iptal', [ProcessController::class, 'cancel'])->name('cancel');
+            Route::delete('/', [ProcessController::class, 'destroy'])->name('destroy');
+
+            Route::post('/gorevler', [ProcessController::class, 'addTask'])->name('tasks.store');
+            Route::put('/gorevler/{task}', [ProcessController::class, 'toggleTask'])->whereNumber('task')->name('tasks.toggle');
+            Route::delete('/gorevler/{task}', [ProcessController::class, 'destroyTask'])->whereNumber('task')->name('tasks.destroy');
+
+            Route::post('/zimmetler', [ProcessController::class, 'addAsset'])->name('assets.store');
+            Route::put('/zimmetler/{asset}', [ProcessController::class, 'toggleAsset'])->whereNumber('asset')->name('assets.toggle');
+            Route::delete('/zimmetler/{asset}', [ProcessController::class, 'destroyAsset'])->whereNumber('asset')->name('assets.destroy');
+        });
     });
 
     // Modül 7: Belge Yönetimi (kapsam ve hassas belge kuralları controller'da; yetkisiz/kapsam dışı belge 404)
