@@ -17,7 +17,11 @@ use Modules\Hrm\Http\Controllers\LeaveTypeController;
 use Modules\Hrm\Http\Controllers\LookupController;
 use Modules\Hrm\Http\Controllers\ApplicationController;
 use Modules\Hrm\Http\Controllers\CandidateController;
+use Modules\Hrm\Http\Controllers\FeedbackController;
+use Modules\Hrm\Http\Controllers\GoalController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
+use Modules\Hrm\Http\Controllers\PerformanceReportController;
+use Modules\Hrm\Http\Controllers\ReviewController;
 use Modules\Hrm\Http\Controllers\PostingController;
 use Modules\Hrm\Http\Controllers\RecruitmentReportController;
 use Modules\Hrm\Http\Controllers\OvertimeController;
@@ -190,6 +194,46 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
         Route::get('/rapor', [RecruitmentReportController::class, 'index'])->name('reports');
         Route::get('/rapor/disa-aktar', [RecruitmentReportController::class, 'export'])->name('reports.export');
+    });
+
+    // Modül 8: Performans Yönetimi (eylem yetkileri ve kapsam controller'larda; kapsam dışı kayıt 404)
+    Route::middleware(EnsureHrmModule::class.':performans')->prefix('performans')->name('performans.')->group(function () {
+        Route::get('/', [ReviewController::class, 'home'])->name('index');
+
+        Route::get('/hedefler', [GoalController::class, 'index'])->name('goals.index');
+        Route::get('/hedefler/yeni', [GoalController::class, 'create'])->name('goals.create');
+        Route::post('/hedefler', [GoalController::class, 'store'])->name('goals.store');
+        Route::get('/hedefler/{id}', [GoalController::class, 'show'])->whereNumber('id')->name('goals.show');
+        Route::post('/hedefler/{id}/ilerleme', [GoalController::class, 'progress'])->whereNumber('id')->name('goals.progress');
+        Route::post('/hedefler/{id}/tamamla', [GoalController::class, 'complete'])->whereNumber('id')->name('goals.complete');
+        Route::post('/hedefler/{id}/iptal', [GoalController::class, 'cancel'])->whereNumber('id')->name('goals.cancel');
+        Route::post('/hedefler/{id}/onayla', [GoalController::class, 'approve'])->whereNumber('id')->name('goals.approve');
+        Route::post('/hedefler/{id}/reddet', [GoalController::class, 'reject'])->whereNumber('id')->name('goals.reject');
+
+        Route::get('/geri-bildirim', [FeedbackController::class, 'index'])->name('feedback.index');
+        Route::post('/geri-bildirim', [FeedbackController::class, 'store'])->name('feedback.store');
+        Route::delete('/geri-bildirim/{id}', [FeedbackController::class, 'destroy'])->whereNumber('id')->name('feedback.destroy');
+
+        Route::get('/donemler', [ReviewController::class, 'cycles'])->name('cycles');
+        Route::post('/donemler', [ReviewController::class, 'storeCycle'])->name('cycles.store');
+        Route::get('/donemler/{id}', [ReviewController::class, 'cycleShow'])->whereNumber('id')->name('cycles.show');
+        Route::post('/donemler/{id}/ac', [ReviewController::class, 'openCycle'])->whereNumber('id')->name('cycles.open');
+        Route::post('/donemler/{id}/kapat', [ReviewController::class, 'closeCycle'])->whereNumber('id')->name('cycles.close');
+        Route::post('/donemler/{id}/atama', [ReviewController::class, 'assign'])->whereNumber('id')->name('cycles.assign');
+
+        Route::get('/formlar', [ReviewController::class, 'forms'])->name('forms');
+        Route::post('/formlar', [ReviewController::class, 'storeForm'])->name('forms.store');
+        Route::post('/formlar/{id}/madde', [ReviewController::class, 'addItems'])->whereNumber('id')->name('forms.items');
+        Route::put('/formlar/{id}/durum', [ReviewController::class, 'toggleForm'])->whereNumber('id')->name('forms.toggle');
+
+        Route::get('/degerlendirmelerim', [ReviewController::class, 'mine'])->name('mine');
+        Route::get('/degerlendirmelerim/{id}', [ReviewController::class, 'fill'])->whereNumber('id')->name('fill');
+        Route::post('/degerlendirmelerim/{id}', [ReviewController::class, 'submit'])->whereNumber('id')->name('submit');
+
+        Route::get('/rapor', [PerformanceReportController::class, 'report'])->name('report');
+        Route::get('/rapor/disa-aktar', [PerformanceReportController::class, 'export'])->name('report.export');
+        Route::get('/sonuc/{cycleId}/{employeeId}', [PerformanceReportController::class, 'result'])->whereNumber(['cycleId', 'employeeId'])->name('result');
+        Route::put('/gorunurluk', [PerformanceReportController::class, 'setVisibility'])->name('visibility');
     });
 
     // Modül 6: İşe Başlama ve İşten Ayrılma (kapsam controller'da; kapsam dışı süreç 404)
