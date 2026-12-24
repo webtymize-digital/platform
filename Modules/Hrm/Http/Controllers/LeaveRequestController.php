@@ -6,6 +6,8 @@ use App\Core\Audit\AuditLogger;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Models\User;
 use Modules\Hrm\Notifications\LeaveDecided;
+use Modules\Hrm\Notifications\LeaveRequested;
+use Modules\Hrm\Support\LeaveApprovers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -172,6 +174,8 @@ class LeaveRequestController
 
         $this->log("{$employee->fullName()} için {$type->name} talebi oluşturuldu ({$this->range($leave)}, ".LeaveCalculator::fmt($days).' gün).', $leave, ['durum' => 'pending']);
 
+        $this->tellApprovers($leave, $employee->fullName(), $request->user('web')->id);
+
         $message = 'İzin talebi oluşturuldu, onay bekliyor.';
         $others = $this->conflictCount($leave);
         if ($others > 0) {
@@ -259,6 +263,30 @@ class LeaveRequestController
         try {
             $user = User::find($recipient);
             $user?->notify(new LeaveDecided(app(CurrentOrganization::class)->getOrFail(), $approved, $leave->type->name, $this->range($leave), $this->settings->featureEnabled('bildirim', 'eposta')));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
+    /** Yeni talebi onaylayabilecek kişilere bildirim; hata talebi bozmaz. */
+    private function tellApprovers(HrmLeaveRequest $leave, string $employeeName, int $requesterId): void
+    {
+        if (! $this->settings->moduleEnabled('bildirim')) {
+            return;
+        }
+
+        try {
+            $organization = app(CurrentOrganization::class)->getOrFail();
+            $mail = $this->settings->featureEnabled('bildirim', 'eposta');
+            $range = $this->range($leave);
+
+            foreach (app(LeaveApprovers::class)->for($leave, $requesterId) as $user) {
+                try {
+                    $user->notify(new LeaveRequested($organization, $employeeName, $range, $mail));
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
         } catch (\Throwable $e) {
             report($e);
         }
