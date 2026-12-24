@@ -148,7 +148,7 @@ final class Catalog
                 ],
             ],
             'rapor' => [
-                'no' => 12, 'name' => 'Raporlama ve Analitik', 'ready' => false,
+                'no' => 12, 'name' => 'Raporlama ve Analitik', 'ready' => true,
                 'desc' => 'Standart ve özel raporlar, grafikler, Excel/PDF çıktısı.',
                 'depends' => [], 'actions' => ['view', 'create', 'export'],
                 'features' => [

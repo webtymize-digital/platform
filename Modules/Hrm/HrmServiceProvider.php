@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Modules\Hrm\Console\ImportOrangeHrm;
 use Modules\Hrm\Console\RemindCertificates;
 use Modules\Hrm\Console\RemindInterviews;
+use Modules\Hrm\Console\SendReports;
 use Modules\Hrm\Models\HrmCandidate;
 use Modules\Hrm\Models\HrmEmployee;
 use Modules\Hrm\Support\EmployeeAccess;
@@ -56,7 +57,7 @@ class HrmServiceProvider extends ModuleServiceProvider
         FileStorage::authorizeOwnerUsing((new \Modules\Hrm\Models\HrmTraining)->getMorphClass(), fn () => false);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportOrangeHrm::class, RemindInterviews::class, RemindCertificates::class]);
+            $this->commands([ImportOrangeHrm::class, RemindInterviews::class, RemindCertificates::class, SendReports::class]);
         }
     }
 }

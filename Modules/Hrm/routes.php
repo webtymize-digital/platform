@@ -22,6 +22,7 @@ use Modules\Hrm\Http\Controllers\FeedbackController;
 use Modules\Hrm\Http\Controllers\GoalController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
 use Modules\Hrm\Http\Controllers\PerformanceReportController;
+use Modules\Hrm\Http\Controllers\ReportController;
 use Modules\Hrm\Http\Controllers\ReviewController;
 use Modules\Hrm\Http\Controllers\TrainingController;
 use Modules\Hrm\Http\Controllers\TrainingReportController;
@@ -272,6 +273,19 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::get('/{id}/belge/{fileId}', [TrainingController::class, 'download'])->whereNumber(['id', 'fileId'])->name('files.download');
         Route::delete('/{id}/belge/{fileId}', [TrainingController::class, 'deleteFile'])->whereNumber(['id', 'fileId'])->name('files.destroy');
         Route::post('/{id}/anket', [TrainingSurveyController::class, 'submit'])->whereNumber('id')->name('survey');
+    });
+
+    // Modül 12: Raporlama ve Analitik (yetki, kapsam ve kaynak erişimi controller ve ReportEngine'de)
+    Route::middleware(EnsureHrmModule::class.':rapor')->prefix('rapor')->name('rapor.')->group(function () {
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('/disa-aktar', [ReportController::class, 'export'])->name('export');
+        Route::get('/ozel', [ReportController::class, 'custom'])->name('custom');
+        Route::get('/ozel/disa-aktar', [ReportController::class, 'customExport'])->name('custom.export');
+        Route::post('/ozel', [ReportController::class, 'store'])->name('store');
+        Route::get('/kayitli/{id}', [ReportController::class, 'saved'])->whereNumber('id')->name('saved');
+        Route::get('/kayitli/{id}/disa-aktar', [ReportController::class, 'savedExport'])->whereNumber('id')->name('saved.export');
+        Route::put('/kayitli/{id}/gonderim', [ReportController::class, 'schedule'])->whereNumber('id')->name('schedule');
+        Route::delete('/kayitli/{id}', [ReportController::class, 'destroy'])->whereNumber('id')->name('destroy');
     });
 
     // Modül 6: İşe Başlama ve İşten Ayrılma (kapsam controller'da; kapsam dışı süreç 404)
