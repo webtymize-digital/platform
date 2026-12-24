@@ -17,11 +17,15 @@ use Modules\Hrm\Http\Controllers\LeaveTypeController;
 use Modules\Hrm\Http\Controllers\LookupController;
 use Modules\Hrm\Http\Controllers\ApplicationController;
 use Modules\Hrm\Http\Controllers\CandidateController;
+use Modules\Hrm\Http\Controllers\CertificateController;
 use Modules\Hrm\Http\Controllers\FeedbackController;
 use Modules\Hrm\Http\Controllers\GoalController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
 use Modules\Hrm\Http\Controllers\PerformanceReportController;
 use Modules\Hrm\Http\Controllers\ReviewController;
+use Modules\Hrm\Http\Controllers\TrainingController;
+use Modules\Hrm\Http\Controllers\TrainingReportController;
+use Modules\Hrm\Http\Controllers\TrainingSurveyController;
 use Modules\Hrm\Http\Controllers\PostingController;
 use Modules\Hrm\Http\Controllers\RecruitmentReportController;
 use Modules\Hrm\Http\Controllers\OvertimeController;
@@ -234,6 +238,40 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::get('/rapor/disa-aktar', [PerformanceReportController::class, 'export'])->name('report.export');
         Route::get('/sonuc/{cycleId}/{employeeId}', [PerformanceReportController::class, 'result'])->whereNumber(['cycleId', 'employeeId'])->name('result');
         Route::put('/gorunurluk', [PerformanceReportController::class, 'setVisibility'])->name('visibility');
+    });
+
+    // Modül 9: Eğitim ve Gelişim (eylem yetkileri ve kapsam controller'larda; kapsam dışı kayıt 404)
+    Route::middleware(EnsureHrmModule::class.':egitim')->prefix('egitim')->name('egitim.')->group(function () {
+        Route::get('/', [TrainingController::class, 'index'])->name('index');
+        Route::get('/takvim', [TrainingController::class, 'calendar'])->name('calendar');
+        Route::get('/benim', [TrainingController::class, 'mine'])->name('mine');
+        Route::get('/personel/{employeeId}', [TrainingController::class, 'history'])->whereNumber('employeeId')->name('history');
+        Route::get('/yeni', [TrainingController::class, 'create'])->name('create');
+        Route::post('/', [TrainingController::class, 'store'])->name('store');
+        Route::post('/kategoriler', [TrainingController::class, 'storeCategory'])->name('categories.store');
+        Route::delete('/kategoriler/{id}', [TrainingController::class, 'destroyCategory'])->whereNumber('id')->name('categories.destroy');
+
+        Route::get('/rapor', [TrainingReportController::class, 'report'])->name('report');
+        Route::get('/rapor/disa-aktar', [TrainingReportController::class, 'export'])->name('report.export');
+
+        Route::get('/sertifikalar', [CertificateController::class, 'index'])->name('certificates');
+        Route::post('/sertifikalar', [CertificateController::class, 'store'])->name('certificates.store');
+        Route::put('/sertifikalar/ayar', [CertificateController::class, 'setReminderDays'])->name('certificates.setting');
+        Route::get('/sertifikalar/{id}/dosya', [CertificateController::class, 'download'])->whereNumber('id')->name('certificates.download');
+        Route::delete('/sertifikalar/{id}', [CertificateController::class, 'destroy'])->whereNumber('id')->name('certificates.destroy');
+
+        Route::get('/{id}', [TrainingController::class, 'show'])->whereNumber('id')->name('show');
+        Route::get('/{id}/duzenle', [TrainingController::class, 'edit'])->whereNumber('id')->name('edit');
+        Route::put('/{id}', [TrainingController::class, 'update'])->whereNumber('id')->name('update');
+        Route::put('/{id}/durum', [TrainingController::class, 'setStatus'])->whereNumber('id')->name('status');
+        Route::delete('/{id}', [TrainingController::class, 'destroy'])->whereNumber('id')->name('destroy');
+        Route::post('/{id}/katilimci', [TrainingController::class, 'assign'])->whereNumber('id')->name('assign');
+        Route::put('/{id}/katilimci/{participantId}', [TrainingController::class, 'updateParticipant'])->whereNumber(['id', 'participantId'])->name('participants.update');
+        Route::delete('/{id}/katilimci/{participantId}', [TrainingController::class, 'removeParticipant'])->whereNumber(['id', 'participantId'])->name('participants.destroy');
+        Route::post('/{id}/belge', [TrainingController::class, 'upload'])->whereNumber('id')->name('files.store');
+        Route::get('/{id}/belge/{fileId}', [TrainingController::class, 'download'])->whereNumber(['id', 'fileId'])->name('files.download');
+        Route::delete('/{id}/belge/{fileId}', [TrainingController::class, 'deleteFile'])->whereNumber(['id', 'fileId'])->name('files.destroy');
+        Route::post('/{id}/anket', [TrainingSurveyController::class, 'submit'])->whereNumber('id')->name('survey');
     });
 
     // Modül 6: İşe Başlama ve İşten Ayrılma (kapsam controller'da; kapsam dışı süreç 404)

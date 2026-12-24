@@ -7,6 +7,7 @@ use App\Core\Modules\ModuleServiceProvider;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Modules\Hrm\Console\ImportOrangeHrm;
+use Modules\Hrm\Console\RemindCertificates;
 use Modules\Hrm\Console\RemindInterviews;
 use Modules\Hrm\Models\HrmCandidate;
 use Modules\Hrm\Models\HrmEmployee;
@@ -52,9 +53,10 @@ class HrmServiceProvider extends ModuleServiceProvider
         FileStorage::authorizeOwnerUsing((new HrmEmployee)->getMorphClass(), fn () => false);
         // Aday dosyaları (özgeçmiş vb.) de yalnızca İK rotasından, işe alım yetkisiyle indirilir.
         FileStorage::authorizeOwnerUsing((new HrmCandidate)->getMorphClass(), fn () => false);
+        FileStorage::authorizeOwnerUsing((new \Modules\Hrm\Models\HrmTraining)->getMorphClass(), fn () => false);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportOrangeHrm::class, RemindInterviews::class]);
+            $this->commands([ImportOrangeHrm::class, RemindInterviews::class, RemindCertificates::class]);
         }
     }
 }

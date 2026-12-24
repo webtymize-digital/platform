@@ -120,7 +120,7 @@ final class Catalog
                 ],
             ],
             'egitim' => [
-                'no' => 9, 'name' => 'Eğitim ve Gelişim', 'ready' => false,
+                'no' => 9, 'name' => 'Eğitim ve Gelişim', 'ready' => true,
                 'desc' => 'Eğitimler, katılım, sertifikalar ve eğitim geçmişi.',
                 'depends' => ['personel'], 'actions' => $std,
                 'features' => [
@@ -260,16 +260,16 @@ final class Catalog
                 'name' => 'İK personeli', 'scope' => 'all',
                 'permissions' => array_merge(
                     array_values(array_filter($viewAll, fn ($p) => ! in_array($p, ['ucret.view'], true))),
-                    ['personel.create', 'personel.update', 'organizasyon.create', 'organizasyon.update', 'izin.create', 'izin.update', 'belge.create', 'devam.create', 'devam.update', 'ise_alim.create', 'ise_alim.update', 'performans.create', 'alan.iletisim'],
+                    ['personel.create', 'personel.update', 'organizasyon.create', 'organizasyon.update', 'izin.create', 'izin.update', 'belge.create', 'devam.create', 'devam.update', 'ise_alim.create', 'ise_alim.update', 'performans.create', 'egitim.create', 'egitim.update', 'alan.iletisim'],
                 ),
             ],
             'departman_yoneticisi' => [
                 'name' => 'Departman yöneticisi', 'scope' => 'department',
-                'permissions' => ['personel.view', 'organizasyon.view', 'izin.view', 'izin.approve', 'surecler.view', 'surecler.update', 'devam.view', 'devam.create', 'devam.update', 'devam.approve', 'performans.view', 'performans.create', 'performans.update', 'performans.approve', 'egitim.view', 'self_servis.view', 'self_servis.update', 'rapor.view', 'bildirim.view', 'alan.iletisim'],
+                'permissions' => ['personel.view', 'organizasyon.view', 'izin.view', 'izin.approve', 'surecler.view', 'surecler.update', 'devam.view', 'devam.create', 'devam.update', 'devam.approve', 'performans.view', 'performans.create', 'performans.update', 'performans.approve', 'egitim.view', 'egitim.create', 'egitim.update', 'self_servis.view', 'self_servis.update', 'rapor.view', 'bildirim.view', 'alan.iletisim'],
             ],
             'personel' => [
                 'name' => 'Personel', 'scope' => 'self',
-                'permissions' => ['self_servis.view', 'self_servis.update', 'izin.view', 'izin.create', 'devam.view', 'devam.create', 'performans.view', 'performans.create', 'bildirim.view'],
+                'permissions' => ['self_servis.view', 'self_servis.update', 'izin.view', 'izin.create', 'devam.view', 'devam.create', 'performans.view', 'performans.create', 'egitim.view', 'bildirim.view'],
             ],
         ];
     }
