@@ -4,6 +4,7 @@ namespace Modules\Hrm\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Modules\Hrm\Support\AttendanceDefaults;
 use Modules\Hrm\Support\BelgeUcretDefaults;
 use Modules\Hrm\Support\EmployeeAccess;
 use Modules\Hrm\Support\HrmAccess;
@@ -29,6 +30,7 @@ class HrmBootstrap
         LeaveDefaults::ensure($this->settings);
         BelgeUcretDefaults::ensure($this->settings);
         ProcessDefaults::ensure($this->settings);
+        AttendanceDefaults::ensure($this->settings);
 
         return $next($request);
     }

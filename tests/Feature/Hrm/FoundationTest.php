@@ -336,7 +336,7 @@ class FoundationTest extends TestCase
         $this->as('sahip')->get($this->url('/ik/roller/'.$bRole->id.'/duzenle'))->assertNotFound();
         $this->as('sahip')->put($this->url('/ik/roller/'.$bRole->id), ['name' => 'Personel', 'scope' => 'all', 'permissions' => ['ucret.view']])->assertNotFound();
         $this->as('sahip')->delete($this->url('/ik/roller/'.$bRole->id))->assertNotFound();
-        $this->assertSame(['self_servis.view', 'self_servis.update', 'izin.view', 'izin.create', 'bildirim.view'], $bRole->fresh()->permissions);
+        $this->assertSame(['self_servis.view', 'self_servis.update', 'izin.view', 'izin.create', 'devam.view', 'devam.create', 'bildirim.view'], $bRole->fresh()->permissions);
 
         // A'nın sahibi B'nin kullanıcısına rol atayamaz
         $this->as('sahip')->get($this->url('/ik'));

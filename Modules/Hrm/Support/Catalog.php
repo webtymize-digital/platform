@@ -68,13 +68,13 @@ final class Catalog
                 ],
             ],
             'devam' => [
-                'no' => 4, 'name' => 'Çalışma Süresi ve Devam Takibi', 'ready' => false,
+                'no' => 4, 'name' => 'Çalışma Süresi ve Devam Takibi', 'ready' => true,
                 'desc' => 'Giriş/çıkış kayıtları, mesai, vardiya, fazla mesai ve puantaj.',
                 'depends' => ['personel'], 'actions' => $std_approve,
                 'features' => [
-                    'vardiya' => 'Vardiya yönetimi',
+                    'vardiya' => 'Vardiya planlama (yakında)',
                     'fazla_mesai' => 'Fazla mesai talebi ve onayı',
-                    'mobil' => 'Mobil giriş/çıkış',
+                    'mobil' => 'Mobil uygulama ile giriş/çıkış (yakında)',
                     'puantaj' => 'Puantaj raporları',
                 ],
             ],
@@ -259,16 +259,16 @@ final class Catalog
                 'name' => 'İK personeli', 'scope' => 'all',
                 'permissions' => array_merge(
                     array_values(array_filter($viewAll, fn ($p) => ! in_array($p, ['ucret.view'], true))),
-                    ['personel.create', 'personel.update', 'organizasyon.create', 'organizasyon.update', 'izin.create', 'izin.update', 'belge.create', 'alan.iletisim'],
+                    ['personel.create', 'personel.update', 'organizasyon.create', 'organizasyon.update', 'izin.create', 'izin.update', 'belge.create', 'devam.create', 'devam.update', 'alan.iletisim'],
                 ),
             ],
             'departman_yoneticisi' => [
                 'name' => 'Departman yöneticisi', 'scope' => 'department',
-                'permissions' => ['personel.view', 'organizasyon.view', 'izin.view', 'izin.approve', 'surecler.view', 'surecler.update', 'devam.view', 'devam.approve', 'performans.view', 'performans.create', 'performans.update', 'egitim.view', 'self_servis.view', 'self_servis.update', 'rapor.view', 'bildirim.view', 'alan.iletisim'],
+                'permissions' => ['personel.view', 'organizasyon.view', 'izin.view', 'izin.approve', 'surecler.view', 'surecler.update', 'devam.view', 'devam.create', 'devam.update', 'devam.approve', 'performans.view', 'performans.create', 'performans.update', 'egitim.view', 'self_servis.view', 'self_servis.update', 'rapor.view', 'bildirim.view', 'alan.iletisim'],
             ],
             'personel' => [
                 'name' => 'Personel', 'scope' => 'self',
-                'permissions' => ['self_servis.view', 'self_servis.update', 'izin.view', 'izin.create', 'bildirim.view'],
+                'permissions' => ['self_servis.view', 'self_servis.update', 'izin.view', 'izin.create', 'devam.view', 'devam.create', 'bildirim.view'],
             ],
         ];
     }

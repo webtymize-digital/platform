@@ -16,6 +16,10 @@ use Modules\Hrm\Http\Controllers\LeaveRequestController;
 use Modules\Hrm\Http\Controllers\LeaveTypeController;
 use Modules\Hrm\Http\Controllers\LookupController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
+use Modules\Hrm\Http\Controllers\OvertimeController;
+use Modules\Hrm\Http\Controllers\ScheduleController;
+use Modules\Hrm\Http\Controllers\TimeController;
+use Modules\Hrm\Http\Controllers\TimesheetController;
 use Modules\Hrm\Http\Controllers\ProcessController;
 use Modules\Hrm\Http\Controllers\RoleController;
 use Modules\Hrm\Http\Controllers\SalaryController;
@@ -107,6 +111,34 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::get('/devamsizlik', [AbsenceController::class, 'index'])->name('absences.index');
         Route::post('/devamsizlik', [AbsenceController::class, 'store'])->name('absences.store');
         Route::delete('/devamsizlik/{id}', [AbsenceController::class, 'destroy'])->whereNumber('id')->name('absences.destroy');
+    });
+
+    // Modül 4: Çalışma Süresi ve Devam Takibi (kapsam ve eylem yetkileri controller'larda; kapsam dışı kayıt 404)
+    Route::middleware(EnsureHrmModule::class.':devam')->prefix('devam')->name('devam.')->group(function () {
+        Route::get('/', [TimeController::class, 'index'])->name('index');
+        Route::post('/giris', [TimeController::class, 'clockIn'])->name('clock-in');
+        Route::post('/cikis', [TimeController::class, 'clockOut'])->name('clock-out');
+        Route::post('/kayitlar', [TimeController::class, 'store'])->name('entries.store');
+        Route::get('/kayitlar/{id}/duzenle', [TimeController::class, 'edit'])->whereNumber('id')->name('entries.edit');
+        Route::put('/kayitlar/{id}', [TimeController::class, 'update'])->whereNumber('id')->name('entries.update');
+        Route::post('/kayitlar/{id}/onayla', [TimeController::class, 'approve'])->whereNumber('id')->name('entries.approve');
+        Route::post('/kayitlar/{id}/reddet', [TimeController::class, 'reject'])->whereNumber('id')->name('entries.reject');
+
+        Route::get('/duzenler', [ScheduleController::class, 'index'])->name('schedules.index');
+        Route::post('/duzenler', [ScheduleController::class, 'store'])->name('schedules.store');
+        Route::post('/duzenler/atama', [ScheduleController::class, 'assign'])->name('schedules.assign');
+        Route::delete('/duzenler/atama/{id}', [ScheduleController::class, 'unassign'])->whereNumber('id')->name('schedules.unassign');
+        Route::put('/duzenler/{id}', [ScheduleController::class, 'update'])->whereNumber('id')->name('schedules.update');
+        Route::put('/duzenler/{id}/varsayilan', [ScheduleController::class, 'makeDefault'])->whereNumber('id')->name('schedules.default');
+        Route::put('/duzenler/{id}/durum', [ScheduleController::class, 'toggle'])->whereNumber('id')->name('schedules.toggle');
+
+        Route::get('/fazla-mesai', [OvertimeController::class, 'index'])->name('overtime.index');
+        Route::post('/fazla-mesai', [OvertimeController::class, 'store'])->name('overtime.store');
+        Route::post('/fazla-mesai/{id}/onayla', [OvertimeController::class, 'approve'])->whereNumber('id')->name('overtime.approve');
+        Route::post('/fazla-mesai/{id}/reddet', [OvertimeController::class, 'reject'])->whereNumber('id')->name('overtime.reject');
+
+        Route::get('/puantaj', [TimesheetController::class, 'index'])->name('timesheet');
+        Route::get('/puantaj/disa-aktar', [TimesheetController::class, 'export'])->name('timesheet.export');
     });
 
     // Modül 6: İşe Başlama ve İşten Ayrılma (kapsam controller'da; kapsam dışı süreç 404)
