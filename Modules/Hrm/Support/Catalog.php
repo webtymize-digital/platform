@@ -138,7 +138,7 @@ final class Catalog
                 ],
             ],
             'self_servis' => [
-                'no' => 11, 'name' => 'Çalışan ve Yönetici Self Servis', 'ready' => false,
+                'no' => 11, 'name' => 'Çalışan ve Yönetici Self Servis', 'ready' => true,
                 'desc' => 'Çalışanın kendi bilgileri, izin talepleri ve yöneticinin ekip ekranı.',
                 'depends' => ['personel'], 'actions' => ['view', 'update'],
                 'features' => [

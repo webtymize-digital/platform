@@ -19,6 +19,7 @@ use Modules\Hrm\Http\Controllers\OrganizationController;
 use Modules\Hrm\Http\Controllers\RoleController;
 use Modules\Hrm\Http\Controllers\SalaryController;
 use Modules\Hrm\Http\Controllers\SalaryPlanningController;
+use Modules\Hrm\Http\Controllers\SelfServiceController;
 use Modules\Hrm\Http\Controllers\SettingsController;
 use Modules\Hrm\Http\Middleware\EnsureHrmModule;
 use Modules\Hrm\Http\Middleware\HrmBootstrap;
@@ -163,6 +164,16 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::get('/{id}/duzenle', [AnnouncementController::class, 'edit'])->whereNumber('id')->name('edit');
         Route::put('/{id}', [AnnouncementController::class, 'update'])->whereNumber('id')->name('update');
         Route::delete('/{id}', [AnnouncementController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
+
+    // Modül 11: Self servis (yalnızca kendi kaydı; yönetici ekranı yönettiği ekiple sınırlı)
+    Route::middleware(EnsureHrmModule::class.':self_servis')->prefix('self_servis')->name('self_servis.')->group(function () {
+        Route::get('/', [SelfServiceController::class, 'index'])->name('index');
+        Route::get('/fotograf', [SelfServiceController::class, 'photo'])->name('photo');
+        Route::get('/bilgilerim', [SelfServiceController::class, 'edit'])->name('edit');
+        Route::put('/bilgilerim', [SelfServiceController::class, 'update'])->name('update');
+        Route::get('/belge/{id}/indir', [SelfServiceController::class, 'download'])->whereNumber('id')->name('download');
+        Route::get('/ekip', [SelfServiceController::class, 'team'])->name('team');
     });
 
     // Modül 14: ayarlar ve roller (her zaman açık; yetki kontrolü controller'da)
