@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Adresin alt alan adından firmayı bulur: abc.webtymize.com → "abc".
+ * Ürün adresleri (config platform.product_hosts) şirketin kendi firmasına çözülür: hrm.webtymize.com → "webtymize" firması, İK ürünü.
  * Firma yoksa 404, askıdaysa 403 döner; hiçbir firma verisi okunmaz.
  * Firma bulunursa istek boyunca veritabanı da o firmaya kilitlenir (RLS).
  */
@@ -24,17 +25,22 @@ class ResolveOrganization
     {
         $subdomain = $this->subdomainOf($request->getHost());
 
-        $organization = $subdomain === null
+        // Ürün adresi (hrm.<domain> gibi): firma değil, şirketin kendi firması + o ürün anlamına gelir
+        $productKey = $subdomain === null ? null : (config('platform.product_hosts')[$subdomain] ?? null);
+        $lookup = $productKey !== null ? (string) config('platform.own_organization') : $subdomain;
+
+        $organization = ($lookup === null || $lookup === '')
             ? null
-            : Organization::query()->where('subdomain', $subdomain)->first();
+            : Organization::query()->where('subdomain', $lookup)->first();
 
         abort_if($organization === null, 404);
         abort_unless($organization->isActive(), 403, 'Bu çalışma alanı şu anda kullanıma kapalı.');
 
         $this->current->set($organization);
+        $request->attributes->set('product_host', $productKey);
 
-        // route('login') gibi adresler otomatik olarak bu firmanın alt alan adıyla üretilsin
-        URL::defaults(['organization' => $organization->subdomain]);
+        // route('login') gibi adresler otomatik olarak girilen adresle üretilsin (hrm.<domain> üzerinde kalınır)
+        URL::defaults(['organization' => $subdomain]);
 
         // Rota tanımındaki {organization} parametresi controller'lara iletilmesin
         $request->route()?->forgetParameter('organization');

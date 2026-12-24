@@ -8,6 +8,16 @@ return [
     // Webtymize yönetim paneli: panel.<domain>
     'panel_subdomain' => env('PLATFORM_PANEL_SUBDOMAIN', 'panel'),
 
+    // Şirketin kendi ürünlerini "ürün adresi"yle açması: hrm.<domain> → kendi firmamızın İK ürünü.
+    // Müşteri gibi ana sayfadan ürün seçmeden doğrudan ürüne girilir; ürünün içeriği müşterilerle aynıdır.
+    // own_organization: bu adreslerin bağlı olduğu firmanın alt alan adı. product_hosts: adres → ürün anahtarı.
+    'own_organization' => env('PLATFORM_OWN_ORGANIZATION', 'webtymize'),
+    'product_hosts' => [
+        'hrm' => 'hrm',
+        'crm' => 'crm',
+        'kb' => 'projects',
+    ],
+
     // Firmaların alamayacağı alt alan adları (şirketin kendi servisleri ve teknik adresler)
     'reserved_subdomains' => [
         'www', 'panel', 'api', 'admin', 'app', 'mail', 'smtp', 'ftp', 'cdn', 'static', 'assets',

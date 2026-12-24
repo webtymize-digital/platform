@@ -73,7 +73,8 @@
                 <a href="{{ route('settings.edit') }}" class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">Ayarlar</a>
                 <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">İşlem kayıtları</a>
             @endif
-            @if ($canSubscription)
+            {{-- Ürün adresinde (hrm.<domain>) şirketin kendi kullanımı: müşteriye özel abonelik ve ödeme bağlantıları görünmez --}}
+            @if ($canSubscription && ! request()->attributes->get('product_host'))
                 <a href="{{ route('subscription.show') }}" class="{{ request()->routeIs('subscription.*') ? 'active' : '' }}">Abonelik</a>
                 <a href="{{ route('billing.edit') }}" class="{{ request()->routeIs('billing.*') ? 'active' : '' }}">Ödeme</a>
             @endif
