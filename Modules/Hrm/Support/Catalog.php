@@ -167,12 +167,12 @@ final class Catalog
                 ],
             ],
             'entegrasyon' => [
-                'no' => 15, 'name' => 'Entegrasyon ve Veri Yönetimi', 'ready' => false,
-                'desc' => 'Excel/CSV içe aktarma, dışa aktarma, OrangeHRM aktarımı, API ve webhook.',
+                'no' => 15, 'name' => 'Entegrasyon ve Veri Yönetimi', 'ready' => true,
+                'desc' => 'CSV ile toplu personel içe aktarma ve veri dışa aktarma.',
                 'depends' => ['personel'], 'actions' => ['view', 'create', 'export'],
                 'features' => [
-                    'api' => 'API ve webhook',
-                    'orangehrm' => 'OrangeHRM veri aktarımı',
+                    'ice_aktar' => 'Toplu personel içe aktarma (CSV)',
+                    'disa_aktar' => 'Veri dışa aktarma',
                 ],
             ],
         ];

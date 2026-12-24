@@ -36,6 +36,8 @@ use Modules\Hrm\Http\Controllers\TimesheetController;
 use Modules\Hrm\Http\Controllers\ProcessController;
 use Modules\Hrm\Http\Controllers\RoleController;
 use Modules\Hrm\Http\Controllers\SalaryController;
+use Modules\Hrm\Http\Controllers\DataExportController;
+use Modules\Hrm\Http\Controllers\ImportController;
 use Modules\Hrm\Http\Controllers\SalaryPlanningController;
 use Modules\Hrm\Http\Controllers\SelfServiceController;
 use Modules\Hrm\Http\Controllers\SettingsController;
@@ -286,6 +288,20 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::get('/kayitli/{id}/disa-aktar', [ReportController::class, 'savedExport'])->whereNumber('id')->name('saved.export');
         Route::put('/kayitli/{id}/gonderim', [ReportController::class, 'schedule'])->whereNumber('id')->name('schedule');
         Route::delete('/kayitli/{id}', [ReportController::class, 'destroy'])->whereNumber('id')->name('destroy');
+    });
+
+    // Modül 15: Entegrasyon ve Veri Yönetimi (yetki ve özellik denetimi controller'da)
+    Route::middleware(EnsureHrmModule::class.':entegrasyon')->prefix('entegrasyon')->name('entegrasyon.')->group(function () {
+        Route::get('/', [ImportController::class, 'index'])->name('index');
+        Route::get('/sablon', [ImportController::class, 'template'])->name('template');
+        Route::post('/ice-aktar', [ImportController::class, 'upload'])->name('upload');
+        Route::get('/ice-aktar/{id}', [ImportController::class, 'show'])->whereNumber('id')->name('show');
+        Route::put('/ice-aktar/{id}', [ImportController::class, 'update'])->whereNumber('id')->name('update');
+        Route::post('/ice-aktar/{id}/uygula', [ImportController::class, 'apply'])->whereNumber('id')->name('apply');
+        Route::get('/ice-aktar/{id}/hatalar', [ImportController::class, 'errors'])->whereNumber('id')->name('errors');
+        Route::delete('/ice-aktar/{id}', [ImportController::class, 'destroy'])->whereNumber('id')->name('destroy');
+        Route::get('/disa-aktar', [DataExportController::class, 'index'])->name('export');
+        Route::get('/disa-aktar/{tur}', [DataExportController::class, 'download'])->where('tur', 'personel|izin|departman|pozisyon')->name('export.download');
     });
 
     // Modül 6: İşe Başlama ve İşten Ayrılma (kapsam controller'da; kapsam dışı süreç 404)
