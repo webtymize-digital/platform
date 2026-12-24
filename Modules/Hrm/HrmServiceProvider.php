@@ -7,6 +7,8 @@ use App\Core\Modules\ModuleServiceProvider;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Modules\Hrm\Console\ImportOrangeHrm;
+use Modules\Hrm\Console\RemindInterviews;
+use Modules\Hrm\Models\HrmCandidate;
 use Modules\Hrm\Models\HrmEmployee;
 use Modules\Hrm\Support\EmployeeAccess;
 use Modules\Hrm\Support\HrmAccess;
@@ -48,9 +50,11 @@ class HrmServiceProvider extends ModuleServiceProvider
         // Personele bağlı dosyalar (belgeler, fotoğraf) Core'un genel indirme adresinden verilmez:
         // yalnızca İK rotaları (yetki + hassas belge kontrolü + erişim kaydı) üzerinden indirilir.
         FileStorage::authorizeOwnerUsing((new HrmEmployee)->getMorphClass(), fn () => false);
+        // Aday dosyaları (özgeçmiş vb.) de yalnızca İK rotasından, işe alım yetkisiyle indirilir.
+        FileStorage::authorizeOwnerUsing((new HrmCandidate)->getMorphClass(), fn () => false);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportOrangeHrm::class]);
+            $this->commands([ImportOrangeHrm::class, RemindInterviews::class]);
         }
     }
 }

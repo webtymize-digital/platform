@@ -79,13 +79,14 @@ final class Catalog
                 ],
             ],
             'ise_alim' => [
-                'no' => 5, 'name' => 'İşe Alım ve Aday Takibi', 'ready' => false,
+                'no' => 5, 'name' => 'İşe Alım ve Aday Takibi', 'ready' => true,
                 'desc' => 'İş ilanları, adaylar, başvuru takibi ve aday havuzu.',
                 'depends' => [], 'actions' => $std,
                 'features' => [
                     'aday_havuzu' => 'Aday havuzu',
                     'gorusme' => 'Görüşme planlama ve hatırlatma',
                     'personele_donustur' => 'Adayı personele dönüştürme',
+                    'raporlar' => 'İşe alım raporları',
                 ],
             ],
             'surecler' => [
@@ -259,7 +260,7 @@ final class Catalog
                 'name' => 'İK personeli', 'scope' => 'all',
                 'permissions' => array_merge(
                     array_values(array_filter($viewAll, fn ($p) => ! in_array($p, ['ucret.view'], true))),
-                    ['personel.create', 'personel.update', 'organizasyon.create', 'organizasyon.update', 'izin.create', 'izin.update', 'belge.create', 'devam.create', 'devam.update', 'alan.iletisim'],
+                    ['personel.create', 'personel.update', 'organizasyon.create', 'organizasyon.update', 'izin.create', 'izin.update', 'belge.create', 'devam.create', 'devam.update', 'ise_alim.create', 'ise_alim.update', 'alan.iletisim'],
                 ),
             ],
             'departman_yoneticisi' => [

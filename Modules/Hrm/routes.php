@@ -15,7 +15,11 @@ use Modules\Hrm\Http\Controllers\LeaveCalendarController;
 use Modules\Hrm\Http\Controllers\LeaveRequestController;
 use Modules\Hrm\Http\Controllers\LeaveTypeController;
 use Modules\Hrm\Http\Controllers\LookupController;
+use Modules\Hrm\Http\Controllers\ApplicationController;
+use Modules\Hrm\Http\Controllers\CandidateController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
+use Modules\Hrm\Http\Controllers\PostingController;
+use Modules\Hrm\Http\Controllers\RecruitmentReportController;
 use Modules\Hrm\Http\Controllers\OvertimeController;
 use Modules\Hrm\Http\Controllers\ScheduleController;
 use Modules\Hrm\Http\Controllers\TimeController;
@@ -139,6 +143,53 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
         Route::get('/puantaj', [TimesheetController::class, 'index'])->name('timesheet');
         Route::get('/puantaj/disa-aktar', [TimesheetController::class, 'export'])->name('timesheet.export');
+    });
+
+    // Modül 5: İşe Alım ve Aday Takibi (eylem yetkileri controller'larda; kayıt yoksa 404)
+    Route::middleware(EnsureHrmModule::class.':ise_alim')->prefix('ise-alim')->name('ise_alim.')->group(function () {
+        Route::get('/', [ApplicationController::class, 'index'])->name('index');
+
+        Route::get('/ilanlar', [PostingController::class, 'index'])->name('postings.index');
+        Route::get('/ilanlar/yeni', [PostingController::class, 'create'])->name('postings.create');
+        Route::post('/ilanlar', [PostingController::class, 'store'])->name('postings.store');
+        Route::get('/ilanlar/{id}/duzenle', [PostingController::class, 'edit'])->whereNumber('id')->name('postings.edit');
+        Route::put('/ilanlar/{id}', [PostingController::class, 'update'])->whereNumber('id')->name('postings.update');
+        Route::put('/ilanlar/{id}/durum', [PostingController::class, 'setStatus'])->whereNumber('id')->name('postings.status');
+        Route::delete('/ilanlar/{id}', [PostingController::class, 'destroy'])->whereNumber('id')->name('postings.destroy');
+
+        Route::get('/adaylar', [CandidateController::class, 'index'])->name('candidates.index');
+        Route::get('/adaylar/yeni', [CandidateController::class, 'create'])->name('candidates.create');
+        Route::post('/adaylar', [CandidateController::class, 'store'])->name('candidates.store');
+        Route::get('/adaylar/{id}', [CandidateController::class, 'show'])->whereNumber('id')->name('candidates.show');
+        Route::get('/adaylar/{id}/duzenle', [CandidateController::class, 'edit'])->whereNumber('id')->name('candidates.edit');
+        Route::put('/adaylar/{id}', [CandidateController::class, 'update'])->whereNumber('id')->name('candidates.update');
+        Route::delete('/adaylar/{id}', [CandidateController::class, 'destroy'])->whereNumber('id')->name('candidates.destroy');
+        Route::post('/adaylar/{id}/dosya', [CandidateController::class, 'upload'])->whereNumber('id')->name('candidates.upload');
+        Route::get('/adaylar/{id}/dosya/{fileId}', [CandidateController::class, 'download'])->whereNumber(['id', 'fileId'])->name('candidates.download');
+        Route::delete('/adaylar/{id}/dosya/{fileId}', [CandidateController::class, 'deleteFile'])->whereNumber(['id', 'fileId'])->name('candidates.file-delete');
+        Route::post('/adaylar/{id}/yonlendir', [CandidateController::class, 'redirectToPosting'])->whereNumber('id')->name('candidates.redirect');
+        Route::post('/adaylar/{id}/basvuru', [ApplicationController::class, 'store'])->whereNumber('id')->name('applications.store');
+        Route::post('/adaylar/{id}/anonimlestir', [CandidateController::class, 'anonymize'])->whereNumber('id')->name('candidates.anonymize');
+        Route::post('/adaylar/{id}/saklama-uzat', [CandidateController::class, 'extend'])->whereNumber('id')->name('candidates.extend');
+
+        Route::get('/saklama', [CandidateController::class, 'retention'])->name('retention');
+        Route::put('/saklama', [CandidateController::class, 'setRetention'])->name('retention.set');
+        Route::post('/saklama/anonimlestir', [CandidateController::class, 'anonymizeDue'])->name('retention.anonymize');
+
+        Route::post('/basvurular/{id}/asama', [ApplicationController::class, 'move'])->whereNumber('id')->name('applications.move');
+        Route::post('/basvurular/{id}/olumsuz', [ApplicationController::class, 'reject'])->whereNumber('id')->name('applications.reject');
+        Route::post('/basvurular/{id}/vazgec', [ApplicationController::class, 'withdraw'])->whereNumber('id')->name('applications.withdraw');
+        Route::post('/basvurular/{id}/yeniden-ac', [ApplicationController::class, 'reopen'])->whereNumber('id')->name('applications.reopen');
+        Route::put('/basvurular/{id}/teklif', [ApplicationController::class, 'offer'])->whereNumber('id')->name('applications.offer');
+        Route::post('/basvurular/{id}/ise-al', [ApplicationController::class, 'hire'])->whereNumber('id')->name('applications.hire');
+        Route::post('/basvurular/{id}/gorusme', [ApplicationController::class, 'storeInterview'])->whereNumber('id')->name('interviews.store');
+
+        Route::get('/gorusmeler', [ApplicationController::class, 'interviews'])->name('interviews.index');
+        Route::put('/gorusmeler/{id}', [ApplicationController::class, 'updateInterview'])->whereNumber('id')->name('interviews.update');
+        Route::delete('/gorusmeler/{id}', [ApplicationController::class, 'destroyInterview'])->whereNumber('id')->name('interviews.destroy');
+
+        Route::get('/rapor', [RecruitmentReportController::class, 'index'])->name('reports');
+        Route::get('/rapor/disa-aktar', [RecruitmentReportController::class, 'export'])->name('reports.export');
     });
 
     // Modül 6: İşe Başlama ve İşten Ayrılma (kapsam controller'da; kapsam dışı süreç 404)
