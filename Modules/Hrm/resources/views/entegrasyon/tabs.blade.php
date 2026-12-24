@@ -5,6 +5,10 @@
     if ($eSettings->featureEnabled('entegrasyon', 'disa_aktar') && $eAccess->can('entegrasyon.export')) {
         $eTabs[] = ['Dışa aktarma', route('hrm.entegrasyon.export'), request()->routeIs('hrm.entegrasyon.export')];
     }
+    if ($eSettings->featureEnabled('entegrasyon', 'api') && $eAccess->can('entegrasyon.update')) {
+        $eTabs[] = ['API anahtarları', route('hrm.entegrasyon.api'), request()->routeIs('hrm.entegrasyon.api')];
+        $eTabs[] = ['Webhook’lar', route('hrm.entegrasyon.webhooks'), request()->routeIs('hrm.entegrasyon.webhooks')];
+    }
 @endphp
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">
     @foreach ($eTabs as [$label, $url, $active])

@@ -168,11 +168,12 @@ final class Catalog
             ],
             'entegrasyon' => [
                 'no' => 15, 'name' => 'Entegrasyon ve Veri Yönetimi', 'ready' => true,
-                'desc' => 'CSV ile toplu personel içe aktarma ve veri dışa aktarma.',
-                'depends' => ['personel'], 'actions' => ['view', 'create', 'export'],
+                'desc' => 'CSV ile toplu içe aktarma, veri dışa aktarma, salt-okunur API ve webhook.',
+                'depends' => ['personel'], 'actions' => $std,
                 'features' => [
                     'ice_aktar' => 'Toplu personel içe aktarma (CSV)',
                     'disa_aktar' => 'Veri dışa aktarma',
+                    'api' => 'API anahtarları ve webhook',
                 ],
             ],
         ];
