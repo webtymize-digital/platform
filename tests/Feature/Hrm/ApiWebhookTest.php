@@ -153,8 +153,9 @@ class ApiWebhookTest extends TestCase
         $this->assertStringNotContainsString($token, json_encode($key->getAttributes()));
         $this->assertTrue($key->expires_at->isFuture());
 
+        $this->as('ik')->get($this->url('/ik/entegrasyon/api'))->assertOk()->assertSee($token);   // oluşturma sonrası ilk açılışta bir kez gösterilir
         $page = $this->as('ik')->get($this->url('/ik/entegrasyon/api'))->assertOk();
-        $page->assertSee($key->prefix)->assertDontSee($token);
+        $page->assertSee($key->prefix)->assertDontSee($token);   // sonraki açılışlarda gösterilmez
 
         $this->api($token, '/personel')->assertOk();
 

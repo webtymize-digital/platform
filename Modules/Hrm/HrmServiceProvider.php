@@ -6,6 +6,8 @@ use App\Core\Files\FileStorage;
 use App\Core\Modules\ModuleServiceProvider;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Console\Scheduling\Schedule;
+use Modules\Hrm\Console\Cleanup;
 use Modules\Hrm\Console\ImportOrangeHrm;
 use Modules\Hrm\Console\RemindCertificates;
 use Modules\Hrm\Console\RemindInterviews;
@@ -88,8 +90,16 @@ class HrmServiceProvider extends ModuleServiceProvider
             $event && app(WebhookDispatcher::class)->dispatch($event, WebhookDispatcher::leaveData($l));
         });
 
+        // Zamanlanmış görevler: sunucuda yalnızca `php artisan schedule:run` dakikada bir çalıştırılır
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('hrm:gorusme-hatirlat')->hourly()->withoutOverlapping();
+            $schedule->command('hrm:sertifika-hatirlat')->dailyAt('08:00')->timezone('Europe/Istanbul')->withoutOverlapping();
+            $schedule->command('hrm:rapor-gonder')->dailyAt('07:30')->timezone('Europe/Istanbul')->withoutOverlapping();
+            $schedule->command('hrm:temizlik')->dailyAt('03:30')->timezone('Europe/Istanbul')->withoutOverlapping();
+        });
+
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportOrangeHrm::class, RemindInterviews::class, RemindCertificates::class, SendReports::class]);
+            $this->commands([ImportOrangeHrm::class, RemindInterviews::class, RemindCertificates::class, SendReports::class, Cleanup::class]);
         }
     }
 }
