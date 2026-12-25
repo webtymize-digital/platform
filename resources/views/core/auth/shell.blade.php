@@ -78,7 +78,7 @@
         .auth-main button[type=submit] { width: 100%; height: 56px; padding: 0 !important; border: 0 !important; border-radius: 14px !important; font-size: 17px !important; font-weight: 700 !important; color: #fff !important; cursor: pointer;
             background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 82%, #000)) !important; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent); font-family: inherit; }
         .auth-main button[type=submit]:hover { filter: brightness(1.05); }
-        .auth-links { text-align: center; margin-top: 22px; }
+        .auth-main .auth-links { text-align: center; margin-top: 26px; }
         .auth-main .box a { color: var(--text) !important; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
         .pw { position: relative; }
         .pw button.eye { position: absolute; right: 12px; top: 10px; width: 36px; height: 36px; border: 0; background: transparent; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; }
