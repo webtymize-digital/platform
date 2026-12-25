@@ -8,7 +8,7 @@
 
     @if ($manage)
         <div class="card">
-            <h2>Dönem oluştur</h2>
+            <h2>Dönem Oluştur</h2>
             <form method="POST" action="{{ route('hrm.performans.cycles.store') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
                 @csrf
                 <label>Ad<br><input type="text" name="name" required maxlength="120" placeholder="2027 Yıllık Değerlendirme"></label>
@@ -21,7 +21,7 @@
         </div>
 
         <div class="card">
-            <h2>Sonuçları kimler görsün?</h2>
+            <h2>Sonuçları Kimler Görsün?</h2>
             <form method="POST" action="{{ route('hrm.performans.visibility') }}" style="display: flex; gap: 10px; align-items: end; margin: 0;">
                 @csrf @method('PUT')
                 <select name="visibility">

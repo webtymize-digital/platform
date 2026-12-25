@@ -8,14 +8,14 @@
 
     @if (session('new_secret'))
         <div class="card" style="border: 2px solid #1a7f4b;">
-            <h2 style="margin-top: 0;">İmza anahtarınız</h2>
+            <h2 style="margin-top: 0;">İmza Anahtarınız</h2>
             <p class="muted">Bu anahtar yalnızca şimdi gösterilir. Gelen isteklerin bizden geldiğini doğrulamak için alıcı sistemde saklayın.</p>
             <input type="text" readonly value="{{ session('new_secret') }}" onclick="this.select()" style="width: 100%; font-family: monospace; padding: 10px;">
         </div>
     @endif
 
     <div class="card">
-        <h2 style="margin-top: 0;">Yeni webhook</h2>
+        <h2 style="margin-top: 0;">Yeni Webhook</h2>
         <form method="POST" action="{{ route('hrm.entegrasyon.webhooks.store') }}">
             @csrf
             <div style="display: flex; gap: 14px; flex-wrap: wrap;">
@@ -34,7 +34,7 @@
     </div>
 
     <div class="card" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">Tanımlı webhook’lar</h2>
+        <h2 style="margin-top: 14px;">Tanımlı Webhook’lar</h2>
         @if ($webhooks->isEmpty())
             <p class="muted">Henüz webhook yok.</p>
         @else
@@ -60,7 +60,7 @@
     </div>
 
     <div class="card" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">Son teslimler</h2>
+        <h2 style="margin-top: 14px;">Son Teslimler</h2>
         @if ($deliveries->isEmpty())
             <p class="muted">Henüz teslim yok.</p>
         @else

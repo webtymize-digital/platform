@@ -104,7 +104,7 @@
 
     @if ($canCreate && $process->isOpen())
         <div class="card">
-            <h2>Süreç bilgileri</h2>
+            <h2>Süreç Bilgileri</h2>
             <form method="POST" action="{{ route('hrm.surecler.update', ['id' => $process->id]) }}">
                 @csrf @method('PUT')
                 <label style="display: block; margin-bottom: 12px;">Tarih<br><input type="date" name="process_date" value="{{ $process->process_date->toDateString() }}" required style="padding: 9px 11px; border: 1px solid #d6d6dc; border-radius: 8px;"></label>
@@ -122,7 +122,7 @@
         </div>
 
         <div class="card">
-            <h2>Süreci sonuçlandır</h2>
+            <h2>Süreci Sonuçlandır</h2>
             <form method="POST" action="{{ route('hrm.surecler.complete', ['id' => $process->id]) }}" style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin: 0;">
                 @csrf
                 @if ($isOff)
@@ -136,7 +136,7 @@
         </div>
     @elseif ($isOff && $canNotes && ($process->notes || $process->reason || $process->handover))
         <div class="card">
-            <h2>Ayrılış bilgileri</h2>
+            <h2>Ayrılış Bilgileri</h2>
             @if ($process->reason)<p>Neden: {{ $process->reason }}</p>@endif
             @if ($process->handover)<p>İş devri: {{ $process->handover->fullName() }}</p>@endif
             @if ($process->notes)<p style="white-space: pre-wrap;">{{ $process->notes }}</p>@endif

@@ -15,7 +15,7 @@
 
     @if ($canEdit)
         <div class="card">
-            <h2>Kayıt ekle</h2>
+            <h2>Kayıt Ekle</h2>
             <form method="POST" action="{{ route('hrm.izin.absences.store') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
                 @csrf
                 <label>Personel<br>

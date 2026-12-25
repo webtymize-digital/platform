@@ -13,7 +13,7 @@
     @endphp
 
     <div class="card">
-        <h2>Düzen ekle</h2>
+        <h2>Düzen Ekle</h2>
         <form method="POST" action="{{ route('hrm.devam.schedules.store') }}">
             @csrf
             @include('hrm::devam.schedule-fields', ['s' => null])
@@ -46,7 +46,7 @@
     @endforeach
 
     <div class="card">
-        <h2>Düzen ata</h2>
+        <h2>Düzen Ata</h2>
         <p class="muted" style="font-size: 13px; margin-top: 0;">Atama yoksa firmanın varsayılan düzeni geçerlidir. Personel ataması departman atamasından, departman ataması varsayılandan önce gelir. Atamalar tarihe göredir; eski atamalar silinmez.</p>
         <form method="POST" action="{{ route('hrm.devam.schedules.assign') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
             @csrf

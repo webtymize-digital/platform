@@ -27,7 +27,7 @@
     </div>
 
     <div class="card">
-        <h2>Şifre değiştir</h2>
+        <h2>Şifre Değiştir</h2>
         <form method="POST" action="{{ route('profile.password') }}">
             @csrf @method('PUT')
             <label style="display:block;font-weight:600;margin-bottom:6px;">Mevcut şifre</label>

@@ -21,7 +21,7 @@
     </div>
 
     <div class="card">
-        <h2>Firma bilgileri</h2>
+        <h2>Firma Bilgileri</h2>
         <form method="POST" action="{{ $editing ? route('panel.organizations.update', $organization) : route('panel.organizations.store') }}">
             @csrf
             @if ($editing) @method('PUT') @endif
@@ -146,7 +146,7 @@
         </div>
 
         <div class="card" style="border: 1px solid #f0c4bf;">
-            <h2 style="color: var(--danger);">Firmayı sil</h2>
+            <h2 style="color: var(--danger);">Firmayı Sil</h2>
             <p class="muted" style="margin-top: 0;">Firma, üyelikleri, davetleri, aboneliği, dosyaları ve firmanın işlem kayıtları kalıcı olarak silinir; başka firmada üyeliği olmayan kullanıcı hesapları da kaldırılır. <strong>Geri alınamaz.</strong> Geçici olarak kapatmak için durumu "Askıda" yapın.</p>
             <form method="POST" action="{{ route('panel.organizations.destroy', $organization) }}" onsubmit="return confirm('{{ $organization->name }} firması kalıcı olarak silinecek. Emin misiniz?');" style="display: flex; gap: 10px; align-items: flex-start;">
                 @csrf @method('DELETE')

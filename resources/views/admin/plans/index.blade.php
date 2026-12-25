@@ -17,7 +17,7 @@
 
     {{-- 1. Paketler --}}
     <div class="card" style="padding: 18px 22px 8px;">
-        <h2>Kapasite paketleri</h2>
+        <h2>Kapasite Paketleri</h2>
         <p class="hint" style="margin-top: -6px;">Kullanıcı ve depolama limiti işletme genelinde ortaktır; ürün sayısından bağımsızdır. Değişiklik bu paketteki tüm firmalara uygulanır.</p>
         <table>
             <thead><tr><th>Paket</th><th>Kullanıcı</th><th>Depolama (GB)</th><th>Durum</th><th></th></tr></thead>
@@ -48,7 +48,7 @@
 
     {{-- 2. Ürün fiyatları --}}
     <div class="card">
-        <h2>Ürün fiyatları</h2>
+        <h2>Ürün Fiyatları</h2>
         <p class="hint" style="margin-top: -6px;">Tek ürün alan işletme, seçtiği paketteki ürün fiyatını öder. Boş bırakılan fiyat "tanımsız" sayılır.</p>
         <form method="POST" action="{{ route('panel.plans.prices') }}">
             @csrf @method('PUT')
@@ -80,7 +80,7 @@
 
     {{-- 3. Birlikte alım fiyatları --}}
     <div class="card">
-        <h2>Birlikte alım fiyatları</h2>
+        <h2>Birlikte Alım Fiyatları</h2>
         <p class="hint" style="margin-top: -6px;">Birden fazla ürün birlikte alındığında uygulanacak indirimli toplam fiyat. Kombinasyon için fiyat girilmezse ürün fiyatlarının toplamı uygulanır; girilen fiyat toplamdan yüksekse toplam uygulanır.</p>
 
         @if ($bundles->isNotEmpty())

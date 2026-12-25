@@ -33,7 +33,7 @@
 
     @if ($surveyOn && $myParticipation && $myParticipation->attendance === 'attended')
         <div class="card">
-            <h2>Eğitim değerlendirme anketi</h2>
+            <h2>Eğitim Değerlendirme Anketi</h2>
             @if ($mySurvey)
                 <p class="muted" style="margin: 0;">Anketi doldurdunuz, teşekkürler.</p>
             @else
@@ -82,7 +82,7 @@
 
     @if ($canAssign)
         <div class="card">
-            <h2>Personel ata</h2>
+            <h2>Personel Ata</h2>
             <form method="POST" action="{{ route('hrm.egitim.assign', ['id' => $training->id]) }}">
                 @csrf
                 <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: start;">
@@ -98,7 +98,7 @@
     @endif
 
     <div class="card">
-        <h2>Eğitim belgeleri</h2>
+        <h2>Eğitim Belgeleri</h2>
         @forelse ($files as $f)
             <div style="margin-bottom: 4px;"><a href="{{ route('hrm.egitim.files.download', ['id' => $training->id, 'fileId' => $f->id]) }}">{{ $f->title }}</a>
                 @if ($manage)<form method="POST" action="{{ route('hrm.egitim.files.destroy', ['id' => $training->id, 'fileId' => $f->id]) }}" class="inline" onsubmit="return confirm('Belge silinsin mi?')">@csrf @method('DELETE')<button type="submit" class="btn small danger">Sil</button></form>@endif</div>
@@ -115,7 +115,7 @@
 
     @if ($survey)
         <div class="card">
-            <h2>Anket sonuçları</h2>
+            <h2>Anket Sonuçları</h2>
             @if ($survey['count'] === 0)
                 <p class="muted" style="margin: 0;">Henüz yanıt yok.</p>
             @else

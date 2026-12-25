@@ -62,6 +62,10 @@
         form label > input:focus, form label > select:focus, form label > textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
         form label > textarea { max-width: 100%; }
         form div[style*="display: flex"] > label { flex: 1 1 240px; min-width: 200px; }
+        /* Tek satırlık filtre/kayıt formları: alanlar ve buton aynı çizgide */
+        form[style*="display: flex"] > label { margin-bottom: 0; flex: 0 1 auto; }
+        form[style*="display: flex"] > label > input:not([type=checkbox]):not([type=radio]), form[style*="display: flex"] > label > select { width: auto; min-width: 180px; height: 42px; }
+        form[style*="display: flex"] > button.btn, form[style*="display: flex"] > a.btn { margin: 0; height: 42px; }
         form > button.btn:not(.small), form > a.btn:not(.small) { margin-top: 10px; margin-right: 8px; }
         form > button.btn:not(.small):first-of-type { margin-top: 14px; }
         .form-actions { display: flex; gap: 10px; align-items: center; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }

@@ -52,7 +52,7 @@
         </div>
 
         <div class="card" style="padding: 8px 22px;">
-            <h2 style="margin-top: 14px;">İzin geçmişim</h2>
+            <h2 style="margin-top: 14px;">İzin Geçmişim</h2>
             @if ($leave['recent']->isEmpty())
                 <p class="muted">Henüz izin talebiniz yok.</p>
             @else

@@ -12,7 +12,7 @@
         <div class="card"><p class="muted" style="margin: 0;">Toplu içe aktarma için personel ekleme ve tüm personeli kapsayan yetki gerekir.</p></div>
     @else
         <div class="card">
-            <h2 style="margin-top: 0;">Personel listesi yükle (CSV)</h2>
+            <h2 style="margin-top: 0;">Personel Listesi Yükle (CSV)</h2>
             <p class="muted">Excel dosyanızı “Farklı kaydet → CSV (UTF-8)” olarak kaydedip yükleyin. İlk satır sütun başlıkları olmalı. Yüklemeden sonra sütunları eşleştirir, sonucu önizler ve onayladığınızda uygularsınız. Önizleme aşamasında hiçbir kayıt oluşmaz.</p>
             <form method="POST" action="{{ route('hrm.entegrasyon.upload') }}" enctype="multipart/form-data" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0;">
                 @csrf
@@ -24,7 +24,7 @@
         </div>
 
         <div class="card" style="padding: 8px 22px;">
-            <h2 style="margin-top: 14px;">Son içe aktarmalar</h2>
+            <h2 style="margin-top: 14px;">Son İçe Aktarmalar</h2>
             @if ($imports->isEmpty())
                 <p class="muted">Henüz içe aktarma yok.</p>
             @else

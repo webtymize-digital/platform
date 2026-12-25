@@ -69,7 +69,7 @@
     </div>
 
     <div class="card">
-        <h2>Değişiklik talebi</h2>
+        <h2>Değişiklik Talebi</h2>
         <p class="muted" style="margin: 0;">Paket yükseltmek, ürün eklemek ya da süre uzatmak için Webtymize ile iletişime geçin: <a href="mailto:info@webtymize.com">info@webtymize.com</a>. Fatura bilgilerinizi <a href="{{ route('billing.edit') }}">Ödeme ve fatura</a> sayfasından girebilirsiniz; çevrim içi ödeme yakında bu sayfalardan yapılabilecek.</p>
     </div>
 @endsection

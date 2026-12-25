@@ -7,7 +7,7 @@
     @include('hrm::izin.tabs')
 
     <div class="card">
-        <h2>Yeni izin türü</h2>
+        <h2>Yeni İzin Türü</h2>
         @include('hrm::izin.type-fields', ['type' => null, 'action' => route('hrm.izin.types.store'), 'method' => 'POST', 'tiers' => $tiers])
     </div>
 

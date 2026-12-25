@@ -72,7 +72,7 @@ class TimesheetController
 
         $employees = $this->scope->query()->whereNull('archived_at')
             ->where(function ($q) use ($month) {   // o ay içinde çalışmış olanlar
-                $q->where('status', 'active')->orWhereNull('left_at')->orWhere('left_at', '>=', $month->toDateString());
+                $q->where('status', 'active')->orWhere('left_at', '>=', $month->toDateString());
             })->orderBy('first_name')->orderBy('last_name')->limit(1000)->get();
 
         return [$month, $employees, Timesheet::build($employees, $month, $this->settings->moduleEnabled('izin'))];

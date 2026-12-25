@@ -7,7 +7,7 @@
     @include('hrm::surecler.tabs')
 
     <div class="card">
-        <h2>Şablon ekle</h2>
+        <h2>Şablon Ekle</h2>
         <form method="POST" action="{{ route('hrm.surecler.templates.store') }}">
             @csrf
             <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">

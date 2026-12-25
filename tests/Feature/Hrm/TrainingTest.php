@@ -360,7 +360,7 @@ class TrainingTest extends TestCase
         $this->inA();
         $this->assertSame(1, HrmTrainingSurvey::where('training_id', $t->id)->count());
 
-        $this->as('ik')->get($this->url("/ik/egitim/{$t->id}"))->assertOk()->assertSee('gizli-anket-yorumu')->assertSee('Anket sonuçları');
+        $this->as('ik')->get($this->url("/ik/egitim/{$t->id}"))->assertOk()->assertSee('gizli-anket-yorumu')->assertSee('Anket Sonuçları');
         $this->as('personel')->get($this->url("/ik/egitim/{$t->id}"))->assertOk()->assertDontSee('gizli-anket-yorumu');
 
         // Atanmamış kişi anket dolduramaz.
@@ -389,7 +389,7 @@ class TrainingTest extends TestCase
         $this->enroll($t, $this->pers, ['attendance' => 'attended', 'completed' => true]);
         $this->enroll($t, $this->other);
 
-        $this->as('ik')->get($this->url('/ik/egitim/rapor'))->assertOk()->assertSee('Eğitimlere göre katılım');
+        $this->as('ik')->get($this->url('/ik/egitim/rapor'))->assertOk()->assertSee('Eğitimlere Göre Katılım');
         $this->as('personel')->get($this->url('/ik/egitim/rapor/disa-aktar'))->assertForbidden();
 
         $csv = $this->as('ik')->get($this->url('/ik/egitim/rapor/disa-aktar?tur=egitim'))->assertOk()->streamedContent();

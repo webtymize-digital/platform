@@ -15,7 +15,7 @@
 
     @if ($canEdit)
         <div class="card">
-            <h2>Tatil ekle</h2>
+            <h2>Tatil Ekle</h2>
             <form method="POST" action="{{ route('hrm.izin.holidays.store') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0 0 14px;">
                 @csrf
                 <label>Tarih<br><input type="date" name="date" required style="padding: 9px 11px; border: 1px solid #d6d6dc; border-radius: 8px;"></label>

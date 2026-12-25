@@ -305,7 +305,7 @@ class PerformanceTest extends TestCase
         $this->inA();
         $this->pers->update(['first_name' => '=Pınar']);
 
-        $this->as('ik')->get($this->url("/ik/performans/rapor?donem={$cycle->id}"))->assertOk()->assertSee('Departman bazlı');
+        $this->as('ik')->get($this->url("/ik/performans/rapor?donem={$cycle->id}"))->assertOk()->assertSee('Departman Bazlı');
         $this->as('personel')->get($this->url("/ik/performans/rapor/disa-aktar?donem={$cycle->id}"))->assertForbidden();
 
         $csv = $this->as('ik')->get($this->url("/ik/performans/rapor/disa-aktar?donem={$cycle->id}"))->assertOk()->streamedContent();

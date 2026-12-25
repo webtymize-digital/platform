@@ -35,7 +35,7 @@
     <p class="hint">Kapatılan ürün tüm firmalarda erişime kapanır; abonelik kayıtları ve ürün verileri silinmez. Ürün anahtarı bir kez belirlenir, sonradan değiştirilemez.</p>
 
     <div class="card" style="margin-top: 22px;">
-        <h2>Yeni ürün ekle</h2>
+        <h2>Yeni Ürün Ekle</h2>
         <form method="POST" action="{{ route('panel.products.store') }}">
             @csrf
             <div class="row">

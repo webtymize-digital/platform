@@ -7,7 +7,7 @@
     @include('hrm::ucret.tabs')
 
     <div class="card">
-        <h2>Güncel ücret</h2>
+        <h2>Güncel Ücret</h2>
         @if ($current)
             <p>Brüt <strong>{{ \Modules\Hrm\Support\SalaryLookup::money($current->grossValue(), $current->currency) }}</strong>
                 @if ($current->netValue() !== null) · Net <strong>{{ \Modules\Hrm\Support\SalaryLookup::money($current->netValue(), $current->currency) }}</strong>@endif
@@ -34,7 +34,7 @@
     @endif
 
     <div class="card" style="padding: 8px 22px;">
-        <h2>Ücret geçmişi</h2>
+        <h2>Ücret Geçmişi</h2>
         @if ($history->isEmpty())
             <p class="muted" style="margin: 14px 0;">Henüz kayıt yok.</p>
         @else
@@ -58,7 +58,7 @@
 
     @if ($benefitsOn)
         <div class="card" style="padding: 8px 22px;">
-            <h2>Yan haklar</h2>
+            <h2>Yan Haklar</h2>
             @if ($benefits->isEmpty())
                 <p class="muted" style="margin: 14px 0;">Yan hak kaydı yok.</p>
             @else
@@ -88,7 +88,7 @@
 
         @if ($canCreate)
             <div class="card">
-                <h2>Yan hak ekle</h2>
+                <h2>Yan Hak Ekle</h2>
                 <form method="POST" action="{{ route('hrm.ucret.benefits.store', ['employee' => $employee->id]) }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
                     @csrf
                     <label>Tür<br><select name="benefit_type_id" required><option value="">Seçin</option>@foreach ($benefitTypes as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select></label>

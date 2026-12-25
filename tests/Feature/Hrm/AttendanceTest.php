@@ -272,6 +272,18 @@ class AttendanceTest extends TestCase
         $this->assertSame(19, $t['absent_days']);
     }
 
+    public function test_puantajda_ayrilmis_personel_listelenmez_kayit_yoksa_devamsizlik_hesaplanmaz(): void
+    {
+        $this->inA();
+        HrmEmployee::create(['employee_number' => 'L1', 'first_name' => 'Ayrılmış', 'last_name' => 'Kişi', 'status' => 'left', 'left_at' => null]);
+        HrmEmployee::create(['employee_number' => 'L2', 'first_name' => 'Eskiay', 'last_name' => 'Kişi', 'status' => 'left', 'left_at' => '2026-10-15']);
+        HrmEmployee::create(['employee_number' => 'L3', 'first_name' => 'Ayİçinde', 'last_name' => 'Kişi', 'status' => 'left', 'left_at' => '2026-11-10']);
+
+        $this->as('sahip')->get($this->url('/ik/devam/puantaj?ay=2026-11'))->assertOk()
+            ->assertDontSee('Ayrılmış Kişi')->assertDontSee('Eskiay Kişi')->assertSee('Ayİçinde Kişi')
+            ->assertSee('devamsızlık hesaplanmadı');
+    }
+
     public function test_puantaj_ekrani_ve_dis_aktarim_yetkiye_baglidir(): void
     {
         $this->entry($this->other, '2026-11-02 09:00', '2026-11-02 18:00');

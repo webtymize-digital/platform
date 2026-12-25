@@ -21,7 +21,7 @@
 
     @if ($canCreate)
         <div class="card">
-            <h2>Elle kayıt ekle</h2>
+            <h2>Elle Kayıt Ekle</h2>
             <form method="POST" action="{{ route('hrm.devam.entries.store') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
                 @csrf
                 <label>Personel<br>

@@ -13,7 +13,7 @@
         @csrf @method('PUT')
 
         <div class="card">
-            <h2>Firma bilgileri</h2>
+            <h2>Firma Bilgileri</h2>
             <label style="display:block;font-weight:600;margin-bottom:6px;">Firma adı</label>
             @if ($canRename)
                 <input type="text" name="name" value="{{ old('name', $organization->name) }}" required maxlength="120" style="width: 100%; max-width: 420px;">

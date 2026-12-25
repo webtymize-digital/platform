@@ -22,7 +22,7 @@
         <form method="POST" action="{{ route('hrm.entegrasyon.update', ['id' => $import->id]) }}">
             @csrf @method('PUT')
             <div class="card">
-                <h2 style="margin-top: 0;">1. Sütunları eşleştirin</h2>
+                <h2 style="margin-top: 0;">1. Sütunları Eşleştirin</h2>
                 <p class="muted">Dosyanızdaki {{ count($import->headers) }} sütun için hangi bilginin nereye gideceğini seçin. Eşleşmeyen sütunlar aktarılmaz. Ad ve Soyad zorunludur.</p>
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
                     @foreach ($fields as $key => $label)
@@ -37,7 +37,7 @@
                     @endforeach
                 </div>
 
-                <h2>2. Tekrar kontrolü</h2>
+                <h2>2. Tekrar Kontrolü</h2>
                 <div style="display: flex; gap: 14px; flex-wrap: wrap;">
                     <label>Kayıtları şuna göre eşleştir<br>
                         <select name="eslesme">@foreach (\Modules\Hrm\Models\HrmImport::MATCH_LABELS as $k => $l)<option value="{{ $k }}" @selected($import->match_by === $k)>{{ $l }}</option>@endforeach</select>
@@ -52,7 +52,7 @@
 
         @if ($sample)
             <div class="card" style="padding: 8px 22px; overflow-x: auto;">
-                <h2 style="margin-top: 14px;">Dosyadan ilk satırlar</h2>
+                <h2 style="margin-top: 14px;">Dosyadan İlk Satırlar</h2>
                 <table>
                     <thead><tr>@foreach ($import->headers as $h)<th>{{ $h }}</th>@endforeach</tr></thead>
                     <tbody>@foreach ($sample as $row)<tr>@foreach ($import->headers as $i => $h)<td>{{ $row[$i] ?? '' }}</td>@endforeach</tr>@endforeach</tbody>

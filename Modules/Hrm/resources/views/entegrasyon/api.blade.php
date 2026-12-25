@@ -8,14 +8,14 @@
 
     @if (session('new_token'))
         <div class="card" style="border: 2px solid #1a7f4b;">
-            <h2 style="margin-top: 0;">Yeni API anahtarınız</h2>
+            <h2 style="margin-top: 0;">Yeni API Anahtarınız</h2>
             <p class="muted">Bu anahtar yalnızca şimdi gösterilir. Güvenli bir yere kaydedin; kaybederseniz yeni anahtar oluşturmanız gerekir.</p>
             <input type="text" readonly value="{{ session('new_token') }}" onclick="this.select()" style="width: 100%; font-family: monospace; padding: 10px;">
         </div>
     @endif
 
     <div class="card">
-        <h2 style="margin-top: 0;">Yeni anahtar oluştur</h2>
+        <h2 style="margin-top: 0;">Yeni Anahtar Oluştur</h2>
         <form method="POST" action="{{ route('hrm.entegrasyon.api.store') }}">
             @csrf
             <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: end;">

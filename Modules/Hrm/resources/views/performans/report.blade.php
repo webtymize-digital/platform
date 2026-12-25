@@ -18,7 +18,7 @@
 
     @if ($manage || $byDepartment->count() > 1)
         <div class="card" style="padding: 8px 22px;">
-            <h2 style="margin-top: 14px;">Departman bazlı</h2>
+            <h2 style="margin-top: 14px;">Departman Bazlı</h2>
             <table>
                 <thead><tr><th>Departman</th><th>Kişi</th><th>Puanlanan</th><th>Ortalama puan</th><th>Hedef gerçekleşme</th></tr></thead>
                 <tbody>@foreach ($byDepartment as $d)<tr><td>{{ $d['name'] }}</td><td>{{ $d['people'] }}</td><td>{{ $d['scored'] }}</td><td>{{ $d['avg'] ?? '—' }}</td><td>{{ $d['goal'] !== null ? '%'.$d['goal'] : '—' }}</td></tr>@endforeach</tbody>
@@ -27,7 +27,7 @@
     @endif
 
     <div class="card" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">Personel sonuçları</h2>
+        <h2 style="margin-top: 14px;">Personel Sonuçları</h2>
         <table>
             <thead><tr><th>Personel</th><th>Öz</th><th>Yönetici</th><th>Ekip arkadaşı</th><th>Ast</th><th>Genel</th><th>Hedef</th><th></th></tr></thead>
             <tbody>

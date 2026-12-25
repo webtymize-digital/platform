@@ -8,7 +8,7 @@
 
     @if ($canCreate && $targets->isNotEmpty())
         <div class="card">
-            <h2>Yeni kayıt</h2>
+            <h2>Yeni Kayıt</h2>
             <form method="POST" action="{{ route('hrm.performans.feedback.store') }}">
                 @csrf
                 <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">

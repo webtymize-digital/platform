@@ -8,7 +8,7 @@
 
     @if ($threeSixty && $cycle->status === 'open')
         <div class="card">
-            <h2>360 derece değerlendirme ata</h2>
+            <h2>360 Derece Değerlendirme Ata</h2>
             <form method="POST" action="{{ route('hrm.performans.cycles.assign', ['id' => $cycle->id]) }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
                 @csrf
                 <label>Değerlendirilen<br><select name="employee_id" required>@foreach ($employees as $e)<option value="{{ $e->id }}">{{ $e->fullName() }}</option>@endforeach</select></label>

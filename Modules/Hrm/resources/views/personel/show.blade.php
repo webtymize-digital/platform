@@ -34,7 +34,7 @@
     </div>
 
     <div class="card">
-        <h2>Genel bilgiler</h2>
+        <h2>Genel Bilgiler</h2>
         <table><tbody>
             {!! $row('Doğum tarihi', $date($e->birth_date)) !!}
             {!! $row('Cinsiyet', \Modules\Hrm\Models\HrmEmployee::GENDERS[$e->gender] ?? null) !!}
@@ -58,7 +58,7 @@
     @endif
 
     <div class="card">
-        <h2>İş bilgileri</h2>
+        <h2>İş Bilgileri</h2>
         <table><tbody>
             {!! $row('İşe giriş tarihi', $date($e->hire_date)) !!}
             @if ($orgEnabled)
@@ -81,7 +81,7 @@
 
     @if ($canManageJob)
         <div class="card">
-            <h2>Çalışma durumu</h2>
+            <h2>Çalışma Durumu</h2>
             @if ($e->isActive())
                 <details>
                     <summary class="btn small danger" style="display: inline-block;">İşten ayrıldı olarak işaretle</summary>

@@ -41,7 +41,7 @@
     </div>
 
     <div class="card">
-        <h2>Kullanıcı rolleri</h2>
+        <h2>Kullanıcı Rolleri</h2>
         <p class="muted" style="margin: 0 0 12px; font-size: 14px;">Yalnızca İK ürününe erişimi olan kullanıcılar listelenir. Bir kullanıcıya birden fazla rol verilebilir; yetkiler birleşir.</p>
         <table>
             <thead><tr><th>Kullanıcı</th><th>Roller</th><th></th></tr></thead>

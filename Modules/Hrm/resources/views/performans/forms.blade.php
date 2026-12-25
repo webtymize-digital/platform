@@ -7,7 +7,7 @@
     @include('hrm::performans.tabs')
 
     <div class="card">
-        <h2>Form oluştur</h2>
+        <h2>Form Oluştur</h2>
         <form method="POST" action="{{ route('hrm.performans.forms.store') }}">
             @csrf
             <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">

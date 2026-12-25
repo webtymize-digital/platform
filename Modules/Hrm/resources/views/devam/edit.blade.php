@@ -20,7 +20,7 @@
     </div>
 
     <div class="card" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">Değişiklik geçmişi</h2>
+        <h2 style="margin-top: 14px;">Değişiklik Geçmişi</h2>
         <table>
             <thead><tr><th>Zaman</th><th>İşlem</th><th>Ayrıntı</th><th>Gerekçe</th></tr></thead>
             <tbody>

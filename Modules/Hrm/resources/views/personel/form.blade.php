@@ -19,7 +19,7 @@
         @if ($e->exists) @method('PUT') @endif
 
         <div class="card">
-            <h2>Kişisel bilgiler</h2>
+            <h2>Kişisel Bilgiler</h2>
             <div class="hrm-grid2">
                 <label>Ad *<br><input type="text" name="first_name" value="{{ $v('first_name') }}" required maxlength="80" style="width: 100%;"></label>
                 <label>Soyad *<br><input type="text" name="last_name" value="{{ $v('last_name') }}" required maxlength="80" style="width: 100%;"></label>
@@ -40,7 +40,7 @@
 
         @if ($canContact)
             <div class="card">
-                <h2>İletişim bilgileri</h2>
+                <h2>İletişim Bilgileri</h2>
                 <div class="hrm-grid2">
                     <label>Telefon<br><input type="text" name="phone" value="{{ $v('phone') }}" maxlength="30" style="width: 100%;"></label>
                     <label>E-posta<br><input type="email" name="email" value="{{ $v('email') }}" maxlength="191" style="width: 100%;"></label>
@@ -53,7 +53,7 @@
 
         @if ($canJob)
             <div class="card">
-                <h2>İş bilgileri</h2>
+                <h2>İş Bilgileri</h2>
                 <div class="hrm-grid2">
                     @if ($manualNumber)
                         <label>Personel numarası *<br><input type="text" name="employee_number" value="{{ $v('employee_number') }}" required maxlength="30" style="width: 100%;"></label>
@@ -104,7 +104,7 @@
             </div>
 
             <div class="card">
-                <h2>Kullanıcı hesabı</h2>
+                <h2>Kullanıcı Hesabı</h2>
                 <p class="muted" style="margin: 0 0 10px; font-size: 14px;">Personel kaydı ile sisteme giriş hesabı birbirinden bağımsızdır. Hesabı olmayan personel de olur; hesap sonradan bağlanabilir ya da kaldırılabilir. Yeni kullanıcı için önce Kullanıcılar sayfasından davet gönderin ve İK erişimi verin.</p>
                 <select name="membership_id">
                     <option value="">Hesap bağlı değil</option>

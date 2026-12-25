@@ -17,7 +17,7 @@
         @csrf @method('PUT')
 
         <div class="card">
-            <h2>Fatura türü</h2>
+            <h2>Fatura Türü</h2>
             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                 @foreach (\App\Core\Billing\Models\BillingProfile::TYPE_LABELS as $value => $label)
                     <label style="border: 2px solid {{ $type === $value ? 'var(--accent)' : 'var(--line)' }}; border-radius: 10px; padding: 12px 18px; cursor: pointer; display: flex; gap: 8px; align-items: center;">
@@ -28,7 +28,7 @@
         </div>
 
         <div class="card">
-            <h2>Fatura bilgileri</h2>
+            <h2>Fatura Bilgileri</h2>
 
             <div data-type="individual" style="display: {{ $type === 'individual' ? 'block' : 'none' }};">
                 <div class="row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">

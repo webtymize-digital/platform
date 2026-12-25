@@ -34,7 +34,7 @@
         </div>
 
         <div class="card">
-            <h2>Modül yetkileri</h2>
+            <h2>Modül Yetkileri</h2>
             <table>
                 <thead><tr><th>Modül</th>@foreach ($actions as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
                 <tbody>
@@ -55,7 +55,7 @@
         </div>
 
         <div class="card">
-            <h2>Hassas alanlar</h2>
+            <h2>Hassas Alanlar</h2>
             @foreach (\Modules\Hrm\Support\Catalog::sensitive() as $key => $label)
                 <label class="hrm-check"><input type="checkbox" name="permissions[]" value="{{ $key }}" @checked(in_array($key, $selected, true))> <span>{{ $label }}</span></label>
             @endforeach

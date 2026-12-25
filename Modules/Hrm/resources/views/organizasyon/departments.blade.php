@@ -8,7 +8,7 @@
 
     @can('hrm', 'organizasyon.create')
         <div class="card">
-            <h2>Departman ekle</h2>
+            <h2>Departman Ekle</h2>
             <form method="POST" action="{{ route('hrm.organizasyon.store') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
                 @csrf
                 <label>Ad<br><input type="text" name="name" value="{{ old('name') }}" required maxlength="120"></label>

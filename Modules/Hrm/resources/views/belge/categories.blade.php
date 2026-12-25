@@ -7,7 +7,7 @@
     @include('hrm::belge.tabs')
 
     <div class="card">
-        <h2>Kategori ekle</h2>
+        <h2>Kategori Ekle</h2>
         <form method="POST" action="{{ route('hrm.belge.categories.store') }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
             @csrf
             <label>Ad<br><input type="text" name="name" required maxlength="100" style="width: 240px;"></label>

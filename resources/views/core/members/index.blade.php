@@ -13,7 +13,7 @@
     @endif
 
     <div class="card">
-        <h2>Davet gönder</h2>
+        <h2>Davet Gönder</h2>
         <form method="POST" action="{{ route('members.invite') }}" style="display: flex; gap: 10px; flex-wrap: wrap;">
             @csrf
             <input type="email" name="email" value="{{ old('email') }}" placeholder="ornek@firma.com" required maxlength="254" style="flex: 1; min-width: 240px;">
@@ -97,7 +97,7 @@
 
     @if ($pending->isNotEmpty())
         <div class="card" style="padding: 18px 22px 8px;">
-            <h2>Bekleyen davetler</h2>
+            <h2>Bekleyen Davetler</h2>
             <table>
                 <thead><tr><th>E-posta</th><th>Rol</th><th>Son geçerlilik</th><th></th></tr></thead>
                 <tbody>

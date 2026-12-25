@@ -21,7 +21,7 @@
 
     @if ($cycle->form)
         <div class="card" style="padding: 8px 22px;">
-            <h2 style="margin-top: 14px;">Maddelere göre ortalamalar</h2>
+            <h2 style="margin-top: 14px;">Maddelere Göre Ortalamalar</h2>
             <table>
                 <thead><tr><th>Madde</th>@foreach (\Modules\Hrm\Models\HrmReview::TYPES as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
                 <tbody>@foreach ($cycle->form->items as $item)<tr><td>{{ $item->title }}</td>@foreach (array_keys(\Modules\Hrm\Models\HrmReview::TYPES) as $type)<td>{{ $itemMeans[$item->id][$type] ?? '—' }}</td>@endforeach</tr>@endforeach</tbody>
@@ -40,7 +40,7 @@
 
     @if ($goals->isNotEmpty())
         <div class="card">
-            <h2>Dönem hedefleri</h2>
+            <h2>Dönem Hedefleri</h2>
             @foreach ($goals as $g)<div>{{ $g->title }} · %{{ $g->progress() }}</div>@endforeach
         </div>
     @endif

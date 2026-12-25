@@ -22,12 +22,12 @@
     </div>
 
     <div class="card">
-        <h2>Aşamalara göre açık başvurular</h2>
+        <h2>Aşamalara Göre Açık Başvurular</h2>
         <div style="display: flex; gap: 18px; flex-wrap: wrap;">@foreach ($byStage as $s)<div><strong>{{ $s['count'] }}</strong> <span class="muted">{{ $s['label'] }}</span></div>@endforeach</div>
     </div>
 
     <div class="card" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">İlan bazında</h2>
+        <h2 style="margin-top: 14px;">İlan Bazında</h2>
         <table>
             <thead><tr><th>İlan</th><th>Başvuru</th><th>Süren</th><th>İşe alınan</th><th>Olumsuz</th><th>Vazgeçen</th></tr></thead>
             <tbody>@forelse ($byPosting as $r)<tr><td>{{ $r['title'] }}</td><td>{{ $r['total'] }}</td><td>{{ $r['open'] }}</td><td>{{ $r['hired'] }}</td><td>{{ $r['rejected'] }}</td><td>{{ $r['withdrawn'] }}</td></tr>@empty<tr><td colspan="6" class="muted">Veri yok.</td></tr>@endforelse</tbody>
@@ -35,7 +35,7 @@
     </div>
 
     <div class="card" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">Başvuru kaynakları</h2>
+        <h2 style="margin-top: 14px;">Başvuru Kaynakları</h2>
         <table>
             <thead><tr><th>Kaynak</th><th>Başvuru</th><th>İşe alınan</th></tr></thead>
             <tbody>@forelse ($bySource as $r)<tr><td>{{ $r['source'] }}</td><td>{{ $r['total'] }}</td><td>{{ $r['hired'] }}</td></tr>@empty<tr><td colspan="3" class="muted">Veri yok.</td></tr>@endforelse</tbody>

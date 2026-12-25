@@ -32,7 +32,7 @@
     </div>
 
     <div class="card" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">İlerleme geçmişi</h2>
+        <h2 style="margin-top: 14px;">İlerleme Geçmişi</h2>
         @forelse ($goal->updates as $u)
             <div style="font-size: 13px; margin-bottom: 4px;">{{ $u->created_at->format('d.m.Y H:i') }} · {{ rtrim(rtrim(number_format($u->value, 2, ',', '.'), '0'), ',') }} {{ $goal->unit }} @if ($u->note)· {{ $u->note }}@endif</div>
         @empty

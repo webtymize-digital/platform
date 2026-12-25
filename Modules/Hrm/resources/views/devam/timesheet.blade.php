@@ -4,6 +4,7 @@
 
 @section('hrm')
     @php($fmt = fn ($m) => \Modules\Hrm\Support\Timesheet::fmt((int) $m))
+    @php($noRecords = collect($sheets)->sum(fn ($s) => $s['totals']['worked'] + $s['totals']['open_entries']) === 0)
     <div class="head"><h1>Puantaj</h1></div>
     @include('hrm::devam.tabs')
 
@@ -14,6 +15,10 @@
             @if ($canExport)<a href="{{ route('hrm.devam.timesheet.export', ['ay' => $month->format('Y-m')]) }}" class="btn ghost">CSV indir</a>@endif
         </form>
     </div>
+
+    @if ($noRecords && $employees->isNotEmpty())
+        <div class="card"><p class="muted" style="margin: 0;">Bu ay için henüz giriş/çıkış kaydı yok, bu yüzden devamsızlık hesaplanmadı.</p></div>
+    @endif
 
     <div class="card" style="padding: 8px 22px; overflow-x: auto;">
         <table>
@@ -30,7 +35,7 @@
                         <td>{{ $t['early_days'] }} gün / {{ $fmt($t['early_minutes']) }}</td>
                         <td>{{ $fmt($t['overtime']) }}</td>
                         <td>{{ $fmt($t['missing']) }}</td>
-                        <td>{{ $t['absent_days'] }}</td>
+                        <td>{{ $noRecords ? '—' : $t['absent_days'] }}</td>
                         <td>{{ $t['leave_days'] }}</td>
                         <td><a href="{{ route('hrm.devam.timesheet', ['ay' => $month->format('Y-m'), 'personel' => $e->id]) }}" class="btn small ghost">Günlük</a></td>
                     </tr>

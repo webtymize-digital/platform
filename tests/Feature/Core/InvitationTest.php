@@ -99,7 +99,7 @@ class InvitationTest extends TestCase
         $path = $this->invite($this->a, 'yeni@test.com');
         $this->post($this->tenant($this->a, $path), ['name' => 'X', 'password' => 'guclu-bir-sifre', 'password_confirmation' => 'guclu-bir-sifre']);
 
-        $this->get($this->tenant($this->a, $path))->assertStatus(410)->assertSee('geçersiz');
+        $this->get($this->tenant($this->a, $path))->assertStatus(410)->assertSee('Geçersiz');
     }
 
     public function test_suresi_dolan_davet_gecersizdir(): void

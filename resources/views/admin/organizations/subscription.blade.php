@@ -57,7 +57,7 @@
         </div>
 
         <div class="card">
-            <h2>Paket, dönem ve limitler</h2>
+            <h2>Paket, Dönem ve Limitler</h2>
             <div class="row">
                 <div class="field">
                     <label for="plan_id">Kapasite paketi</label>

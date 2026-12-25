@@ -12,7 +12,7 @@
 
     @if ($builder)
         <div class="card no-print">
-            <h2 style="margin-top: 0;">Rapor oluştur</h2>
+            <h2 style="margin-top: 0;">Rapor Oluştur</h2>
             <form method="GET" action="{{ route('hrm.rapor.custom') }}" id="rb" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 0;">
                 <label>Veri kaynağı<br><select name="kaynak" id="rb-src" required>@foreach ($sources as $k => $d)<option value="{{ $k }}" @selected(($config['source'] ?? '') === $k)>{{ $d['label'] }}</option>@endforeach</select></label>
                 <label>Ölçü<br><select name="olcu" id="rb-measure" required></select></label>
@@ -71,7 +71,7 @@
     @if ($saved && ($canManageSaved ?? false))
         <div class="card no-print">
             @if ($scheduleOn ?? false)
-                <h2 style="margin-top: 0;">Otomatik gönderim</h2>
+                <h2 style="margin-top: 0;">Otomatik Gönderim</h2>
                 <form method="POST" action="{{ route('hrm.rapor.schedule', ['id' => $saved->id]) }}">
                     @csrf @method('PUT')
                     <label>Sıklık<br><select name="schedule">@foreach (\Modules\Hrm\Models\HrmSavedReport::SCHEDULES as $k => $l)<option value="{{ $k }}" @selected($saved->schedule === $k)>{{ $l }}</option>@endforeach</select></label>
@@ -87,7 +87,7 @@
     @endif
 
     <div class="card no-print" style="padding: 8px 22px;">
-        <h2 style="margin-top: 14px;">Kayıtlı raporlar</h2>
+        <h2 style="margin-top: 14px;">Kayıtlı Raporlar</h2>
         @forelse ($savedReports as $r)
             <div style="padding: 6px 0; border-bottom: 1px solid #eee;"><a href="{{ route('hrm.rapor.saved', ['id' => $r->id]) }}">{{ $r->name }}</a>
                 <span class="muted" style="font-size: 12px;">· {{ \Modules\Hrm\Support\ReportEngine::SOURCES[$r->source]['label'] ?? $r->source }} · {{ \Modules\Hrm\Models\HrmSavedReport::RANGES[$r->range_key] ?? '' }}@if ($r->schedule !== 'none') · {{ \Modules\Hrm\Models\HrmSavedReport::SCHEDULES[$r->schedule] }}@endif</span></div>

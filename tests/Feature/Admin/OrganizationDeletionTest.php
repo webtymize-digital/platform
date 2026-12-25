@@ -72,6 +72,6 @@ class OrganizationDeletionTest extends TestCase
 
     public function test_silme_alani_firma_sayfasinda_gorunur(): void
     {
-        $this->get($this->panel('/firmalar/'.$this->a->id))->assertOk()->assertSee('Firmayı sil')->assertSee('silinecek');
+        $this->get($this->panel('/firmalar/'.$this->a->id))->assertOk()->assertSee('Firmayı Sil')->assertSee('silinecek');
     }
 }

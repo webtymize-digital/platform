@@ -29,7 +29,7 @@
 
     @if ($canUpdate && $doc->is_current)
         <div class="card">
-            <h2>Yeni sürüm yükle</h2>
+            <h2>Yeni Sürüm Yükle</h2>
             <form method="POST" action="{{ route('hrm.belge.version', ['id' => $doc->id]) }}" enctype="multipart/form-data">
                 @csrf
                 @if ($validityOn)
@@ -47,7 +47,7 @@
 
     @if ($versions->count() > 1)
         <div class="card" style="padding: 8px 22px;">
-            <h2>Sürüm geçmişi</h2>
+            <h2>Sürüm Geçmişi</h2>
             <table>
                 <thead><tr><th>Dosya</th><th>Geçerlilik bitişi</th><th></th></tr></thead>
                 <tbody>
@@ -65,7 +65,7 @@
 
     @if ($accesses->isNotEmpty())
         <div class="card" style="padding: 8px 22px;">
-            <h2>Erişim geçmişi</h2>
+            <h2>Erişim Geçmişi</h2>
             <table>
                 <thead><tr><th>Tarih</th><th>Kullanıcı</th><th>İşlem</th></tr></thead>
                 <tbody>

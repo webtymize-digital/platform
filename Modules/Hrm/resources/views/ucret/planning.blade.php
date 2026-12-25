@@ -7,7 +7,7 @@
     @include('hrm::ucret.tabs')
 
     <div class="card" style="padding: 8px 22px;">
-        <h2>Pozisyon ücret aralıkları (aylık brüt)</h2>
+        <h2>Pozisyon Ücret Aralıkları (Aylık Brüt)</h2>
         <table>
             <thead><tr><th>Pozisyon</th><th>Kişi</th><th>En az</th><th>En çok</th><th>Aralık dışı</th><th></th></tr></thead>
             <tbody>
@@ -30,7 +30,7 @@
     </div>
 
     <div class="card" style="padding: 8px 22px;">
-        <h2>Departman bütçeleri</h2>
+        <h2>Departman Bütçeleri</h2>
         <form method="GET" action="{{ route('hrm.ucret.planning') }}" style="display: flex; gap: 10px; align-items: end; margin: 8px 0;">
             <label>Yıl<br><input type="number" name="yil" value="{{ $year }}" min="2000" max="2100" style="width: 100px;"></label>
             <button type="submit" class="btn">Göster</button>
