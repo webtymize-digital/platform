@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Duyuru yönetimi')
+@section('title', 'Duyuru Yönetimi')
 
 @section('hrm')
-    <div class="head"><h1>Duyuru yönetimi</h1><a href="{{ route('hrm.bildirim.create') }}" class="btn accent">Yeni duyuru</a></div>
+    <div class="head"><h1>Duyuru Yönetimi</h1><a href="{{ route('hrm.bildirim.create') }}" class="btn accent">Yeni Duyuru</a></div>
     @include('hrm::bildirim.tabs')
 
     <div class="card" style="padding: 8px 22px;">

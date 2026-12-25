@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Hedef ekle')
+@section('title', 'Hedef Ekle')
 
 @section('hrm')
-    <div class="head"><h1>Hedef ekle</h1></div>
+    <div class="head"><h1>Hedef Ekle</h1></div>
     @include('hrm::performans.tabs')
 
     <div class="card" style="max-width: 720px;">

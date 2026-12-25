@@ -2,7 +2,7 @@
     $sAccess = app(\Modules\Hrm\Support\HrmAccess::class);
     $tabs = [['Süreçler', route('hrm.surecler.index'), request()->routeIs('hrm.surecler.index', 'hrm.surecler.show', 'hrm.surecler.create')]];
     if ($sAccess->can('surecler.create')) {
-        $tabs[] = ['Görev şablonları', route('hrm.surecler.templates'), request()->routeIs('hrm.surecler.templates*')];
+        $tabs[] = ['Görev Şablonları', route('hrm.surecler.templates'), request()->routeIs('hrm.surecler.templates*')];
     }
 @endphp
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">

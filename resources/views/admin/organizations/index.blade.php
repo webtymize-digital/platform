@@ -9,7 +9,7 @@
             <form method="GET" action="{{ route('panel.organizations.index') }}">
                 <input type="search" name="ara" value="{{ $search }}" placeholder="Firma adı veya alt alan adı" style="width: 260px;">
             </form>
-            <a href="{{ route('panel.organizations.create') }}" class="btn accent">+ Yeni firma</a>
+            <a href="{{ route('panel.organizations.create') }}" class="btn accent">+ Yeni Firma</a>
         </div>
     </div>
 

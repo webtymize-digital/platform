@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Yan hak türleri')
+@section('title', 'Yan Hak Türleri')
 
 @section('hrm')
-    <div class="head"><h1>Yan hak türleri</h1></div>
+    <div class="head"><h1>Yan Hak Türleri</h1></div>
     @include('hrm::ucret.tabs')
 
     <div class="card">

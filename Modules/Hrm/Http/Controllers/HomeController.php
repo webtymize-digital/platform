@@ -3,18 +3,21 @@
 namespace Modules\Hrm\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Hrm\Support\Catalog;
+use Modules\Hrm\Support\Dashboard;
 use Modules\Hrm\Support\HrmAccess;
 
 class HomeController
 {
-    public function __construct(private HrmAccess $access) {}
+    public function __construct(private HrmAccess $access, private Dashboard $dashboard) {}
 
-    public function home(): View
+    public function home(Request $request): View
     {
         return view('hrm::home', [
             'modules' => collect($this->access->visibleModules())->mapWithKeys(fn ($m) => [$m => Catalog::modules()[$m]]),
+            'board' => $this->dashboard->build((int) $request->user('web')->id),
         ]);
     }
 

@@ -6,7 +6,7 @@
 @php($storagePct = $storageLimit > 0 ? min(100, (int) round($usedStorage / $storageLimit * 100)) : 0)
 
 @section('content')
-    <div class="head"><h1>Abonelik ve paket</h1></div>
+    <div class="head"><h1>Abonelik ve Paket</h1></div>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 18px;">
         <div class="card" style="margin: 0;">

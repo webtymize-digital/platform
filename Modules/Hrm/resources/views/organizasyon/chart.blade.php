@@ -1,6 +1,6 @@
 @extends('hrm::layout')
 
-@section('title', 'Organizasyon şeması')
+@section('title', 'Organizasyon Şeması')
 
 @section('hrm')
     <div class="head"><h1>Organizasyon</h1></div>

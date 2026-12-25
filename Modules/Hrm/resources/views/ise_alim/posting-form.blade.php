@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', $posting ? 'İlanı düzenle' : 'İlan oluştur')
+@section('title', $posting ? 'İlanı Düzenle' : 'İlan Oluştur')
 
 @section('hrm')
-    <div class="head"><h1>{{ $posting ? 'İlanı düzenle' : 'İlan oluştur' }}</h1></div>
+    <div class="head"><h1>{{ $posting ? 'İlanı Düzenle' : 'İlan Oluştur' }}</h1></div>
     @include('hrm::ise_alim.tabs')
 
     <div class="card" style="max-width: 760px;">

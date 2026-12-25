@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Entegrasyon ve veri yönetimi')
+@section('title', 'Entegrasyon ve Veri Yönetimi')
 
 @section('hrm')
-    <div class="head"><h1>Entegrasyon ve veri yönetimi</h1></div>
+    <div class="head"><h1>Entegrasyon ve Veri Yönetimi</h1></div>
     @include('hrm::entegrasyon.tabs')
 
     @if (! $enabled)
@@ -17,8 +17,8 @@
             <form method="POST" action="{{ route('hrm.entegrasyon.upload') }}" enctype="multipart/form-data" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0;">
                 @csrf
                 <input type="file" name="dosya" accept=".csv,.txt" required>
-                <button type="submit" class="btn">Yükle ve eşleştir</button>
-                <a href="{{ route('hrm.entegrasyon.template') }}" class="btn ghost">Örnek şablonu indir</a>
+                <button type="submit" class="btn">Yükle ve Eşleştir</button>
+                <a href="{{ route('hrm.entegrasyon.template') }}" class="btn ghost">Örnek Şablonu İndir</a>
             </form>
             <p class="muted" style="font-size: 13px; margin-bottom: 0;">En fazla 2 MB ve 2000 satır. Departman, pozisyon, unvan ve şube adları sistemde tanımlı olmalıdır; yönetici personel numarasıyla belirtilir.</p>
         </div>

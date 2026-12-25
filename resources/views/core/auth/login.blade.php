@@ -1,11 +1,11 @@
-@extends('core.layout')
+@extends('core.auth.shell')
 
 @section('title', 'Giriş · '.$organization->name)
 @section('brand', $organization->name)
 
 @section('content')
     <div class="card" style="max-width: 420px; margin: 40px auto;">
-        <h1>Giriş yap</h1>
+        <h1>Giriş Yap</h1>
         <p style="margin-bottom: 20px;">{{ $organization->name }} çalışma alanına giriş yapın.</p>
 
         @if (session('status'))
@@ -32,7 +32,7 @@
 
             <button type="submit"
                     style="width:100%;padding:11px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-size:15px;font-weight:600;cursor:pointer;">
-                Giriş yap
+                Giriş Yap
             </button>
         </form>
         <p style="margin: 16px 0 0; font-size: 14px; text-align: center;"><a href="{{ route('password.request') }}" style="color: var(--primary);">Şifremi unuttum</a></p>

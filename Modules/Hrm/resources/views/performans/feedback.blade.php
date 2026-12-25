@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Geri bildirim')
+@section('title', 'Geri Bildirim')
 
 @section('hrm')
-    <div class="head"><h1>Geri bildirim ve görüşmeler</h1></div>
+    <div class="head"><h1>Geri Bildirim ve Görüşmeler</h1></div>
     @include('hrm::performans.tabs')
 
     @if ($canCreate && $targets->isNotEmpty())

@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Fazla mesai')
+@section('title', 'Fazla Mesai')
 
 @section('hrm')
-    <div class="head"><h1>Fazla mesai</h1></div>
+    <div class="head"><h1>Fazla Mesai</h1></div>
     @include('hrm::devam.tabs')
 
     @if ($canCreate)
@@ -20,7 +20,7 @@
                 <label>Tarih<br><input type="date" name="work_date" required style="padding: 9px 11px; border: 1px solid #d6d6dc; border-radius: 8px;"></label>
                 <label>Süre (dakika)<br><input type="number" name="minutes" min="15" max="720" required style="width: 110px;"></label>
                 <label>Gerekçe<br><input type="text" name="reason" maxlength="255" style="width: 240px;"></label>
-                <button type="submit" class="btn">Talep et</button>
+                <button type="submit" class="btn">Talep Et</button>
             </form>
             <p class="muted" style="font-size: 13px; margin-bottom: 0;">Puantajda yalnızca onaylanan süre kadar fazla mesai sayılır.</p>
         </div>

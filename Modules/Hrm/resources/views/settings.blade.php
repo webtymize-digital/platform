@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'İK modül ayarları')
+@section('title', 'İK Modül Ayarları')
 
 @section('hrm')
-    <div class="head"><h1>Modül ayarları</h1></div>
+    <div class="head"><h1>Modül Ayarları</h1></div>
 
     @if ($errors->any())
         <div class="alert error">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>

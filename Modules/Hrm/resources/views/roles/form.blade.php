@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', $role->exists ? 'Rolü düzenle' : 'Yeni rol')
+@section('title', $role->exists ? 'Rolü Düzenle' : 'Yeni Rol')
 
 @section('hrm')
-    <div class="head"><h1>{{ $role->exists ? 'Rolü düzenle' : 'Yeni rol' }}</h1></div>
+    <div class="head"><h1>{{ $role->exists ? 'Rolü Düzenle' : 'Yeni Rol' }}</h1></div>
 
     @if ($errors->any())
         <div class="alert error">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>

@@ -3,7 +3,7 @@
 @section('title', 'Devamsızlık')
 
 @section('hrm')
-    <div class="head"><h1>Devamsızlık kayıtları</h1></div>
+    <div class="head"><h1>Devamsızlık Kayıtları</h1></div>
     @include('hrm::izin.tabs')
 
     <div class="card">

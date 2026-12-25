@@ -4,7 +4,7 @@
 
 @section('content')
     @php($field = 'width: 100%; max-width: 420px; margin-bottom: 14px;')
-    <div class="head"><h1>Profil ve hesap</h1></div>
+    <div class="head"><h1>Profil ve Hesap</h1></div>
 
     @if ($errors->any())
         <div class="alert error">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
@@ -39,7 +39,7 @@
             <label style="display:block;font-weight:600;margin-bottom:6px;">Yeni şifre (tekrar)</label>
             <input type="password" name="password_confirmation" required autocomplete="new-password" style="{{ $field }}">
 
-            <button type="submit" class="btn accent">Şifreyi değiştir</button>
+            <button type="submit" class="btn accent">Şifreyi Değiştir</button>
         </form>
     </div>
 @endsection

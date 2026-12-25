@@ -1,6 +1,6 @@
 @extends('hrm::layout')
 
-@section('title', 'İçe aktarma')
+@section('title', 'İçe Aktarma')
 
 @section('hrm')
     <div class="head"><h1>İçe aktarma: {{ $import->file_name }}</h1></div>
@@ -46,7 +46,7 @@
                         <select name="mod">@foreach (\Modules\Hrm\Models\HrmImport::MODE_LABELS as $k => $l)<option value="{{ $k }}" @selected($import->mode === $k)>{{ $l }}</option>@endforeach</select>
                     </label>
                 </div>
-                <p style="margin-bottom: 0;"><button type="submit" class="btn">Eşleştirmeyi kaydet ve önizle</button></p>
+                <p style="margin-bottom: 0;"><button type="submit" class="btn">Eşleştirmeyi Kaydet ve Önizle</button></p>
             </div>
         </form>
 
@@ -95,7 +95,7 @@
                 @endif
                 <form method="POST" action="{{ route('hrm.entegrasyon.destroy', ['id' => $import->id]) }}" style="margin: 0;" onsubmit="return confirm('Yüklenen dosya silinsin mi?');">
                     @csrf @method('DELETE')
-                    <button type="submit" class="btn ghost">Vazgeç ve dosyayı sil</button>
+                    <button type="submit" class="btn ghost">Vazgeç ve Dosyayı Sil</button>
                 </form>
             </div>
         </div>

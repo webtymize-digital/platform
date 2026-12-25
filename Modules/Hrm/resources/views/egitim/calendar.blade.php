@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Eğitim takvimi')
+@section('title', 'Eğitim Takvimi')
 
 @section('hrm')
-    <div class="head"><h1>Eğitim takvimi</h1></div>
+    <div class="head"><h1>Eğitim Takvimi</h1></div>
     @include('hrm::egitim.tabs')
 
     <div class="card">

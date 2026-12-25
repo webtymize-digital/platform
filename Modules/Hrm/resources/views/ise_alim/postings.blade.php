@@ -1,11 +1,11 @@
 @extends('hrm::layout')
 
-@section('title', 'İş ilanları')
+@section('title', 'İş İlanları')
 
 @section('hrm')
     <div class="head">
-        <h1>İş ilanları</h1>
-        @if ($canCreate)<a href="{{ route('hrm.ise_alim.postings.create') }}" class="btn accent">İlan oluştur</a>@endif
+        <h1>İş İlanları</h1>
+        @if ($canCreate)<a href="{{ route('hrm.ise_alim.postings.create') }}" class="btn accent">İlan Oluştur</a>@endif
     </div>
     @include('hrm::ise_alim.tabs')
 

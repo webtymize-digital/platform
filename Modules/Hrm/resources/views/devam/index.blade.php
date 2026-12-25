@@ -1,6 +1,6 @@
 @extends('hrm::layout')
 
-@section('title', 'Devam takibi')
+@section('title', 'Devam Takibi')
 
 @section('hrm')
     <div class="head"><h1>Çalışma Süresi ve Devam Takibi</h1></div>
@@ -11,10 +11,10 @@
             <h2>Bugün</h2>
             @if ($openEntry)
                 <p>Girişiniz açık: <strong>{{ $openEntry->clock_in->format('d.m.Y H:i') }}</strong></p>
-                <form method="POST" action="{{ route('hrm.devam.clock-out') }}" style="margin: 0;">@csrf<button type="submit" class="btn accent">Çıkış yap</button></form>
+                <form method="POST" action="{{ route('hrm.devam.clock-out') }}" style="margin: 0;">@csrf<button type="submit" class="btn accent">Çıkış Yap</button></form>
             @else
                 <p class="muted">Açık girişiniz yok.</p>
-                <form method="POST" action="{{ route('hrm.devam.clock-in') }}" style="margin: 0;">@csrf<button type="submit" class="btn accent">Giriş yap</button></form>
+                <form method="POST" action="{{ route('hrm.devam.clock-in') }}" style="margin: 0;">@csrf<button type="submit" class="btn accent">Giriş Yap</button></form>
             @endif
         </div>
     @endif

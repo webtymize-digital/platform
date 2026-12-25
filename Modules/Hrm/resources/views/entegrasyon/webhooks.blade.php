@@ -29,7 +29,7 @@
                 @endforeach
             </div>
             <p class="muted" style="font-size: 13px;">Olay yükünde kimlik, ad ve durum bilgisi bulunur; kimlik numarası, ücret ve izin nedeni gönderilmez. Her istek <code>X-Webtymize-Signature</code> başlığıyla HMAC-SHA256 imzalıdır (imzalanan metin: <code>zaman.damgası + "." + gövde</code>, zaman damgası <code>X-Webtymize-Timestamp</code> başlığındadır). Başarısız teslimler 5 kez denenir.</p>
-            <button type="submit" class="btn">Webhook oluştur</button>
+            <button type="submit" class="btn">Webhook Oluştur</button>
         </form>
     </div>
 
@@ -48,7 +48,7 @@
                             <td class="muted">{{ collect($w->events)->map(fn ($e) => \Modules\Hrm\Models\HrmWebhook::EVENTS[$e] ?? $e)->implode(', ') }}</td>
                             <td><span class="pill">{{ $w->is_active ? 'Etkin' : 'Durduruldu' }}</span>@if ($w->disabled_reason)<div class="muted" style="font-size: 12px;">{{ $w->disabled_reason }}</div>@endif</td>
                             <td style="white-space: nowrap;">
-                                <form method="POST" action="{{ route('hrm.entegrasyon.webhooks.test', ['id' => $w->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Test gönder</button></form>
+                                <form method="POST" action="{{ route('hrm.entegrasyon.webhooks.test', ['id' => $w->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Test Gönder</button></form>
                                 <form method="POST" action="{{ route('hrm.entegrasyon.webhooks.toggle', ['id' => $w->id]) }}" class="inline">@csrf @method('PUT')<button type="submit" class="btn small ghost">{{ $w->is_active ? 'Durdur' : 'Etkinleştir' }}</button></form>
                                 <form method="POST" action="{{ route('hrm.entegrasyon.webhooks.destroy', ['id' => $w->id]) }}" class="inline" onsubmit="return confirm('Webhook ve teslim kayıtları silinsin mi?');">@csrf @method('DELETE')<button type="submit" class="btn small danger">Sil</button></form>
                             </td>

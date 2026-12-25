@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Belge erişim geçmişi')
+@section('title', 'Belge Erişim Geçmişi')
 
 @section('hrm')
-    <div class="head"><h1>Belge erişim geçmişi</h1></div>
+    <div class="head"><h1>Belge Erişim Geçmişi</h1></div>
     @include('hrm::belge.tabs')
 
     <div class="card" style="padding: 8px 22px;">

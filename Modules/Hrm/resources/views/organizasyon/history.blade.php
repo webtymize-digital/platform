@@ -1,6 +1,6 @@
 @extends('hrm::layout')
 
-@section('title', 'Organizasyon değişiklik geçmişi')
+@section('title', 'Organizasyon Değişiklik Geçmişi')
 
 @section('hrm')
     <div class="head"><h1>Organizasyon</h1></div>

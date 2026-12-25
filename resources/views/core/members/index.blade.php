@@ -22,7 +22,7 @@
                     <option value="{{ $value }}" @selected(old('role', 'member') === $value)>{{ $label }}</option>
                 @endforeach
             </select>
-            <button type="submit" class="btn accent">Davet gönder</button>
+            <button type="submit" class="btn accent">Davet Gönder</button>
         </form>
         <p class="muted" style="margin: 10px 0 0; font-size: 13px;">Davet kabul edildikten sonra kişiye aşağıdaki listeden ürün erişimi verilir; kapasiteden yalnızca en az bir ürüne erişimi olan kullanıcılar düşer. Davet bağlantısı 7 gün geçerlidir. Yönetici kullanıcı davet edip rolleri yönetebilir; Sahip ayrıca firma, abonelik ve ödeme işlemlerini yapar.</p>
     </div>
@@ -110,11 +110,11 @@
                                 @if ($inv->role !== 'owner' || $me->role === 'owner')
                                     <form method="POST" action="{{ route('members.invitations.resend', ['invitation' => $inv->id]) }}" class="inline">
                                         @csrf
-                                        <button type="submit" class="btn small ghost">Yeniden gönder</button>
+                                        <button type="submit" class="btn small ghost">Yeniden Gönder</button>
                                     </form>
                                     <form method="POST" action="{{ route('members.invitations.cancel', ['invitation' => $inv->id]) }}" class="inline">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn small danger">İptal et</button>
+                                        <button type="submit" class="btn small danger">İptal Et</button>
                                     </form>
                                 @endif
                             </td>

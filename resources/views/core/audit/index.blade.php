@@ -1,10 +1,10 @@
 @extends('core.app')
 
-@section('title', 'İşlem kayıtları · '.$organization->name)
+@section('title', 'İşlem Kayıtları · '.$organization->name)
 
 @section('content')
     <div class="head">
-        <h1>İşlem kayıtları</h1>
+        <h1>İşlem Kayıtları</h1>
         <form method="GET" action="{{ route('audit.index') }}">
             <select name="islem" onchange="this.form.submit()">
                 <option value="">Tüm işlemler</option>

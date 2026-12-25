@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', $a ? 'Duyuruyu düzenle' : 'Yeni duyuru')
+@section('title', $a ? 'Duyuruyu Düzenle' : 'Yeni Duyuru')
 
 @section('hrm')
-    <div class="head"><h1>{{ $a ? 'Duyuruyu düzenle' : 'Yeni duyuru' }}</h1></div>
+    <div class="head"><h1>{{ $a ? 'Duyuruyu Düzenle' : 'Yeni Duyuru' }}</h1></div>
     @include('hrm::bildirim.tabs')
 
     <div class="card">
@@ -20,7 +20,7 @@
                     @endforeach
                 </select>
             </label>
-            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 22px; max-width: 720px;">
                 <label>Yayın tarihi (boşsa hemen)<br><input type="datetime-local" name="publish_at" value="{{ old('publish_at', $a?->publish_at->format('Y-m-d\TH:i')) }}"></label>
                 <label>Son görüntülenme<br><input type="datetime-local" name="expires_at" value="{{ old('expires_at', $a?->expires_at?->format('Y-m-d\TH:i')) }}"></label>
             </div>
@@ -28,8 +28,10 @@
             @if ($a && $a->image_file_id)
                 <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" name="remove_image" value="1"> Mevcut görseli kaldır</label>
             @endif
-            <button type="submit" class="btn accent">Kaydet</button>
-            <a href="{{ route('hrm.bildirim.manage') }}" class="btn ghost">Vazgeç</a>
+            <div class="form-actions">
+                <button type="submit" class="btn accent">Kaydet</button>
+                <a href="{{ route('hrm.bildirim.manage') }}" class="btn ghost">Vazgeç</a>
+            </div>
         </form>
     </div>
 @endsection

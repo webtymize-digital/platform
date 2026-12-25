@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Değerlendirme formları')
+@section('title', 'Değerlendirme Formları')
 
 @section('hrm')
-    <div class="head"><h1>Değerlendirme formları</h1></div>
+    <div class="head"><h1>Değerlendirme Formları</h1></div>
     @include('hrm::performans.tabs')
 
     <div class="card">
@@ -27,7 +27,7 @@
             <form method="POST" action="{{ route('hrm.performans.forms.items', ['id' => $f->id]) }}" style="display: flex; gap: 8px; align-items: start; margin: 0 0 8px;">
                 @csrf
                 <textarea name="items" rows="2" required maxlength="5000" placeholder="Eklenecek maddeler (her satıra bir madde)" style="width: 320px;"></textarea>
-                <button type="submit" class="btn small">Madde ekle</button>
+                <button type="submit" class="btn small">Madde Ekle</button>
             </form>
             <form method="POST" action="{{ route('hrm.performans.forms.toggle', ['id' => $f->id]) }}" class="inline">@csrf @method('PUT')<button type="submit" class="btn small ghost">{{ $f->is_active ? 'Pasif yap' : 'Aktif yap' }}</button></form>
         </div>

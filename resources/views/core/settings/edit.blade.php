@@ -25,29 +25,62 @@
         </div>
 
         <div class="card">
+            <h2>Üst Çubuk Görünümü</h2>
+            @php($brandMode = old('brand_display', $theme['brand_display'] ?? 'both'))
+            <div style="display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 16px;">
+                @foreach (\App\Core\Organizations\Theme::BRAND_DISPLAYS as $key => $label)
+                    <label style="display: flex; gap: 8px; align-items: center; cursor: pointer;">
+                        <input type="radio" name="brand_display" value="{{ $key }}" @checked($brandMode === $key)>
+                        {{ $label }}
+                    </label>
+                @endforeach
+            </div>
+            <label style="display:block;font-weight:600;margin-bottom:6px;" for="brand_text">Üst çubukta görünecek metin</label>
+            <input type="text" id="brand_text" name="brand_text" value="{{ old('brand_text', $theme['brand_text'] ?? '') }}" maxlength="60" placeholder="{{ $organization->name }}" style="width: 100%; max-width: 420px;">
+            <p class="muted" style="margin: 8px 0 0; font-size: 13px;">Boş bırakırsanız firma adı görünür. Logo yüklenmemişse metin gösterilir.</p>
+        </div>
+
+        <div class="card">
             <h2>Tema</h2>
             @php($current = old('preset', $theme['preset'] ?? 'webtymize'))
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px;">
+            <p class="muted" style="margin: 0 0 14px; font-size: 14px;">Hazır temalardan birini seçin ya da en sondaki "Kendi Renklerim" ile ana rengi, vurgu rengini ve sayfa arka planını kendiniz belirleyin.</p>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px;">
                 @foreach ($presets as $key => $p)
-                    <label style="border: 2px solid {{ $current === $key ? 'var(--accent)' : 'var(--line)' }}; border-radius: 10px; padding: 12px; cursor: pointer; display: block;">
-                        <input type="radio" name="preset" value="{{ $key }}" @checked($current === $key) style="margin-right: 6px;">
-                        <strong>{{ $p['name'] }}</strong>
-                        <div style="display: flex; gap: 6px; margin-top: 10px;">
-                            <span style="width: 34px; height: 22px; border-radius: 6px; background: {{ $p['primary'] }};"></span>
-                            <span style="width: 34px; height: 22px; border-radius: 6px; background: {{ $p['accent'] }};"></span>
+                    <label style="border: 2px solid {{ $current === $key ? 'var(--accent)' : 'var(--line)' }}; border-radius: 12px; padding: 0; cursor: pointer; display: block; overflow: hidden; background: #fff;">
+                        <div style="background: {{ $p['bg'] }}; padding: 12px;">
+                            <div style="background: {{ $p['primary'] }}; height: 14px; border-radius: 4px;"></div>
+                            <div style="display: flex; gap: 6px; margin-top: 10px;">
+                                <span style="flex: 1; height: 34px; background: #fff; border-radius: 6px;"></span>
+                                <span style="width: 34px; height: 34px; background: {{ $p['accent'] }}; border-radius: 6px;"></span>
+                            </div>
+                        </div>
+                        <div style="padding: 10px 12px;">
+                            <input type="radio" name="preset" value="{{ $key }}" @checked($current === $key) style="margin-right: 6px;">
+                            <strong>{{ $p['name'] }}</strong>
                         </div>
                     </label>
                 @endforeach
-                <label style="border: 2px solid {{ $current === 'custom' ? 'var(--accent)' : 'var(--line)' }}; border-radius: 10px; padding: 12px; cursor: pointer; display: block;">
-                    <input type="radio" name="preset" value="custom" @checked($current === 'custom') style="margin-right: 6px;">
-                    <strong>Özel renkler</strong>
-                    <div style="display: flex; gap: 8px; margin-top: 10px; align-items: center; font-size: 13px;">
-                        <input type="color" name="primary" value="{{ old('primary', $theme['primary'] ?? $colors['primary']) }}" title="Ana renk" style="width: 40px; height: 28px; border: 0; padding: 0;">
-                        <input type="color" name="accent" value="{{ old('accent', $theme['accent'] ?? $colors['accent']) }}" title="Vurgu rengi" style="width: 40px; height: 28px; border: 0; padding: 0;">
-                    </div>
-                </label>
             </div>
-            <p class="muted" style="margin: 0 0 14px; font-size: 13px;">Ana renk üst menüde, vurgu rengi önemli butonlarda kullanılır. Özel renklerde, üzerlerindeki beyaz yazının okunabilmesi için çok açık renkler kabul edilmez.</p>
+
+            <label style="border: 2px solid {{ $current === 'custom' ? 'var(--accent)' : 'var(--line)' }}; border-radius: 12px; padding: 16px; display: block; background: #fff;">
+                <input type="radio" name="preset" value="custom" id="preset_custom" @checked($current === 'custom') style="margin-right: 6px;">
+                <strong>Kendi Renklerim</strong>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-top: 14px;">
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; margin-bottom: 6px;">Ana renk <span class="muted" style="font-weight: 400;">(üst çubuk)</span></div>
+                        <input type="color" name="primary" value="{{ old('primary', $theme['primary'] ?? $colors['primary']) }}" style="width: 64px; height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 2px;" onchange="document.getElementById('preset_custom').checked = true;">
+                    </div>
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; margin-bottom: 6px;">Vurgu rengi <span class="muted" style="font-weight: 400;">(butonlar)</span></div>
+                        <input type="color" name="accent" value="{{ old('accent', $theme['accent'] ?? $colors['accent']) }}" style="width: 64px; height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 2px;" onchange="document.getElementById('preset_custom').checked = true;">
+                    </div>
+                    <div>
+                        <div style="font-size: 13px; font-weight: 600; margin-bottom: 6px;">Sayfa arka planı</div>
+                        <input type="color" name="bg" value="{{ old('bg', $theme['bg'] ?? $colors['bg']) }}" style="width: 64px; height: 38px; border: 1px solid var(--line); border-radius: 8px; padding: 2px;" onchange="document.getElementById('preset_custom').checked = true;">
+                    </div>
+                </div>
+            </label>
+            <p class="muted" style="margin: 12px 0 18px; font-size: 13px;">Yazılar okunabilsin diye çok açık ana/vurgu renkleri ve çok koyu arka planlar kabul edilmez.</p>
             <button type="submit" class="btn">Kaydet</button>
         </div>
     </form>
@@ -59,7 +92,7 @@
                 <img src="{{ route('branding.logo', ['v' => $theme['logo_version'] ?? '1']) }}" alt="Logo" style="height: 56px; max-width: 220px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: #fff;">
                 <form method="POST" action="{{ route('settings.logo.remove') }}" class="inline" onsubmit="return confirm('Logo kaldırılsın mı?');">
                     @csrf @method('DELETE')
-                    <button type="submit" class="btn small danger">Logoyu kaldır</button>
+                    <button type="submit" class="btn small danger">Logoyu Kaldır</button>
                 </form>
             @else
                 <span class="muted">Henüz logo yok.</span>

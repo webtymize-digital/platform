@@ -61,7 +61,7 @@
                     @csrf
                     <label>Aşama<br><select name="stage">@foreach (collect($stages)->except('ise_alim') as $k => $l)<option value="{{ $k }}" @selected($a->stage === $k)>{{ $l }}</option>@endforeach</select></label>
                     <label>Not<br><input type="text" name="note" maxlength="255"></label>
-                    <button type="submit" class="btn small">Aşamayı değiştir</button>
+                    <button type="submit" class="btn small">Aşamayı Değiştir</button>
                 </form>
             @endif
 
@@ -91,7 +91,7 @@
                         <label>Görüşme<br><input type="datetime-local" name="scheduled_at" required></label>
                         <label>Görüşmeci<br><select name="interviewer_id"><option value="">—</option>@foreach ($interviewers as $e)<option value="{{ $e->id }}">{{ $e->fullName() }}</option>@endforeach</select></label>
                         <label>Yer<br><input type="text" name="location" maxlength="150"></label>
-                        <button type="submit" class="btn small">Görüşme planla</button>
+                        <button type="submit" class="btn small">Görüşme Planla</button>
                     </form>
                 @endif
             @endif
@@ -126,17 +126,17 @@
                             <label>İşe giriş tarihi<br><input type="date" name="hire_date" value="{{ now()->toDateString() }}"></label>
                             @if ($manualNumber)<label>Personel no<br><input type="text" name="employee_number" maxlength="30" style="width: 110px;"></label>@endif
                         @endif
-                        <button type="submit" class="btn small accent">İşe al</button>
+                        <button type="submit" class="btn small accent">İşe Al</button>
                     </form>
                     <form method="POST" action="{{ route('hrm.ise_alim.applications.reject', ['id' => $a->id]) }}" style="display: flex; gap: 6px; margin: 0;">
                         @csrf<input type="text" name="reason" placeholder="Ret nedeni" required maxlength="255"><button type="submit" class="btn small danger">Olumsuz</button>
                     </form>
                     <form method="POST" action="{{ route('hrm.ise_alim.applications.withdraw', ['id' => $a->id]) }}" style="display: flex; gap: 6px; margin: 0;">
-                        @csrf<input type="text" name="reason" placeholder="Vazgeçme nedeni" required maxlength="255"><button type="submit" class="btn small ghost">Adaydan vazgeçti</button>
+                        @csrf<input type="text" name="reason" placeholder="Vazgeçme nedeni" required maxlength="255"><button type="submit" class="btn small ghost">Adaydan Vazgeçti</button>
                     </form>
                 </div>
             @elseif (in_array($a->outcome, ['rejected', 'withdrawn'], true) && $canUpdate && ! $candidate->isAnonymized())
-                <form method="POST" action="{{ route('hrm.ise_alim.applications.reopen', ['id' => $a->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Yeniden aç</button></form>
+                <form method="POST" action="{{ route('hrm.ise_alim.applications.reopen', ['id' => $a->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Yeniden Aç</button></form>
             @endif
 
             <details style="margin-top: 10px;"><summary class="muted" style="cursor: pointer;">Aşama geçmişi</summary>
@@ -165,10 +165,10 @@
         <div class="card">
             <h3 style="margin-top: 0;">Saklama ve silme</h3>
             @if (! $candidate->isAnonymized())
-                <form method="POST" action="{{ route('hrm.ise_alim.candidates.extend', ['id' => $candidate->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Saklama süresini 12 ay uzat</button></form>
+                <form method="POST" action="{{ route('hrm.ise_alim.candidates.extend', ['id' => $candidate->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Saklama Süresini 12 Ay Uzat</button></form>
                 <form method="POST" action="{{ route('hrm.ise_alim.candidates.anonymize', ['id' => $candidate->id]) }}" class="inline" onsubmit="return confirm('Kişisel veriler ve dosyalar kalıcı olarak silinecek. Devam edilsin mi?')">@csrf<button type="submit" class="btn small ghost">Anonimleştir</button></form>
             @endif
-            <form method="POST" action="{{ route('hrm.ise_alim.candidates.destroy', ['id' => $candidate->id]) }}" class="inline" onsubmit="return confirm('Aday ve tüm başvuruları kalıcı olarak silinecek. Devam edilsin mi?')">@csrf @method('DELETE')<button type="submit" class="btn small danger">Adayı sil</button></form>
+            <form method="POST" action="{{ route('hrm.ise_alim.candidates.destroy', ['id' => $candidate->id]) }}" class="inline" onsubmit="return confirm('Aday ve tüm başvuruları kalıcı olarak silinecek. Devam edilsin mi?')">@csrf @method('DELETE')<button type="submit" class="btn small danger">Adayı Sil</button></form>
         </div>
     @endif
 @endsection

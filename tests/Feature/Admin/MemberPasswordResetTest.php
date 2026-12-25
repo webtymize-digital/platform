@@ -74,6 +74,6 @@ class MemberPasswordResetTest extends TestCase
 
     public function test_firma_sayfasinda_buton_gorunur(): void
     {
-        $this->get('http://panel.'.config('platform.domain').'/firmalar/'.$this->a->id)->assertOk()->assertSee('Şifre sıfırlama gönder');
+        $this->get('http://panel.'.config('platform.domain').'/firmalar/'.$this->a->id)->assertOk()->assertSee('Şifre Sıfırlama Gönder');
     }
 }

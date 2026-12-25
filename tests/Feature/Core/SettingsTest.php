@@ -120,4 +120,63 @@ class SettingsTest extends TestCase
         Storage::disk('local')->assertMissing($path);
         $this->assertNull($this->a->fresh()->logoPath());
     }
+
+    public function test_hazir_tema_arka_plani_da_degistirir(): void
+    {
+        $this->loginAs('yonetici')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'okyanus'])->assertSessionHasNoErrors();
+
+        $this->loginAs('yonetici')->get($this->url('firmaa', '/'))->assertSee('--bg: #EAF3F8', false)->assertSee('--primary: #0B3C5D', false);
+    }
+
+    public function test_ozel_arka_plan_kabul_edilir_cok_koyu_olan_reddedilir(): void
+    {
+        $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'custom', 'primary' => '#123456', 'accent' => '#C2410C', 'bg' => '#101010'])
+            ->assertSessionHasErrors('bg');
+
+        $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'custom', 'primary' => '#123456', 'accent' => '#C2410C', 'bg' => '#fdf6e3'])
+            ->assertSessionHasNoErrors();
+        $this->assertSame('#FDF6E3', $this->a->fresh()->theme['bg']);
+        $this->loginAs('sahip')->get($this->url('firmaa', '/'))->assertSee('--bg: #FDF6E3', false);
+
+        // hazır temaya dönünce özel arka plan temizlenir
+        $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'orman'])->assertSessionHasNoErrors();
+        $this->assertArrayNotHasKey('bg', $this->a->fresh()->theme);
+    }
+
+    public function test_ust_cubukta_logo_metin_veya_ikisi_secilir(): void
+    {
+        $this->loginAs('sahip')->post($this->url('firmaa', '/ayarlar/logo'), ['logo' => UploadedFile::fake()->image('logo.png', 300, 100)]);
+        $save = fn (string $mode) => $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'webtymize', 'brand_display' => $mode, 'brand_text' => 'Özel Başlık'])->assertSessionHasNoErrors();
+
+        $save('both');
+        $this->loginAs('sahip')->get($this->url('firmaa', '/'))->assertSee('/marka/logo', false)->assertSeeText('Özel Başlık');
+
+        $save('text');
+        $this->loginAs('sahip')->get($this->url('firmaa', '/'))->assertDontSee('/marka/logo', false)->assertSeeText('Özel Başlık');
+
+        $save('logo');
+        $this->loginAs('sahip')->get($this->url('firmaa', '/'))->assertSee('/marka/logo', false)->assertDontSeeText('Özel Başlık');
+    }
+
+    public function test_logo_yokken_logo_secenegi_metne_duser_ve_bos_metin_firma_adini_gosterir(): void
+    {
+        $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'webtymize', 'brand_display' => 'logo', 'brand_text' => 'Özel Başlık'])->assertSessionHasNoErrors();
+        $this->loginAs('sahip')->get($this->url('firmaa', '/'))->assertSeeText('Özel Başlık');
+
+        $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'webtymize', 'brand_display' => 'text', 'brand_text' => ''])->assertSessionHasNoErrors();
+        $this->assertArrayNotHasKey('brand_text', $this->a->fresh()->theme);
+        $this->assertSame('Firma A', $this->a->fresh()->brandText());
+    }
+
+    public function test_gecersiz_ust_cubuk_secenegi_reddedilir(): void
+    {
+        $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'webtymize', 'brand_display' => 'hepsi'])->assertSessionHasErrors('brand_display');
+        $this->loginAs('sahip')->put($this->url('firmaa', '/ayarlar'), ['preset' => 'webtymize', 'brand_text' => str_repeat('a', 61)])->assertSessionHasErrors('brand_text');
+    }
+
+    public function test_ayarlar_sayfasi_yeni_secenekleri_gosterir(): void
+    {
+        $this->loginAs('sahip')->get($this->url('firmaa', '/ayarlar'))->assertOk()
+            ->assertSee('Kendi Renklerim')->assertSee('Sayfa arka planı')->assertSee('Üst Çubuk Görünümü')->assertSee('Gün Batımı');
+    }
 }

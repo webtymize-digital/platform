@@ -1,11 +1,14 @@
 @extends('hrm::layout')
 
-@section('title', 'Performans raporu')
+@section('title', 'Performans Raporu')
 
 @section('hrm')
-    <div class="head"><h1>Performans raporu</h1></div>
+    <div class="head"><h1>Performans Raporu</h1></div>
     @include('hrm::performans.tabs')
 
+    @if (! $cycle)
+        <div class="card"><p class="muted" style="margin: 0;">Henüz değerlendirme dönemi yok. Sonuçlar ve raporlar, bir dönem açılıp değerlendirmeler tamamlandıktan sonra burada görünür.@if ($manage) <a href="{{ route('hrm.performans.cycles') }}">Dönemler</a> sekmesinden yeni bir dönem oluşturabilirsiniz.@endif </p></div>
+    @else
     <div class="card">
         <form method="GET" action="{{ route('hrm.performans.report') }}" style="display: flex; gap: 10px; align-items: end; margin: 0;">
             <label>Dönem<br><select name="donem" onchange="this.form.submit()">@foreach ($cycles as $c)<option value="{{ $c->id }}" @selected($cycle->id === $c->id)>{{ $c->name }} ({{ \Modules\Hrm\Models\HrmReviewCycle::STATUS_LABELS[$c->status] }})</option>@endforeach</select></label>
@@ -45,4 +48,5 @@
         </table>
         <p class="muted" style="font-size: 13px;">Genel puan; yönetici, ekip arkadaşı ve ast ortalamalarının ortalamasıdır (öz değerlendirme hariç). Ekip arkadaşı ve ast sonuçları en az 2 yanıt olunca gösterilir.</p>
     </div>
+ @endif
 @endsection

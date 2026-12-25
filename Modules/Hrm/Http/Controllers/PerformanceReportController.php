@@ -35,6 +35,18 @@ class PerformanceReportController
 
     public function report(Request $request): View
     {
+        $this->gate();
+        $this->allow($request, 'performans.view');
+
+        // Henüz dönem yoksa 404 değil, boş durum gösterilir (sekme her zaman açılabilmeli)
+        if (! (int) $request->query('donem', 0) && ! HrmReviewCycle::query()->exists()) {
+            return view('hrm::performans.report', [
+                'cycle' => null, 'cycles' => collect(), 'employees' => collect(), 'results' => [], 'goalRates' => [], 'byDepartment' => collect(),
+                'canExport' => false, 'manage' => $this->manage(),
+                'visibility' => $this->settings->row()->review_results_visibility ?? 'manager',
+            ]);
+        }
+
         [$cycle, $employees, $results, $goalRates] = $this->reportData($request);
 
         $byDepartment = $employees->groupBy(fn ($e) => $e->department?->name ?? 'Departmansız')->map(function ($g, $name) use ($results, $goalRates) {

@@ -1,6 +1,6 @@
 @extends('hrm::layout')
 
-@section('title', 'İzin haklarını ayarla')
+@section('title', 'İzin Haklarını Ayarla')
 
 @section('hrm')
     <div class="head"><h1>{{ $employee->fullName() }} — {{ $year }} izin hakları</h1></div>

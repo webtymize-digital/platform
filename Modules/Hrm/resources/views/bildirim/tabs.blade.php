@@ -2,7 +2,7 @@
     $nAccess = app(\Modules\Hrm\Support\HrmAccess::class);
     $tabs = [['Duyurular', route('hrm.bildirim.index'), request()->routeIs('hrm.bildirim.index', 'hrm.bildirim.show')]];
     if ($nAccess->can('bildirim.create')) {
-        $tabs[] = ['Duyuru yönetimi', route('hrm.bildirim.manage'), request()->routeIs('hrm.bildirim.manage', 'hrm.bildirim.create', 'hrm.bildirim.edit')];
+        $tabs[] = ['Duyuru Yönetimi', route('hrm.bildirim.manage'), request()->routeIs('hrm.bildirim.manage', 'hrm.bildirim.create', 'hrm.bildirim.edit')];
     }
 @endphp
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">

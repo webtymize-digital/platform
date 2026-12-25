@@ -1,6 +1,6 @@
 @extends('hrm::layout')
 
-@section('title', 'Kaydı düzelt')
+@section('title', 'Kaydı Düzelt')
 
 @section('hrm')
     <div class="head"><h1>{{ $entry->employee->fullName() }} – kaydı düzelt</h1></div>

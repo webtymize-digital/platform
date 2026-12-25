@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Ücret onayları')
+@section('title', 'Ücret Onayları')
 
 @section('hrm')
-    <div class="head"><h1>Ücret değişikliği onayları</h1></div>
+    <div class="head"><h1>Ücret Değişikliği Onayları</h1></div>
     @include('hrm::ucret.tabs')
 
     <div class="card" style="padding: 8px 22px;">

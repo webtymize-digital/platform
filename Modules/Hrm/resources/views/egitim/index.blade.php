@@ -4,8 +4,8 @@
 
 @section('hrm')
     <div class="head">
-        <h1>Eğitim ve gelişim</h1>
-        @if ($manage)<a href="{{ route('hrm.egitim.create') }}" class="btn accent">Eğitim ekle</a>@endif
+        <h1>Eğitim ve Gelişim</h1>
+        @if ($manage)<a href="{{ route('hrm.egitim.create') }}" class="btn accent">Eğitim Ekle</a>@endif
     </div>
     @include('hrm::egitim.tabs')
 

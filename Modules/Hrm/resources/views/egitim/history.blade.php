@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Eğitim geçmişi')
+@section('title', 'Eğitim Geçmişi')
 
 @section('hrm')
-    <div class="head"><h1>{{ $isOwn ? 'Eğitim geçmişim' : $employee->fullName().' – eğitim geçmişi' }}</h1></div>
+    <div class="head"><h1>{{ $isOwn ? 'Eğitim Geçmişim' : $employee->fullName().' – Eğitim Geçmişi' }}</h1></div>
     @include('hrm::egitim.tabs')
 
     <div class="card"><strong>{{ $rows->where('completed', true)->count() }}</strong> tamamlanan eğitim · <strong>{{ rtrim(rtrim(number_format($hours, 1, ',', '.'), '0'), ',') ?: '0' }}</strong> saat</div>

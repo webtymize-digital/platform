@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'İzin bakiyeleri')
+@section('title', 'İzin Bakiyeleri')
 
 @section('hrm')
-    <div class="head"><h1>İzin bakiyeleri</h1></div>
+    <div class="head"><h1>İzin Bakiyeleri</h1></div>
     @include('hrm::izin.tabs')
 
     <div class="card">

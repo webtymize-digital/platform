@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Yeni izin talebi')
+@section('title', 'Yeni İzin Talebi')
 
 @section('hrm')
-    <div class="head"><h1>Yeni izin talebi</h1></div>
+    <div class="head"><h1>Yeni İzin Talebi</h1></div>
     @include('hrm::izin.tabs')
 
     <div class="card">
@@ -45,7 +45,7 @@
                 </div>
                 <p class="muted" style="margin: 0 0 12px; font-size: 13px;">Hafta sonları ve resmi tatiller izin gününe sayılmaz. Yarım gün ve saatli izin için başlangıç ve bitiş aynı gün olmalı. Saatli izinde saatler yalnızca “Saat aralığı” seçilince kullanılır; 8 saat bir gün sayılır.</p>
                 <label style="display: block; margin-bottom: 14px;">Açıklama (isteğe bağlı)<br><input type="text" name="reason" value="{{ old('reason') }}" maxlength="500" style="width: 420px; max-width: 100%;"></label>
-                <button type="submit" class="btn accent">Talep oluştur</button>
+                <button type="submit" class="btn accent">Talep Oluştur</button>
                 <a href="{{ route('hrm.izin.index') }}" class="btn ghost">Vazgeç</a>
             </form>
         @endif

@@ -20,7 +20,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', $org?->name ?? 'Webtymize')</title>
     <style>
-        :root { --primary: {{ $colors['primary'] }}; --accent: {{ $colors['accent'] }}; --bg: #F4F4F2; --text: #1d1d2b; --muted: #6b6b7b; --line: #e4e4ea; --danger: #c0392b; --ok: #1e7d4f; }
+        :root { --primary: {{ $colors['primary'] }}; --accent: {{ $colors['accent'] }}; --bg: {{ $colors['bg'] ?? '#F4F4F2' }}; --text: #1d1d2b; --muted: #6b6b7b; --line: #e4e4ea; --danger: #c0392b; --ok: #1e7d4f; }
         * { box-sizing: border-box; }
         body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); font-size: 15px; }
         a { color: var(--primary); }
@@ -31,7 +31,7 @@
         .top nav a.active, .top nav a:hover { color: #fff; background: rgba(255,255,255,.1); }
         .top .who { display: flex; align-items: center; gap: 12px; font-size: 14px; color: rgba(255,255,255,.8); }
         .top .who button { background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-        .wrap { max-width: 1080px; margin: 28px auto; padding: 0 20px; }
+        .wrap { max-width: 1600px; margin: 28px auto; padding: 0 28px; }
         .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
         h1 { margin: 0; font-size: 22px; color: var(--primary); }
         h2 { margin: 0 0 14px; font-size: 17px; color: var(--primary); }
@@ -54,6 +54,17 @@
         .alert { padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; background: #e3f4ea; color: var(--ok); }
         .alert.error { background: #fbe7e5; color: var(--danger); }
         input[type=text], input[type=email], select { padding: 9px 11px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; background: #fff; }
+        /* Giriş alanları: etiket üstte, alan altında; alanlar arası boşluk; butonlar ayrı satırda */
+        form label:not(:has(> input[type=checkbox], > input[type=radio])) { display: block; margin: 0 0 18px; font-weight: 600; font-size: 13px; color: #3a3a4a; line-height: 1.4; }
+        form label:not(:has(> input[type=checkbox], > input[type=radio])) > br { display: none; }
+        form label > input:not([type=checkbox]):not([type=radio]):not([type=color]), form label > select, form label > textarea { display: block; margin-top: 6px; width: 100%; max-width: 560px; padding: 10px 12px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; font-weight: 400; background: #fff; font-family: inherit; color: var(--text); }
+        form label > input[type=file] { padding: 9px 10px; background: #fafafc; }
+        form label > input:focus, form label > select:focus, form label > textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+        form label > textarea { max-width: 100%; }
+        form div[style*="display: flex"] > label { flex: 1 1 240px; min-width: 200px; }
+        form > button.btn:not(.small), form > a.btn:not(.small) { margin-top: 10px; margin-right: 8px; }
+        form > button.btn:not(.small):first-of-type { margin-top: 14px; }
+        .form-actions { display: flex; gap: 10px; align-items: center; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
         .inline { display: inline-flex; gap: 6px; align-items: center; margin: 0; }
         .pager { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
         .err { font-size: 13px; color: var(--danger); margin-top: 5px; }
@@ -63,15 +74,16 @@
 <body>
     <div class="top">
         <strong style="display: flex; align-items: center; gap: 10px;">
-            @if ($logoUrl)<img src="{{ $logoUrl }}" alt="" style="height: 32px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px 4px;">@endif
-            {{ $org?->name }}
+            @php($brandMode = $org?->brandDisplay() ?? 'text')
+            @if ($logoUrl && $brandMode !== 'text')<img src="{{ $logoUrl }}" alt="{{ $brandMode === 'logo' ? $org?->brandText() : '' }}" style="height: 32px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px 4px;">@endif
+            @if ($brandMode !== 'logo'){{ $org?->brandText() }}@endif
         </strong>
         <nav>
-            <a href="{{ route('workspace.home') }}" class="{{ request()->routeIs('workspace.home') ? 'active' : '' }}">Ana sayfa</a>
+            <a href="{{ route('workspace.home') }}" class="{{ request()->routeIs('workspace.home') ? 'active' : '' }}">Ana Sayfa</a>
             @if ($canMembers)
                 <a href="{{ route('members.index') }}" class="{{ request()->routeIs('members.*') ? 'active' : '' }}">Kullanıcılar</a>
                 <a href="{{ route('settings.edit') }}" class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">Ayarlar</a>
-                <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">İşlem kayıtları</a>
+                <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">İşlem Kayıtları</a>
             @endif
             {{-- Ürün adresinde (hrm.<domain>) şirketin kendi kullanımı: müşteriye özel abonelik ve ödeme bağlantıları görünmez --}}
             @if ($canSubscription && ! request()->attributes->get('product_host'))

@@ -1,12 +1,12 @@
-@extends('core.layout')
+@extends('core.auth.shell')
 
-@section('title', 'Yeni şifre · '.$organization->name)
+@section('title', 'Yeni Şifre · '.$organization->name)
 @section('brand', $organization->name)
 
 @section('content')
     @php($input = 'width:100%;padding:10px 12px;border:1px solid #d6d6dc;border-radius:8px;font-size:15px;margin-bottom:14px;')
     <div class="card" style="max-width: 420px; margin: 40px auto;">
-        <h1>Yeni şifre belirle</h1>
+        <h1>Yeni Şifre Belirle</h1>
 
         <form method="POST" action="{{ route('password.update') }}" style="margin-top: 18px;">
             @csrf
@@ -25,7 +25,7 @@
                 <div style="color:#c0392b;margin:0 0 14px;font-size:14px;">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>
             @endif
 
-            <button type="submit" style="width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;">Şifreyi kaydet</button>
+            <button type="submit" style="width:100%;padding:11px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:15px;font-weight:600;cursor:pointer;">Şifreyi Kaydet</button>
         </form>
     </div>
 @endsection

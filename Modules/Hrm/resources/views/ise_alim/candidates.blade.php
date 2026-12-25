@@ -5,7 +5,7 @@
 @section('hrm')
     <div class="head">
         <h1>Adaylar</h1>
-        @if ($canCreate)<a href="{{ route('hrm.ise_alim.candidates.create') }}" class="btn accent">Aday ekle</a>@endif
+        @if ($canCreate)<a href="{{ route('hrm.ise_alim.candidates.create') }}" class="btn accent">Aday Ekle</a>@endif
     </div>
     @include('hrm::ise_alim.tabs')
 

@@ -6,7 +6,7 @@
     @php($isOff = $process->kind === 'offboarding')
     <div class="head">
         <h1>{{ $process->employee->fullName() }} – {{ \Modules\Hrm\Models\HrmProcess::KINDS[$process->kind] }}</h1>
-        <a href="{{ route('hrm.surecler.index') }}" class="btn ghost">Listeye dön</a>
+        <a href="{{ route('hrm.surecler.index') }}" class="btn ghost">Listeye Dön</a>
     </div>
     @include('hrm::surecler.tabs')
 
@@ -63,7 +63,7 @@
                     <select name="assignee_id"><option value="">—</option>@foreach ($employees->where('status', 'active') as $e)<option value="{{ $e->id }}">{{ $e->fullName() }}</option>@endforeach</select>
                 </label>
                 <label>Vade<br><input type="date" name="due_date" style="padding: 9px 11px; border: 1px solid #d6d6dc; border-radius: 8px;"></label>
-                <button type="submit" class="btn">Görev ekle</button>
+                <button type="submit" class="btn">Görev Ekle</button>
             </form>
         @endif
     </div>
@@ -128,10 +128,10 @@
                 @if ($isOff)
                     <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" name="arsivle" value="1"> Personeli arşivle (kaydı silinmez, listede gizlenir)</label>
                 @endif
-                <button type="submit" class="btn accent">Süreci tamamla</button>
+                <button type="submit" class="btn accent">Süreci Tamamla</button>
             </form>
             <form method="POST" action="{{ route('hrm.surecler.cancel', ['id' => $process->id]) }}" onsubmit="return confirm('Süreç iptal edilsin mi?')" style="margin: 10px 0 0;">
-                @csrf <button type="submit" class="btn small danger">Süreci iptal et</button>
+                @csrf <button type="submit" class="btn small danger">Süreci İptal Et</button>
             </form>
         </div>
     @elseif ($isOff && $canNotes && ($process->notes || $process->reason || $process->handover))
@@ -144,6 +144,6 @@
     @endif
 
     @if ($canDelete && $process->status === 'cancelled')
-        <form method="POST" action="{{ route('hrm.surecler.destroy', ['id' => $process->id]) }}" onsubmit="return confirm('İptal edilmiş süreç silinsin mi?')">@csrf @method('DELETE')<button type="submit" class="btn small danger">Süreci sil</button></form>
+        <form method="POST" action="{{ route('hrm.surecler.destroy', ['id' => $process->id]) }}" onsubmit="return confirm('İptal edilmiş süreç silinsin mi?')">@csrf @method('DELETE')<button type="submit" class="btn small danger">Süreci Sil</button></form>
     @endif
 @endsection

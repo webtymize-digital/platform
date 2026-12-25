@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Aday verisi saklama')
+@section('title', 'Aday Verisi Saklama')
 
 @section('hrm')
-    <div class="head"><h1>Aday verisi saklama</h1></div>
+    <div class="head"><h1>Aday Verisi Saklama</h1></div>
     @include('hrm::ise_alim.tabs')
 
     <div class="card">
@@ -21,7 +21,7 @@
         @if ($due->isEmpty())
             <p class="muted">Süresi dolan aday yok.</p>
         @else
-            <form method="POST" action="{{ route('hrm.ise_alim.retention.anonymize') }}" onsubmit="return confirm('Listedeki tüm adayların kişisel verisi kalıcı olarak silinecek. Devam edilsin mi?')">@csrf<button type="submit" class="btn small danger">Hepsini anonimleştir</button></form>
+            <form method="POST" action="{{ route('hrm.ise_alim.retention.anonymize') }}" onsubmit="return confirm('Listedeki tüm adayların kişisel verisi kalıcı olarak silinecek. Devam edilsin mi?')">@csrf<button type="submit" class="btn small danger">Hepsini Anonimleştir</button></form>
             <table>
                 <thead><tr><th>Aday</th><th>Süre sonu</th><th></th></tr></thead>
                 <tbody>
@@ -29,7 +29,7 @@
                         <tr>
                             <td><a href="{{ route('hrm.ise_alim.candidates.show', ['id' => $c->id]) }}">{{ $c->fullName() }}</a></td>
                             <td>{{ $c->retention_until->format('d.m.Y') }}</td>
-                            <td><form method="POST" action="{{ route('hrm.ise_alim.candidates.extend', ['id' => $c->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">12 ay uzat</button></form></td>
+                            <td><form method="POST" action="{{ route('hrm.ise_alim.candidates.extend', ['id' => $c->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">12 Ay Uzat</button></form></td>
                         </tr>
                     @endforeach
                 </tbody>

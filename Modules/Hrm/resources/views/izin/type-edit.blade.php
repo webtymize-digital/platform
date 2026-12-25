@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'İzin türünü düzenle')
+@section('title', 'İzin Türünü Düzenle')
 
 @section('hrm')
-    <div class="head"><h1>İzin türünü düzenle</h1></div>
+    <div class="head"><h1>İzin Türünü Düzenle</h1></div>
     @include('hrm::izin.tabs')
     <div class="card">
         @include('hrm::izin.type-fields', ['type' => $type, 'action' => route('hrm.izin.types.update', ['id' => $type->id]), 'method' => 'PUT', 'tiers' => $tiers])

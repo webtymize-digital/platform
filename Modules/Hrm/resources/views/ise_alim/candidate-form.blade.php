@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', $candidate ? 'Adayı düzenle' : 'Aday ekle')
+@section('title', $candidate ? 'Adayı Düzenle' : 'Aday Ekle')
 
 @section('hrm')
-    <div class="head"><h1>{{ $candidate ? 'Adayı düzenle' : 'Aday ekle' }}</h1></div>
+    <div class="head"><h1>{{ $candidate ? 'Adayı Düzenle' : 'Aday Ekle' }}</h1></div>
     @include('hrm::ise_alim.tabs')
 
     <div class="card" style="max-width: 760px;">

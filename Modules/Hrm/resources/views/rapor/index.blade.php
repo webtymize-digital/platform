@@ -3,7 +3,7 @@
 @section('title', 'Raporlar')
 
 @section('hrm')
-    <div class="head"><h1>Raporlama ve analitik</h1></div>
+    <div class="head"><h1>Raporlama ve Analitik</h1></div>
     @include('hrm::rapor.tabs')
 
     @if (empty($sources))

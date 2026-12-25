@@ -3,7 +3,7 @@
 @section('title', 'Ürünler')
 
 @section('content')
-    <div class="head"><h1>Ürün kataloğu</h1></div>
+    <div class="head"><h1>Ürün Kataloğu</h1></div>
 
     <div class="card" style="padding: 8px 22px;">
         <table>
@@ -58,7 +58,7 @@
                     <option value="0" @selected(old('is_active') === '0')>Kapalı</option>
                 </select>
             </div>
-            <button type="submit" class="btn accent">Ürünü ekle</button>
+            <button type="submit" class="btn accent">Ürünü Ekle</button>
         </form>
         <p class="hint" style="margin-top: 14px;">Ürünü ekledikten sonra <a href="{{ route('panel.plans.index') }}">Paketler</a> sayfasından paket fiyatlarını girin; firmalara abonelik sayfasından atayabilirsiniz. Ürünün uygulaması hazır olana kadar müşteri alanında "Yakında" görünür.</p>
     </div>

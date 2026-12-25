@@ -6,7 +6,7 @@
     <div class="head">
         <h1>{{ $e->fullName() }} <span class="muted" style="font-size: 15px; font-weight: 400;">{{ $e->employee_number }}</span></h1>
         <div style="display: flex; gap: 8px;">
-            <a href="{{ route('hrm.personel.index') }}" class="btn ghost">Listeye dön</a>
+            <a href="{{ route('hrm.personel.index') }}" class="btn ghost">Listeye Dön</a>
             @if ($canEdit)<a href="{{ route('hrm.personel.edit', ['employee' => $e->id]) }}" class="btn accent">Düzenle</a>@endif
         </div>
     </div>
@@ -97,12 +97,12 @@
                 <form method="POST" action="{{ route('hrm.personel.rehire', ['employee' => $e->id]) }}" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 10px;">
                     @csrf
                     <label>Yeniden işe giriş tarihi *<br><input type="date" name="hire_date" value="{{ now()->format('Y-m-d') }}" required></label>
-                    <button type="submit" class="btn accent">Yeniden işe al</button>
+                    <button type="submit" class="btn accent">Yeniden İşe Al</button>
                 </form>
                 @if ($e->isArchived())
-                    <form method="POST" action="{{ route('hrm.personel.unarchive', ['employee' => $e->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Arşivden çıkar</button></form>
+                    <form method="POST" action="{{ route('hrm.personel.unarchive', ['employee' => $e->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Arşivden Çıkar</button></form>
                 @else
-                    <form method="POST" action="{{ route('hrm.personel.archive', ['employee' => $e->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Arşive al</button></form>
+                    <form method="POST" action="{{ route('hrm.personel.archive', ['employee' => $e->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Arşive Al</button></form>
                 @endif
             @endif
         </div>

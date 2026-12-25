@@ -25,7 +25,7 @@
             <form method="POST" action="{{ route('hrm.egitim.status', ['id' => $training->id]) }}" class="inline" style="display: inline-flex; gap: 6px;">
                 @csrf @method('PUT')
                 <select name="status">@foreach (\Modules\Hrm\Models\HrmTraining::STATUS_LABELS as $k => $l)<option value="{{ $k }}" @selected($training->status === $k)>{{ $l }}</option>@endforeach</select>
-                <button type="submit" class="btn small ghost">Durumu değiştir</button>
+                <button type="submit" class="btn small ghost">Durumu Değiştir</button>
             </form>
             <form method="POST" action="{{ route('hrm.egitim.destroy', ['id' => $training->id]) }}" class="inline" onsubmit="return confirm('Eğitim silinsin mi?')">@csrf @method('DELETE')<button type="submit" class="btn small danger">Sil</button></form>
         @endif

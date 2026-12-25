@@ -1,10 +1,10 @@
 @extends('admin.layout')
 
-@section('title', 'İşlem kayıtları')
+@section('title', 'İşlem Kayıtları')
 
 @section('content')
     <div class="head">
-        <h1>İşlem kayıtları</h1>
+        <h1>İşlem Kayıtları</h1>
         <form method="GET" action="{{ route('panel.audit.index') }}" style="display: flex; gap: 8px;">
             <select name="firma" onchange="this.form.submit()" style="width: auto;">
                 <option value="">Tüm kayıtlar</option>

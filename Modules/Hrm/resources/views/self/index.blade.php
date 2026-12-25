@@ -1,13 +1,13 @@
 @extends('hrm::layout')
 
-@section('title', 'Benim sayfam')
+@section('title', 'Benim Sayfam')
 
 @section('hrm')
     <div class="head">
-        <h1>Benim sayfam</h1>
+        <h1>Benim Sayfam</h1>
         <div>
             @if ($isManager)<a href="{{ route('hrm.self_servis.team') }}" class="btn ghost">Ekibim</a>@endif
-            @if ($canEdit)<a href="{{ route('hrm.self_servis.edit') }}" class="btn accent">Bilgilerimi güncelle</a>@endif
+            @if ($canEdit)<a href="{{ route('hrm.self_servis.edit') }}" class="btn accent">Bilgilerimi Güncelle</a>@endif
         </div>
     </div>
     @if (session('status'))<div class="alert">{{ session('status') }}</div>@endif
@@ -48,7 +48,7 @@
                     @endforeach
                 </tbody>
             </table>
-            @if ($leave['canRequest'])<p><a href="{{ route('hrm.izin.create') }}" class="btn small accent">İzin talebi oluştur</a></p>@endif
+            @if ($leave['canRequest'])<p><a href="{{ route('hrm.izin.create') }}" class="btn small accent">İzin Talebi Oluştur</a></p>@endif
         </div>
 
         <div class="card" style="padding: 8px 22px;">

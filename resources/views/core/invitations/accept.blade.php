@@ -7,7 +7,7 @@
     @php($input = 'width:100%;padding:10px 12px;border:1px solid #d6d6dc;border-radius:8px;font-size:15px;margin-bottom:14px;')
     @php($label = 'display:block;font-weight:600;margin-bottom:6px;')
     <div class="card" style="max-width: 440px; margin: 40px auto;">
-        <h1>Daveti kabul et</h1>
+        <h1>Daveti Kabul Et</h1>
         <p style="margin-bottom: 20px;">
             <strong>{{ $organization->name }}</strong> çalışma alanına <strong>{{ $invitation->roleLabel() }}</strong> olarak davet edildiniz.
         </p>

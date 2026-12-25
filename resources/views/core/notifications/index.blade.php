@@ -8,7 +8,7 @@
         @if ($notifications->whereNull('read_at')->isNotEmpty())
             <form method="POST" action="{{ route('notifications.read-all') }}" class="inline">
                 @csrf
-                <button type="submit" class="btn ghost small">Tümünü okundu işaretle</button>
+                <button type="submit" class="btn ghost small">Tümünü Okundu İşaretle</button>
             </form>
         @endif
     </div>

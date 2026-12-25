@@ -1,12 +1,12 @@
 @extends('hrm::layout')
 
-@section('title', 'İşe başlama ve ayrılma')
+@section('title', 'İşe Başlama ve Ayrılma')
 
 @section('hrm')
     <div class="head">
         <h1>İşe Başlama ve İşten Ayrılma</h1>
         @if ($canCreate)
-            <a href="{{ route('hrm.surecler.create') }}" class="btn accent">Yeni süreç</a>
+            <a href="{{ route('hrm.surecler.create') }}" class="btn accent">Yeni Süreç</a>
         @endif
     </div>
     @include('hrm::surecler.tabs')

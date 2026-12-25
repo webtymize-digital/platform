@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Değerlendirme dönemleri')
+@section('title', 'Değerlendirme Dönemleri')
 
 @section('hrm')
-    <div class="head"><h1>Değerlendirme dönemleri</h1></div>
+    <div class="head"><h1>Değerlendirme Dönemleri</h1></div>
     @include('hrm::performans.tabs')
 
     @if ($manage)
@@ -46,7 +46,7 @@
                         <td>{{ $c->done_count }} / {{ $c->total_count }}</td>
                         <td><span class="pill {{ $c->status === 'open' ? 'active' : 'role' }}">{{ \Modules\Hrm\Models\HrmReviewCycle::STATUS_LABELS[$c->status] }}</span></td>
                         <td style="white-space: nowrap;">
-                            @if ($manage && $c->status === 'draft')<form method="POST" action="{{ route('hrm.performans.cycles.open', ['id' => $c->id]) }}" class="inline" onsubmit="return confirm('Dönem açılınca tüm aktif personele değerlendirme atanır. Devam edilsin mi?')">@csrf<button type="submit" class="btn small">Dönemi aç</button></form>@endif
+                            @if ($manage && $c->status === 'draft')<form method="POST" action="{{ route('hrm.performans.cycles.open', ['id' => $c->id]) }}" class="inline" onsubmit="return confirm('Dönem açılınca tüm aktif personele değerlendirme atanır. Devam edilsin mi?')">@csrf<button type="submit" class="btn small">Dönemi Aç</button></form>@endif
                             @if ($manage && $c->status === 'open')<form method="POST" action="{{ route('hrm.performans.cycles.close', ['id' => $c->id]) }}" class="inline" onsubmit="return confirm('Dönem kapatılsın mı? Bekleyen değerlendirmeler gönderilemez.')">@csrf<button type="submit" class="btn small ghost">Kapat</button></form>@endif
                         </td>
                     </tr>

@@ -1,13 +1,13 @@
 @extends('core.app')
 
-@section('title', 'Ödeme ve fatura · '.$organization->name)
+@section('title', 'Ödeme ve Fatura · '.$organization->name)
 
 @php($type = old('type', $profile->type))
 @php($in = 'width: 100%; margin-bottom: 4px;')
 @php($lbl = 'display:block;font-weight:600;margin:12px 0 6px;font-size:14px;')
 
 @section('content')
-    <div class="head"><h1>Ödeme ve fatura bilgileri</h1></div>
+    <div class="head"><h1>Ödeme ve Fatura Bilgileri</h1></div>
 
     @if ($errors->any())
         <div class="alert error">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>

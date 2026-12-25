@@ -111,7 +111,7 @@ class ProfileAndPasswordTest extends TestCase
         parse_str(parse_url($path, PHP_URL_QUERY), $query);
         $token = basename(parse_url($path, PHP_URL_PATH));
 
-        $this->get($this->url($this->a, $path))->assertOk()->assertSee('Yeni şifre belirle');
+        $this->get($this->url($this->a, $path))->assertOk()->assertSee('Yeni Şifre Belirle');
 
         $payload = ['token' => $token, 'email' => $query['email'], 'password' => 'yepyeni-sifre-1', 'password_confirmation' => 'yepyeni-sifre-1'];
         $this->post($this->url($this->a, '/sifre-sifirla'), $payload)->assertRedirect($this->url($this->a, '/giris'));

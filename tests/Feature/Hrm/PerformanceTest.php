@@ -313,6 +313,15 @@ class PerformanceTest extends TestCase
         $this->assertStringContainsString('Genel puan', $csv);
     }
 
+    public function test_donem_yokken_rapor_sekmesi_404_vermez_bos_durum_gosterir(): void
+    {
+        $this->inA();
+        HrmReviewCycle::query()->delete();
+
+        $this->as('ik')->get($this->url('/ik/performans/rapor'))->assertOk()->assertSee('Henüz değerlendirme dönemi yok');
+        $this->as('personel')->get($this->url('/ik/performans/rapor'))->assertOk()->assertSee('Henüz değerlendirme dönemi yok');
+    }
+
     public function test_calisan_raporda_yalniz_kendini_gorur(): void
     {
         $cycle = $this->openedCycle();

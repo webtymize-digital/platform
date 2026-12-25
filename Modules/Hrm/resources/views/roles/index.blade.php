@@ -1,11 +1,11 @@
 @extends('hrm::layout')
 
-@section('title', 'İK rolleri ve yetkiler')
+@section('title', 'İK Rolleri ve Yetkiler')
 
 @section('hrm')
     <div class="head">
-        <h1>Roller ve yetkiler</h1>
-        <a href="{{ route('hrm.roles.create') }}" class="btn accent">Yeni rol</a>
+        <h1>Roller ve Yetkiler</h1>
+        <a href="{{ route('hrm.roles.create') }}" class="btn accent">Yeni Rol</a>
     </div>
 
     @if ($errors->any())

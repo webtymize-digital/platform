@@ -18,12 +18,12 @@
                 @csrf
                 <label>Güncel değer<br><input type="number" step="0.01" min="0" name="value" value="{{ $goal->current_value }}" required style="width: 130px;"></label>
                 <label>Not<br><input type="text" name="note" maxlength="255"></label>
-                <button type="submit" class="btn small">İlerlemeyi kaydet</button>
+                <button type="submit" class="btn small">İlerlemeyi Kaydet</button>
             </form>
-            <form method="POST" action="{{ route('hrm.performans.goals.complete', ['id' => $goal->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Tamamlandı say</button></form>
+            <form method="POST" action="{{ route('hrm.performans.goals.complete', ['id' => $goal->id]) }}" class="inline">@csrf<button type="submit" class="btn small ghost">Tamamlandı Say</button></form>
         @endif
         @if ($canCancel)
-            <form method="POST" action="{{ route('hrm.performans.goals.cancel', ['id' => $goal->id]) }}" class="inline" onsubmit="return confirm('Hedef iptal edilsin mi?')">@csrf<button type="submit" class="btn small danger">İptal et</button></form>
+            <form method="POST" action="{{ route('hrm.performans.goals.cancel', ['id' => $goal->id]) }}" class="inline" onsubmit="return confirm('Hedef iptal edilsin mi?')">@csrf<button type="submit" class="btn small danger">İptal Et</button></form>
         @endif
         @if ($canDecide)
             <form method="POST" action="{{ route('hrm.performans.goals.approve', ['id' => $goal->id]) }}" class="inline">@csrf<button type="submit" class="btn small">Onayla</button></form>

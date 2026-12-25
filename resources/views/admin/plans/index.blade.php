@@ -1,13 +1,13 @@
 @extends('admin.layout')
 
-@section('title', 'Paketler ve fiyatlar')
+@section('title', 'Paketler ve Fiyatlar')
 
 @php($cell = 'padding: 7px 9px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; width: 100%;')
 @php($money = fn ($v) => $v === null ? '' : rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.'))
 
 @section('content')
     <div class="head">
-        <h1>Paketler ve fiyatlar</h1>
+        <h1>Paketler ve Fiyatlar</h1>
         <span class="muted">Tüm fiyatlar TL ve <strong>KDV dahil</strong> (%20).</span>
     </div>
 
@@ -74,7 +74,7 @@
                     @endforeach
                 </tbody>
             </table>
-            <button type="submit" class="btn" style="margin-top: 14px;">Ürün fiyatlarını kaydet</button>
+            <button type="submit" class="btn" style="margin-top: 14px;">Ürün Fiyatlarını Kaydet</button>
         </form>
     </div>
 
@@ -108,7 +108,7 @@
                         @endforeach
                     </tbody>
                 </table>
-                <button type="submit" class="btn" style="margin-top: 14px;">Birlikte alım fiyatlarını kaydet</button>
+                <button type="submit" class="btn" style="margin-top: 14px;">Birlikte Alım Fiyatlarını Kaydet</button>
             </form>
 
             <div style="margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap;">

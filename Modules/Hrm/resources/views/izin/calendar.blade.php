@@ -1,13 +1,13 @@
 @extends('hrm::layout')
 
-@section('title', 'İzin takvimi')
+@section('title', 'İzin Takvimi')
 
 @php
     $monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 @endphp
 
 @section('hrm')
-    <div class="head"><h1>İzin takvimi</h1></div>
+    <div class="head"><h1>İzin Takvimi</h1></div>
     @include('hrm::izin.tabs')
 
     <div class="card" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">

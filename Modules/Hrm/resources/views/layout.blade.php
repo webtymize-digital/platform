@@ -25,7 +25,7 @@
 
     <div class="hrm-grid">
         <aside class="hrm-side">
-            <a href="{{ route('hrm.home') }}" class="{{ request()->routeIs('hrm.home') ? 'active' : '' }}">İK ana sayfa</a>
+            <a href="{{ route('hrm.home') }}" class="{{ request()->routeIs('hrm.home') ? 'active' : '' }}">İK Ana Sayfa</a>
 
             @if (count($hrmAccess->visibleModules()))
                 <div class="sep">Modüller</div>
@@ -37,10 +37,10 @@
             @if ($canSettings || $canRoles)
                 <div class="sep">Yönetim</div>
                 @if ($canSettings)
-                    <a href="{{ route('hrm.settings.edit') }}" class="{{ request()->routeIs('hrm.settings.*') ? 'active' : '' }}">Modül ayarları</a>
+                    <a href="{{ route('hrm.settings.edit') }}" class="{{ request()->routeIs('hrm.settings.*') ? 'active' : '' }}">Modül Ayarları</a>
                 @endif
                 @if ($canRoles)
-                    <a href="{{ route('hrm.roles.index') }}" class="{{ request()->routeIs('hrm.roles.*') ? 'active' : '' }}">Roller ve yetkiler</a>
+                    <a href="{{ route('hrm.roles.index') }}" class="{{ request()->routeIs('hrm.roles.*') ? 'active' : '' }}">Roller ve Yetkiler</a>
                 @endif
             @endif
         </aside>

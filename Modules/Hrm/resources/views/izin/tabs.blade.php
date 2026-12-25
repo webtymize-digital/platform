@@ -9,9 +9,9 @@
     if ($izSettings->featureEnabled('izin', 'devamsizlik')) {
         $tabs[] = ['Devamsızlık', route('hrm.izin.absences.index'), request()->routeIs('hrm.izin.absences.*')];
     }
-    $tabs[] = ['Resmi tatiller', route('hrm.izin.holidays.index'), request()->routeIs('hrm.izin.holidays.*')];
+    $tabs[] = ['Resmi Tatiller', route('hrm.izin.holidays.index'), request()->routeIs('hrm.izin.holidays.*')];
     if ($izAccess->can('izin.update')) {
-        $tabs[] = ['İzin türleri', route('hrm.izin.types.index'), request()->routeIs('hrm.izin.types.*')];
+        $tabs[] = ['İzin Türleri', route('hrm.izin.types.index'), request()->routeIs('hrm.izin.types.*')];
     }
 @endphp
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">

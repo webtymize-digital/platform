@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', $training->exists ? 'Eğitimi düzenle' : 'Eğitim ekle')
+@section('title', $training->exists ? 'Eğitimi Düzenle' : 'Eğitim Ekle')
 
 @section('hrm')
-    <div class="head"><h1>{{ $training->exists ? 'Eğitimi düzenle' : 'Eğitim ekle' }}</h1></div>
+    <div class="head"><h1>{{ $training->exists ? 'Eğitimi Düzenle' : 'Eğitim Ekle' }}</h1></div>
     @include('hrm::egitim.tabs')
 
     <div class="card" style="max-width: 760px;">

@@ -37,6 +37,23 @@ class Organization extends Model
         return $this->theme['logo_path'] ?? null;
     }
 
+    /** Üst çubuk görünümü: both | logo | text. Logo yoksa metin gösterilir. */
+    public function brandDisplay(): string
+    {
+        $mode = $this->theme['brand_display'] ?? 'both';
+        $mode = array_key_exists($mode, Theme::BRAND_DISPLAYS) ? $mode : 'both';
+
+        return $mode !== 'text' && ! $this->logoPath() ? 'text' : $mode;
+    }
+
+    /** Üst çubukta logonun yanında görünen metin (boşsa firma adı). */
+    public function brandText(): string
+    {
+        $text = trim((string) ($this->theme['brand_text'] ?? ''));
+
+        return $text !== '' ? $text : (string) $this->name;
+    }
+
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;

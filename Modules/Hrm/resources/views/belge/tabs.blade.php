@@ -6,7 +6,7 @@
         $tabs[] = ['Kategoriler', route('hrm.belge.categories.index'), request()->routeIs('hrm.belge.categories.*')];
     }
     if ($bSettings->featureEnabled('belge', 'erisim_gecmisi') && $bAccess->can('denetim.view')) {
-        $tabs[] = ['Erişim geçmişi', route('hrm.belge.access-log'), request()->routeIs('hrm.belge.access-log')];
+        $tabs[] = ['Erişim Geçmişi', route('hrm.belge.access-log'), request()->routeIs('hrm.belge.access-log')];
     }
 @endphp
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">

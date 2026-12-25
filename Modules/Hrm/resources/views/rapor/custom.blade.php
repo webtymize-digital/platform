@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Özel raporlar')
+@section('title', 'Özel Raporlar')
 
 @section('hrm')
-    <div class="head"><h1>{{ $saved ? $saved->name : 'Özel raporlar' }}</h1></div>
+    <div class="head"><h1>{{ $saved ? $saved->name : 'Özel Raporlar' }}</h1></div>
     @include('hrm::rapor.tabs')
 
     @if (count($problems))
@@ -82,7 +82,7 @@
                     <button type="submit" class="btn small">Kaydet</button>
                 </form>
             @endif
-            <form method="POST" action="{{ route('hrm.rapor.destroy', ['id' => $saved->id]) }}" onsubmit="return confirm('Kayıtlı rapor silinsin mi?')" style="margin-top: 12px;">@csrf @method('DELETE')<button type="submit" class="btn small danger">Raporu sil</button></form>
+            <form method="POST" action="{{ route('hrm.rapor.destroy', ['id' => $saved->id]) }}" onsubmit="return confirm('Kayıtlı rapor silinsin mi?')" style="margin-top: 12px;">@csrf @method('DELETE')<button type="submit" class="btn small danger">Raporu Sil</button></form>
         </div>
     @endif
 

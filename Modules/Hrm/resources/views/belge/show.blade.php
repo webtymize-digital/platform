@@ -40,7 +40,7 @@
                     </div>
                 @endif
                 <label>Dosya<br><input type="file" name="file" required></label>
-                <button type="submit" class="btn">Yeni sürümü yükle</button>
+                <button type="submit" class="btn">Yeni Sürümü Yükle</button>
             </form>
         </div>
     @endif
@@ -80,7 +80,7 @@
     @if ($canDelete)
         <form method="POST" action="{{ route('hrm.belge.destroy', ['id' => $doc->id]) }}" onsubmit="return confirm('Belge ve dosyası kalıcı olarak silinsin mi?')">
             @csrf @method('DELETE')
-            <button type="submit" class="btn small danger">Belgeyi sil</button>
+            <button type="submit" class="btn small danger">Belgeyi Sil</button>
         </form>
     @endif
 @endsection

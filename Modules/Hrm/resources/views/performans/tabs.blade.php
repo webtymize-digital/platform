@@ -8,14 +8,14 @@
     }
     if ($pSettings->featureEnabled('performans', 'degerlendirme')) {
         $tabs[] = ['Değerlendirmelerim', route('hrm.performans.mine'), request()->routeIs('hrm.performans.mine', 'hrm.performans.fill')];
-        $tabs[] = ['Rapor ve sonuçlar', route('hrm.performans.report'), request()->routeIs('hrm.performans.report*', 'hrm.performans.result')];
+        $tabs[] = ['Rapor ve Sonuçlar', route('hrm.performans.report'), request()->routeIs('hrm.performans.report*', 'hrm.performans.result')];
         $tabs[] = ['Dönemler', route('hrm.performans.cycles'), request()->routeIs('hrm.performans.cycles*')];
         if ($pManage) {
             $tabs[] = ['Formlar', route('hrm.performans.forms'), request()->routeIs('hrm.performans.forms*')];
         }
     }
     if ($pSettings->featureEnabled('performans', 'geri_bildirim')) {
-        $tabs[] = ['Geri bildirim', route('hrm.performans.feedback.index'), request()->routeIs('hrm.performans.feedback.*')];
+        $tabs[] = ['Geri Bildirim', route('hrm.performans.feedback.index'), request()->routeIs('hrm.performans.feedback.*')];
     }
 @endphp
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">

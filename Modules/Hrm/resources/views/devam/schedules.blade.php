@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Çalışma düzenleri')
+@section('title', 'Çalışma Düzenleri')
 
 @section('hrm')
-    <div class="head"><h1>Çalışma düzenleri</h1></div>
+    <div class="head"><h1>Çalışma Düzenleri</h1></div>
     @include('hrm::devam.tabs')
 
     @php
@@ -36,7 +36,7 @@
             </form>
             <div style="display: flex; gap: 8px; margin-top: 8px;">
                 @if ($s->is_active && ! $s->is_default)
-                    <form method="POST" action="{{ route('hrm.devam.schedules.default', ['id' => $s->id]) }}" class="inline">@csrf @method('PUT')<button type="submit" class="btn small ghost">Varsayılan yap</button></form>
+                    <form method="POST" action="{{ route('hrm.devam.schedules.default', ['id' => $s->id]) }}" class="inline">@csrf @method('PUT')<button type="submit" class="btn small ghost">Varsayılan Yap</button></form>
                 @endif
                 @if (! $s->is_default)
                     <form method="POST" action="{{ route('hrm.devam.schedules.toggle', ['id' => $s->id]) }}" class="inline">@csrf @method('PUT')<button type="submit" class="btn small ghost">{{ $s->is_active ? 'Pasif yap' : 'Aktif yap' }}</button></form>

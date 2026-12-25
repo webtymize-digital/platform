@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Yeni süreç')
+@section('title', 'Yeni Süreç')
 
 @section('hrm')
-    <div class="head"><h1>Yeni süreç</h1></div>
+    <div class="head"><h1>Yeni Süreç</h1></div>
     @include('hrm::surecler.tabs')
 
     <div class="card" style="max-width: 720px;">
@@ -47,7 +47,7 @@
                     </select>
                 </label>
                 <p class="muted" style="font-size: 13px;">Şablondaki görevler süreç tarihine göre vadelenerek kopyalanır. Ayrılış süreci tamamlanınca personel “ayrıldı” olur; kaydı silinmez.</p>
-                <button type="submit" class="btn accent">Süreci başlat</button>
+                <button type="submit" class="btn accent">Süreci Başlat</button>
                 <a href="{{ route('hrm.surecler.index') }}" class="btn ghost">Vazgeç</a>
             </form>
         @endif

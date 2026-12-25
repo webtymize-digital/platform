@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'API anahtarları')
+@section('title', 'API Anahtarları')
 
 @section('hrm')
-    <div class="head"><h1>API anahtarları</h1></div>
+    <div class="head"><h1>API Anahtarları</h1></div>
     @include('hrm::entegrasyon.tabs')
 
     @if (session('new_token'))
@@ -34,7 +34,7 @@
             </div>
             <p><label><input type="checkbox" name="include_contact" value="1"> Personel yanıtlarında e-posta ve telefon da bulunsun</label></p>
             <p class="muted" style="font-size: 13px;">Anahtarlar yalnızca okuma yapar. Kimlik numarası, ücret, belge ve sağlık bilgisi API üzerinden hiçbir zaman verilmez.</p>
-            <button type="submit" class="btn">Anahtar oluştur</button>
+            <button type="submit" class="btn">Anahtar Oluştur</button>
         </form>
     </div>
 
@@ -59,7 +59,7 @@
                                 @if ($k->revoked_at === null)
                                     <form method="POST" action="{{ route('hrm.entegrasyon.api.revoke', ['id' => $k->id]) }}" style="margin: 0;" onsubmit="return confirm('Bu anahtar iptal edilsin mi? Kullanan uygulamalar erişimini kaybeder.');">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn small danger">İptal et</button>
+                                        <button type="submit" class="btn small danger">İptal Et</button>
                                     </form>
                                 @endif
                             </td>

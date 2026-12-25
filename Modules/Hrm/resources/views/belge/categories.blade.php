@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Belge kategorileri')
+@section('title', 'Belge Kategorileri')
 
 @section('hrm')
-    <div class="head"><h1>Belge kategorileri</h1></div>
+    <div class="head"><h1>Belge Kategorileri</h1></div>
     @include('hrm::belge.tabs')
 
     <div class="card">

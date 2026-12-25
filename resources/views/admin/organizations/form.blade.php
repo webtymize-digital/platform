@@ -2,17 +2,17 @@
 
 @php($editing = $organization->exists)
 
-@section('title', $editing ? $organization->name : 'Yeni firma')
+@section('title', $editing ? $organization->name : 'Yeni Firma')
 
 @section('content')
     <div class="head">
         <div>
             <a href="{{ route('panel.organizations.index') }}" class="muted" style="text-decoration: none;">← Firmalar</a>
-            <h1 style="margin-top: 6px;">{{ $editing ? $organization->name : 'Yeni firma' }}</h1>
+            <h1 style="margin-top: 6px;">{{ $editing ? $organization->name : 'Yeni Firma' }}</h1>
         </div>
         @if ($editing)
             <div style="display: flex; gap: 10px;">
-                <a href="{{ route('panel.subscriptions.edit', $organization) }}" class="btn">Abonelik ve ürünler</a>
+                <a href="{{ route('panel.subscriptions.edit', $organization) }}" class="btn">Abonelik ve Ürünler</a>
                 @if ($organization->isActive())
                     <a href="{{ $organization->url('/giris') }}" target="_blank" rel="noopener" class="btn ghost">Çalışma alanını aç ↗</a>
                 @endif
@@ -93,7 +93,7 @@
                                     @unless ($inv->isAccepted())
                                         <form method="POST" action="{{ route('panel.invitations.resend', [$organization, $inv->id]) }}">
                                             @csrf
-                                            <button type="submit" class="btn ghost" style="padding: 6px 12px;">Yeniden gönder</button>
+                                            <button type="submit" class="btn ghost" style="padding: 6px 12px;">Yeniden Gönder</button>
                                         </form>
                                     @endunless
                                 </td>
@@ -109,7 +109,7 @@
                     <input name="email" type="email" placeholder="sahip@firma.com" value="{{ old('email') }}" required maxlength="254">
                     @error('email') <div class="err">{{ $message }}</div> @enderror
                 </div>
-                <button type="submit" class="btn">Sahip daveti gönder</button>
+                <button type="submit" class="btn">Sahip Daveti Gönder</button>
             </form>
         </div>
 
@@ -134,7 +134,7 @@
                                     @if ($m->isActive())
                                         <form method="POST" action="{{ route('panel.members.password-reset', [$organization, $m->id]) }}" onsubmit="return confirm('{{ $m->user->email }} adresine şifre sıfırlama bağlantısı gönderilsin mi?');">
                                             @csrf
-                                            <button type="submit" class="btn ghost" style="padding: 6px 12px;">Şifre sıfırlama gönder</button>
+                                            <button type="submit" class="btn ghost" style="padding: 6px 12px;">Şifre Sıfırlama Gönder</button>
                                         </form>
                                     @endif
                                 </td>
@@ -154,7 +154,7 @@
                     <input name="confirm" type="text" placeholder="Onay için «{{ $organization->subdomain }}» yazın" autocomplete="off" required>
                     @error('confirm') <div class="err">{{ $message }}</div> @enderror
                 </div>
-                <button type="submit" class="btn" style="background: var(--danger);">Firmayı sil</button>
+                <button type="submit" class="btn" style="background: var(--danger);">Firmayı Sil</button>
             </form>
         </div>
     @endif

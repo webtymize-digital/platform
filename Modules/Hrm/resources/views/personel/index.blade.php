@@ -10,7 +10,7 @@
                 <a href="{{ route('hrm.personel.export', request()->query()) }}" class="btn ghost">Excel/CSV indir</a>
             @endif
             @if ($canCreate)
-                <a href="{{ route('hrm.personel.create') }}" class="btn accent">Yeni personel</a>
+                <a href="{{ route('hrm.personel.create') }}" class="btn accent">Yeni Personel</a>
             @endif
         </div>
     </div>

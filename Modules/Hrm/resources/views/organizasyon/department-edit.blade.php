@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Departmanı düzenle')
+@section('title', 'Departmanı Düzenle')
 
 @section('hrm')
-    <div class="head"><h1>Departmanı düzenle</h1></div>
+    <div class="head"><h1>Departmanı Düzenle</h1></div>
     @include('hrm::organizasyon.tabs')
 
     <div class="card">

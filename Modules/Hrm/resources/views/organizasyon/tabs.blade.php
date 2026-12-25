@@ -12,7 +12,7 @@
         $tabs[] = ['Şema', route('hrm.organizasyon.sema'), request()->routeIs('hrm.organizasyon.sema')];
     }
     if ($orgSettings->featureEnabled('organizasyon', 'gecmis')) {
-        $tabs[] = ['Değişiklik geçmişi', route('hrm.organizasyon.gecmis'), request()->routeIs('hrm.organizasyon.gecmis')];
+        $tabs[] = ['Değişiklik Geçmişi', route('hrm.organizasyon.gecmis'), request()->routeIs('hrm.organizasyon.gecmis')];
     }
 @endphp
 <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">

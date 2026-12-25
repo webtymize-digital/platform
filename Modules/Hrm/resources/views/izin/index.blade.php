@@ -1,12 +1,12 @@
 @extends('hrm::layout')
 
-@section('title', 'İzin talepleri')
+@section('title', 'İzin Talepleri')
 
 @section('hrm')
     <div class="head">
         <h1>İzin ve Devamsızlık</h1>
         @if ($canCreate)
-            <a href="{{ route('hrm.izin.create') }}" class="btn accent">Yeni izin talebi</a>
+            <a href="{{ route('hrm.izin.create') }}" class="btn accent">Yeni İzin Talebi</a>
         @endif
     </div>
     @include('hrm::izin.tabs')

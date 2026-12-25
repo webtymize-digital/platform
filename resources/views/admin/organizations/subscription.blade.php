@@ -6,7 +6,7 @@
     <div class="head">
         <div>
             <a href="{{ route('panel.organizations.edit', $organization) }}" class="muted" style="text-decoration: none;">← {{ $organization->name }}</a>
-            <h1 style="margin-top: 6px;">Abonelik ve ürünler</h1>
+            <h1 style="margin-top: 6px;">Abonelik ve Ürünler</h1>
         </div>
         <span class="muted">Kullanılan kapasite: <strong>{{ $usedSeats }} / {{ $organization->user_capacity }}</strong></span>
     </div>

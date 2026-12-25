@@ -5,7 +5,7 @@
 @section('hrm')
     <div class="head">
         <h1>Ücret ve Yan Haklar</h1>
-        @if ($canExport)<a href="{{ route('hrm.ucret.export') }}" class="btn ghost">CSV olarak indir</a>@endif
+        @if ($canExport)<a href="{{ route('hrm.ucret.export') }}" class="btn ghost">CSV Olarak İndir</a>@endif
     </div>
     @include('hrm::ucret.tabs')
 

@@ -3,7 +3,7 @@
 @section('title', 'Değerlendirme')
 
 @section('hrm')
-    <div class="head"><h1>{{ $review->cycle->name }} – {{ $review->type === 'self' ? 'Öz değerlendirme' : $review->employee->fullName() }}</h1></div>
+    <div class="head"><h1>{{ $review->cycle->name }} – {{ $review->type === 'self' ? 'Öz Değerlendirme' : $review->employee->fullName() }}</h1></div>
     @include('hrm::performans.tabs')
 
     <div class="card" style="max-width: 760px;">

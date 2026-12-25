@@ -50,10 +50,14 @@ class SettingsController
             'preset' => ['required', Rule::in([...array_keys(Theme::PRESETS), 'custom'])],
             'primary' => ['required_if:preset,custom', 'nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'accent' => ['required_if:preset,custom', 'nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'bg' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'brand_display' => ['sometimes', Rule::in(array_keys(Theme::BRAND_DISPLAYS))],
+            'brand_text' => ['sometimes', 'nullable', 'string', 'max:60'],
         ], [
             'primary.regex' => 'Ana renk #RRGGBB biçiminde olmalıdır.',
             'accent.regex' => 'Vurgu rengi #RRGGBB biçiminde olmalıdır.',
-        ], ['name' => 'firma adı', 'preset' => 'tema', 'primary' => 'ana renk', 'accent' => 'vurgu rengi']);
+            'bg.regex' => 'Arka plan rengi #RRGGBB biçiminde olmalıdır.',
+        ], ['name' => 'firma adı', 'preset' => 'tema', 'primary' => 'ana renk', 'accent' => 'vurgu rengi', 'bg' => 'arka plan rengi', 'brand_display' => 'üst çubuk görünümü', 'brand_text' => 'üst çubuk metni']);
 
         $theme = $organization->theme ?? [];
         $theme['preset'] = $data['preset'];
@@ -67,13 +71,30 @@ class SettingsController
             if (Theme::contrastWithWhite($data['accent']) < Theme::MIN_CONTRAST_ACCENT) {
                 $errors['accent'] = 'Vurgu rengi çok açık: buton yazıları okunmaz. Daha koyu bir renk seçin.';
             }
+            if (! empty($data['bg']) && Theme::contrast($data['bg'], Theme::TEXT) < 7.0) {
+                $errors['bg'] = 'Arka plan rengi çok koyu: üzerindeki yazı okunmaz. Daha açık bir renk seçin.';
+            }
             if ($errors) {
                 throw ValidationException::withMessages($errors);
             }
             $theme['primary'] = strtoupper($data['primary']);
             $theme['accent'] = strtoupper($data['accent']);
+            $theme['bg'] = ! empty($data['bg']) ? strtoupper($data['bg']) : Theme::DEFAULT_BG;
         } else {
-            unset($theme['primary'], $theme['accent']);
+            unset($theme['primary'], $theme['accent'], $theme['bg']);
+        }
+
+        // Üst çubukta logo / metin tercihi (gönderilmediyse mevcut değer korunur)
+        if (array_key_exists('brand_display', $data)) {
+            $theme['brand_display'] = $data['brand_display'];
+        }
+        if (array_key_exists('brand_text', $data)) {
+            $text = trim((string) $data['brand_text']);
+            if ($text === '') {
+                unset($theme['brand_text']);
+            } else {
+                $theme['brand_text'] = $text;
+            }
         }
 
         $changes = [];

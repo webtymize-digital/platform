@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Bilgilerimi güncelle')
+@section('title', 'Bilgilerimi Güncelle')
 
 @section('hrm')
-    <div class="head"><h1>Bilgilerimi güncelle</h1></div>
+    <div class="head"><h1>Bilgilerimi Güncelle</h1></div>
     @if ($errors->any())<div class="alert error">@foreach ($errors->all() as $err)<div>{{ $err }}</div>@endforeach</div>@endif
 
     <div class="card">

@@ -6,8 +6,8 @@
     <div class="head">
         <h1>Ekibim</h1>
         <div>
-            <a href="{{ route('hrm.self_servis.index') }}" class="btn ghost">Benim sayfam</a>
-            @if ($calendar)<a href="{{ route('hrm.izin.calendar') }}" class="btn ghost">Ekip takvimi</a>@endif
+            <a href="{{ route('hrm.self_servis.index') }}" class="btn ghost">Benim Sayfam</a>
+            @if ($calendar)<a href="{{ route('hrm.izin.calendar') }}" class="btn ghost">Ekip Takvimi</a>@endif
             @if ($izin && $pending > 0)<a href="{{ route('hrm.izin.index', ['durum' => 'pending']) }}" class="btn accent">Onay bekleyen izinler ({{ $pending }})</a>@endif
         </div>
     </div>

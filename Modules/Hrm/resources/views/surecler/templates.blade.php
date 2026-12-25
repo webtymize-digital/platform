@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Görev şablonları')
+@section('title', 'Görev Şablonları')
 
 @section('hrm')
-    <div class="head"><h1>Görev şablonları</h1></div>
+    <div class="head"><h1>Görev Şablonları</h1></div>
     @include('hrm::surecler.tabs')
 
     <div class="card">
