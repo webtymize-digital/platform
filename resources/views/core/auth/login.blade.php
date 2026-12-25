@@ -4,37 +4,32 @@
 @section('brand', $organization->name)
 
 @section('content')
-    <div class="card" style="max-width: 420px; margin: 40px auto;">
-        <h1>Giriş Yap</h1>
-        <p style="margin-bottom: 20px;">{{ $organization->name }} çalışma alanına giriş yapın.</p>
+    <div class="card">
+        <h1>Panele Giriş Yapın</h1>
+        <p style="margin-bottom: 30px;">E-posta adresiniz ve şifrenizle giriş yapabilirsiniz.</p>
 
         @if (session('status'))
-            <p style="background:#e3f4ea;color:#1e7d4f;padding:12px 14px;border-radius:8px;margin:0 0 16px;font-size:14px;">{{ session('status') }}</p>
+            <p style="background:#e3f4ea;color:#1e7d4f;padding:12px 14px;border-radius:10px;margin:0 0 18px;font-size:14px;">{{ session('status') }}</p>
         @endif
 
         <form method="POST" action="{{ route('login.store') }}">
             @csrf
-            <label for="email" style="display:block;font-weight:600;margin-bottom:6px;">E-posta</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email"
-                   style="width:100%;padding:10px 12px;border:1px solid #d6d6dc;border-radius:8px;font-size:15px;margin-bottom:14px;">
+            <label for="email">E-posta Adresi</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="ornek@email.com" required autofocus autocomplete="email">
 
-            <label for="password" style="display:block;font-weight:600;margin-bottom:6px;">Şifre</label>
-            <input id="password" name="password" type="password" required autocomplete="current-password"
-                   style="width:100%;padding:10px 12px;border:1px solid #d6d6dc;border-radius:8px;font-size:15px;margin-bottom:14px;">
+            <label for="password">Şifre</label>
+            <input id="password" name="password" type="password" placeholder="Şifrenizi girin" required autocomplete="current-password">
 
-            <label style="display:flex;gap:8px;align-items:center;margin-bottom:18px;color:var(--muted);font-size:14px;">
-                <input type="checkbox" name="remember" value="1"> Beni hatırla
+            <label style="display:flex;gap:8px;align-items:center;margin:0 0 22px;color:var(--muted);font-size:14px;font-weight:500;">
+                <input type="checkbox" name="remember" value="1" style="width:auto;height:auto;margin:0;"> Beni hatırla
             </label>
 
             @error('email')
-                <p style="color:#c0392b;margin:0 0 14px;font-size:14px;">{{ $message }}</p>
+                <p style="color:#c0392b;margin:0 0 16px;font-size:14px;">{{ $message }}</p>
             @enderror
 
-            <button type="submit"
-                    style="width:100%;padding:11px;border:0;border-radius:8px;background:var(--primary);color:#fff;font-size:15px;font-weight:600;cursor:pointer;">
-                Giriş Yap
-            </button>
+            <button type="submit">Giriş Yap</button>
         </form>
-        <p style="margin: 16px 0 0; font-size: 14px; text-align: center;"><a href="{{ route('password.request') }}" style="color: var(--primary);">Şifremi unuttum</a></p>
+        <p class="auth-links"><a href="{{ route('password.request') }}">Şifremi Unuttum</a></p>
     </div>
 @endsection
