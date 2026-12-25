@@ -36,15 +36,17 @@
         h1 { margin: 0; font-size: 22px; color: var(--primary); }
         h2 { margin: 0 0 14px; font-size: 17px; color: var(--primary); }
         p { line-height: 1.6; }
-        .card { background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 1px 2px rgba(0,0,0,.06); margin-bottom: 18px; }
-        .btn { display: inline-block; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--primary); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; }
+        .card { background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 1px 3px rgba(20,20,43,.06); margin-bottom: 20px; }
+        .btn { display: inline-block; padding: 9px 16px; border-radius: 10px; border: 0; background: var(--primary); color: #fff; font-weight: 600; font-size: 14px; text-decoration: none; cursor: pointer; }
         .btn.accent { background: var(--accent); }
         .btn.ghost { background: #fff; color: var(--primary); border: 1px solid var(--line); }
         .btn.small { padding: 6px 11px; font-size: 13px; }
         .btn.danger { background: #fff; color: var(--danger); border: 1px solid #f1c7c2; }
         table { width: 100%; border-collapse: collapse; }
         th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-        th { font-size: 12px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); font-weight: 600; }
+        th { font-size: 12px; text-transform: uppercase; letter-spacing: .5px; color: #7a7a8c; font-weight: 700; background: #f7f7fa; }
+        th:first-child { border-radius: 10px 0 0 10px; } th:last-child { border-radius: 0 10px 10px 0; }
+        tbody tr:hover td { background: #fafafd; }
         tr:last-child td { border-bottom: 0; }
         .muted { color: var(--muted); }
         .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
