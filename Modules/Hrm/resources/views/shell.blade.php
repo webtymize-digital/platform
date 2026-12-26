@@ -137,6 +137,37 @@
     .avatar-panel form { margin: 0; }
 
 
+
+    /* ── Tasarım sistemi (yalnızca ürün adresi): Inter, kartlar, formlar, tema ── */
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('{{ asset('fonts/inter-latin-ext-wght-normal.woff2') }}') format('woff2'); unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20CF, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('{{ asset('fonts/inter-latin-wght-normal.woff2') }}') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212; }
+    body { font-family: 'Inter', system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; }
+    .shell-body h2 { font-size: 17px; font-weight: 600; }
+    .shell-body label { font-size: 13px; font-weight: 500; }
+    .shell-body .muted, .shell-body small { font-size: 13px; }
+    .shell-body .card { border-radius: 12px; border: 1px solid #e4e4ea; box-shadow: 0 1px 2px rgba(20,20,43,.04); padding: 22px; }
+    .crumbs .crumb-cur { font-size: 24px; font-weight: 700; }
+    /* Tema: arka plan, üst bar ve butonlar seçilen temayla birlikte değişir */
+    .shell-band { background: color-mix(in srgb, var(--primary) 5%, #fff); border-bottom-color: color-mix(in srgb, var(--primary) 14%, #e4e4ea); }
+    .shell-side { background: color-mix(in srgb, var(--primary) 2%, #fff); }
+    .shell-body .btn { border-radius: 9px; }
+    .shell-body .btn.ghost { color: var(--primary); }
+    /* Form elemanları */
+    .shell-body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]):not([type=range]):not([type=color]),
+    .shell-body select, .shell-body textarea { font-family: inherit; font-size: 14px; color: var(--text); background-color: #fff; border: 1px solid #d9d9e2; border-radius: 9px; padding: 0 12px; min-height: 40px; transition: border-color .12s, box-shadow .12s; }
+    .shell-body textarea { padding: 10px 12px; line-height: 1.5; }
+    .shell-body input::placeholder, .shell-body textarea::placeholder { color: #a9a9b8; }
+    .shell-body input:focus, .shell-body select:focus, .shell-body textarea:focus { outline: 0; border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.18); }
+    .shell-body select { -webkit-appearance: none; appearance: none; padding-right: 34px; cursor: pointer;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6b7b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 11px center; }
+    .shell-body input[type=date], .shell-body input[type=datetime-local], .shell-body input[type=time], .shell-body input[type=month] { cursor: pointer; }
+    .shell-body input[type=date]::-webkit-calendar-picker-indicator, .shell-body input[type=datetime-local]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+    .shell-body input[type=checkbox], .shell-body input[type=radio] { accent-color: var(--primary); width: 16px; height: 16px; }
+    /* Boş durum */
+    .empty-state { text-align: center; padding: 34px 10px; color: var(--muted); }
+    .empty-state svg { width: 44px; height: 44px; fill: none; stroke: #b4b4c4; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 10px; }
+    .empty-state div { font-size: 14px; }
     /* Sekmeler: alt çizgili modern gezinme */
     .shell-body .hrm-tabs { gap: 24px !important; border-bottom: 1px solid var(--line); margin-bottom: 22px !important; }
     .shell-body .hrm-tabs a.btn { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 10px 2px !important; margin-bottom: -1px; font-size: 14px !important; font-weight: 600; color: #6b6b7b !important; border-bottom: 2px solid transparent !important; }
@@ -280,6 +311,18 @@
             }
         });
 
+
+
+        // Boş durum: tek satırlık "kayıt yok" tablolarına ikon ekle
+        document.querySelectorAll('.shell-body table tbody').forEach(function (tb) {
+            var rows = tb.querySelectorAll(':scope > tr');
+            if (rows.length !== 1) return;
+            var cell = rows[0].querySelector('td[colspan]');
+            if (!cell || rows[0].children.length !== 1 || cell.querySelector('a, button, form, input')) return;
+            var text = cell.textContent.replace(/\s+/g, ' ').trim(); if (!text) return;
+            cell.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg><div></div></div>';
+            cell.querySelector('.empty-state div').textContent = text;
+        });
 
         // Breadcrumb: Webtymize HRM › Menü › Sekme › (kayıt). Üst seviyeler tıklanabilir, sonuncusu geçerli sayfadır.
         (function () {
