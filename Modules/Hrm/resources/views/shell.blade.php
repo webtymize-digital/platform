@@ -90,6 +90,9 @@
     .shell-brand .mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; }
     .shell-brand .name { flex: 1; font-weight: 800; font-size: 16px; color: var(--primary); line-height: 1.2; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .shell-brand .name.logo-only { display: none; }
+    .shell-brand .mark.wide { flex: 0 1 auto; width: auto; max-width: 150px; height: 40px; background: none; border-radius: 0; }
+    .shell-brand .mark.wide img { width: auto; max-width: 150px; height: 40px; background: none; padding: 0; }
+    .shell-brand .w-only { display: none; width: 40px; height: 40px; object-fit: contain; }
     .shell-toggle { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5a5a6c; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
     .shell-toggle:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
     .shell-toggle svg, .shell-nav a svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -105,6 +108,8 @@
     .shell.collapsed .shell-side { flex-basis: 76px; width: 76px; padding-left: 8px; padding-right: 8px; }
     .shell.collapsed .shell-brand { flex-direction: column; gap: 10px; padding-bottom: 12px; }
     .shell.collapsed .shell-brand .name { display: none; }
+    .shell.collapsed .shell-brand .mark { display: none; }
+    .shell.collapsed .shell-brand .w-only { display: block; }
     .shell.collapsed .shell-nav a { justify-content: center; padding: 11px 0; }
     .shell.collapsed .shell-nav a span { display: none; }
     .shell.collapsed .shell-nav .sep { height: 1px; margin: 12px 14px; padding: 0; background: var(--line); font-size: 0; }
@@ -148,7 +153,9 @@
 <div class="shell" id="shell">
     <aside class="shell-side">
         <div class="shell-brand">
-            <span class="mark">@if ($logoUrl && ($brandMode ?? 'text') !== 'text')<img src="{{ $logoUrl }}" alt="">@else{{ mb_strtoupper(mb_substr($sBrand, 0, 1)) }}@endif</span>
+            @php($sHasLogo = $logoUrl && ($brandMode ?? 'text') !== 'text')
+            <span class="mark {{ $sHasLogo ? 'wide' : '' }}">@if ($sHasLogo)<img src="{{ $logoUrl }}" alt="">@else{{ mb_strtoupper(mb_substr($sBrand, 0, 1)) }}@endif</span>
+            <img class="w-only" src="{{ asset('img/webtymize-w.png') }}" alt="{{ $sBrand }}">
             <span class="name {{ ($brandMode ?? 'text') === 'logo' ? 'logo-only' : '' }}">{{ $sBrand }}</span>
             <button type="button" class="shell-toggle" id="sideToggle" title="Menüyü aç / kapat" aria-label="Menüyü aç veya kapat">{!! $sSvg('<path d="M4 6h16M4 12h16M4 18h16"/>') !!}</button>
         </div>
@@ -164,7 +171,7 @@
 
     <div class="shell-main">
         <header class="shell-band">
-            <div class="band-title" id="bandTitle">{{ $bandTitle }}</div>
+            <div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}">{{ $bandTitle }}</div>
             @if ($authUser)
                 <div class="band-right">
                     <a href="{{ route('notifications.index') }}" class="bell" title="Bildirimler">{!! $sSvg($sIcons['bildirim']) !!}@if ($unread)<span class="count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
@@ -211,8 +218,23 @@
             if (seen[k]) a.remove(); else seen[k] = 1;
         });
 
+        // Üst başlıkta yol: Menü adı › açık sekme (sekme menü adından farklıysa)
+        var bandEl = document.getElementById('bandTitle');
+        var activeTab = document.querySelector('.shell-body .hrm-tabs a.btn:not(.ghost)');
+        if (activeTab) {
+            var menuName = bandEl.textContent.trim();
+            var tabName = activeTab.textContent.replace(/\s+/g, ' ').trim();
+            if (tabName && tabName.toLocaleLowerCase('tr') !== menuName.toLocaleLowerCase('tr')) {
+                bandEl.innerHTML = '';
+                bandEl.appendChild(document.createTextNode(menuName));
+                var sep = document.createElement('span'); sep.textContent = ' › '; sep.style.cssText = 'color:#9a9aab;font-weight:400;';
+                var cur = document.createElement('span'); cur.textContent = tabName; cur.style.cssText = 'font-weight:600;font-size:17px;color:#4a4a5c;';
+                bandEl.appendChild(sep); bandEl.appendChild(cur);
+            }
+        }
+
         var tr = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr'); };
-        var known = [tr(document.getElementById('bandTitle').textContent)];
+        var known = [tr(document.getElementById('bandTitle').getAttribute('data-menu'))];
         document.querySelectorAll('.shell-body .hrm-tabs a').forEach(function (a) { known.push(tr(a.textContent)); });
         var page = document.querySelector('.shell-body .hrm-page');
         document.querySelectorAll('.shell-body .head > h1').forEach(function (h) {
