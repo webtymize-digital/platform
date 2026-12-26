@@ -5,8 +5,12 @@
 
 @section('content')
     <div class="card">
-        <h1>{{ request()->attributes->get('product_host') === 'hrm' ? 'Webtymize HRM\'e Giriş Yapın' : 'Panele Giriş Yapın' }}</h1>
-        <p style="margin-bottom: 30px;">E-posta adresiniz ve şifrenizle giriş yapabilirsiniz.</p>
+        @if (request()->attributes->get('product_host') === 'hrm')
+            <h1 style="margin-bottom: 36px;">Webtymize HRM'e Giriş Yapın</h1>
+        @else
+            <h1>Panele Giriş Yapın</h1>
+            <p style="margin-bottom: 30px;">E-posta adresiniz ve şifrenizle giriş yapabilirsiniz.</p>
+        @endif
 
         @if (session('status'))
             <p style="background:#e3f4ea;color:#1e7d4f;padding:12px 14px;border-radius:10px;margin:0 0 18px;font-size:14px;">{{ session('status') }}</p>

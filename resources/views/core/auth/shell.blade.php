@@ -16,7 +16,7 @@
     ];
     if ($productHost === 'hrm') {
         $shellTitle = 'İnsan Kaynakları';
-        $shellSub = 'İnsan kaynakları süreçlerinizi, izinlerinizi ve duyuruları tek yerden yönetin.';
+        $shellSub = 'Tüm insan kaynakları süreçlerini tek yerden yönetin.';
         $shellCards = [
             ['calendar', 'İzin ve Devamsızlık', 'İzin taleplerinizi oluşturun ve kalan izin günlerinizi görüntüleyin.'],
             ['file', 'Bilgiler ve Belgeler', 'Kişisel bilgilerinizi ve belgelerinizi güvenle yönetin.'],
@@ -103,8 +103,7 @@
             </div>
                 <div>
                 @if ($productHost === 'hrm')
-                    <div style="font-size: 15px; font-weight: 600; letter-spacing: .4px; opacity: .75; margin-bottom: 8px;">{{ $shellName }}</div>
-                    <h2>Webtymize<br>HRM</h2>
+                    <h2>Webtymize HRM</h2>
                 @else
                     <h2>@if ($shellMode !== 'logo'){{ $shellName }}<br>@endif{{ $shellTitle }}</h2>
                 @endif
@@ -139,8 +138,15 @@
             var wrap = document.createElement('div'); wrap.className = 'pw';
             input.parentNode.insertBefore(wrap, input); wrap.appendChild(input);
             var b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.setAttribute('aria-label', 'Şifreyi göster veya gizle');
-            b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-            b.addEventListener('click', function () { input.type = input.type === 'password' ? 'text' : 'password'; });
+            // Şifre gizliyken açık göz (göstermek için tıkla), görünürken çizgili göz (gizlemek için tıkla)
+            var open = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+            var slashed = '<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/></svg>';
+            b.innerHTML = open;
+            b.addEventListener('click', function () {
+                var hidden = input.type === 'password';
+                input.type = hidden ? 'text' : 'password';
+                b.innerHTML = hidden ? slashed : open;
+            });
             wrap.appendChild(b);
         });
     </script>
