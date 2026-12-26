@@ -21,6 +21,12 @@ class HomeController
         ]);
     }
 
+    /** Ürün bilgisi: ad, sürüm, telif ve modül listesi. */
+    public function about(): View
+    {
+        return view('hrm::about', ['version' => Catalog::VERSION, 'modules' => Catalog::modules()]);
+    }
+
     /** Henüz geliştirilmemiş modüllerin geçici sayfası. */
     public function module(string $module): View|RedirectResponse
     {

@@ -54,6 +54,7 @@ use Modules\Hrm\Http\Middleware\HrmBootstrap;
  */
 Route::middleware(HrmBootstrap::class)->group(function () {
     Route::get('/', [HomeController::class, 'home'])->name('home');
+    Route::get('/hakkinda', [HomeController::class, 'about'])->name('about');
 
     // Henüz geliştirilmemiş modüllerin geçici sayfası; modül hazır oldukça kendi rotalarıyla yer değiştirir
     Route::get('/modul/{module}', [HomeController::class, 'module'])->middleware(EnsureHrmModule::class)->name('module');

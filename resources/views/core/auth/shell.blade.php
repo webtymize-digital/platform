@@ -16,7 +16,7 @@
     ];
     if ($productHost === 'hrm') {
         $shellTitle = 'İnsan Kaynakları';
-        $shellSub = 'İzin taleplerinizi, kişisel bilgilerinizi ve duyuruları tek yerden takip edin.';
+        $shellSub = 'İnsan kaynakları süreçlerinizi, izinlerinizi ve duyuruları tek yerden yönetin.';
         $shellCards = [
             ['calendar', 'İzin ve Devamsızlık', 'İzin taleplerinizi oluşturun ve kalan izin günlerinizi görüntüleyin.'],
             ['file', 'Bilgiler ve Belgeler', 'Kişisel bilgilerinizi ve belgelerinizi güvenle yönetin.'],
@@ -101,8 +101,13 @@
             <div class="logo-tile">
                 @if ($shellLogo && $shellMode !== 'text')<img src="{{ $shellLogo }}" alt="{{ $shellMode === 'logo' ? $shellName : '' }}">@else<span>{{ mb_strtoupper(mb_substr($shellName, 0, 1)) }}</span>@endif
             </div>
-            <div>
-                <h2>@if ($shellMode !== 'logo'){{ $shellName }}<br>@endif{{ $shellTitle }}</h2>
+                <div>
+                @if ($productHost === 'hrm')
+                    <div style="font-size: 15px; font-weight: 600; letter-spacing: .4px; opacity: .75; margin-bottom: 8px;">{{ $shellName }}</div>
+                    <h2>Webtymize<br>HRM</h2>
+                @else
+                    <h2>@if ($shellMode !== 'logo'){{ $shellName }}<br>@endif{{ $shellTitle }}</h2>
+                @endif
             </div>
             <p class="sub">{{ $shellSub }}</p>
             <div class="auth-cards">
@@ -120,7 +125,13 @@
                 @if ($shellMode !== 'logo'){{ $shellName }}@endif
             </div>
             <div class="box">@yield('content')</div>
-            <div class="auth-foot">© {{ date('Y') }} Webtymize. Tüm hakları saklıdır.</div>
+            <div class="auth-foot">
+                @if ($productHost === 'hrm')
+                    Webtymize HRM {{ \Modules\Hrm\Support\Catalog::VERSION }}<br>Tüm hakları saklıdır. © {{ date('Y') }} | Webtymize Digital
+                @else
+                    © {{ date('Y') }} Webtymize. Tüm hakları saklıdır.
+                @endif
+            </div>
         </main>
     </div>
     <script>

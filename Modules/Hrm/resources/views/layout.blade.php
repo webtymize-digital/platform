@@ -24,6 +24,7 @@
         'rapor' => '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
         'bildirim' => '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
         'entegrasyon' => '<path d="M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8"/><path d="M12 14v7M8 21h8"/>',
+        'hakkinda' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/>',
         'ayarlar' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
         'roller' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
     ];
@@ -47,6 +48,7 @@
         .hrm-side a.active svg { opacity: 1; color: var(--accent); }
         .hrm-side .sep { margin: 16px 12px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #9a9aab; font-weight: 700; }
         .hrm-side .sep:first-child { margin-top: 2px; }
+        .hrm-foot { margin: 34px 0 6px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.7; }
         .hrm-check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; }
         .hrm-check input { margin-top: 3px; }
         .hrm-grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
@@ -56,7 +58,7 @@
 
     <div class="hrm-grid">
         <aside class="hrm-side">
-            <a href="{{ route('hrm.home') }}" class="{{ request()->routeIs('hrm.home') ? 'active' : '' }}">{!! $svg($icons['home']) !!}<span>İK Ana Sayfa</span></a>
+            <a href="{{ route('hrm.home') }}" class="{{ request()->routeIs('hrm.home') ? 'active' : '' }}">{!! $svg($icons['home']) !!}<span>Ana Sayfa</span></a>
 
             @foreach ($groups as $groupName => $keys)
                 @php($items = array_values(array_intersect($keys, $visible)))
@@ -85,10 +87,16 @@
                     <a href="{{ route('hrm.roles.index') }}" class="{{ request()->routeIs('hrm.roles.*') ? 'active' : '' }}">{!! $svg($icons['roller']) !!}<span>Roller ve Yetkiler</span></a>
                 @endif
             @endif
+            <div class="sep">Ürün</div>
+            <a href="{{ route('hrm.about') }}" class="{{ request()->routeIs('hrm.about') ? 'active' : '' }}">{!! $svg($icons['hakkinda']) !!}<span>Hakkında</span></a>
         </aside>
 
         <main>
             @yield('hrm')
+            <footer class="hrm-foot">
+                <div>Webtymize HRM {{ \Modules\Hrm\Support\Catalog::VERSION }}</div>
+                <div>Tüm hakları saklıdır. © {{ date('Y') }} | Webtymize Digital</div>
+            </footer>
         </main>
     </div>
 @endsection

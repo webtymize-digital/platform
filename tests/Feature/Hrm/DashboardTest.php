@@ -205,4 +205,15 @@ class DashboardTest extends TestCase
         $this->as('bsahip')->get($this->url('/ik', 'firmab'))->assertOk()
             ->assertDontSee('Pınar Personel')->assertSeeInOrder(['Onay Bekleyen İzin', '>0<'], false);
     }
+
+    public function test_hakkinda_sayfasi_surum_ve_telif_gosterir_alt_bilgi_her_sayfada_olur(): void
+    {
+        $version = \Modules\Hrm\Support\Catalog::VERSION;
+
+        $this->as('personel')->get($this->url('/ik/hakkinda'))->assertOk()
+            ->assertSee('Webtymize HRM')->assertSee($version)->assertSee('Webtymize Digital')->assertSee('Personel Yönetimi');
+
+        $this->as('personel')->get($this->url('/ik'))->assertOk()
+            ->assertSee('Tüm hakları saklıdır.')->assertSee('Hakkında')->assertSee('Ana Sayfa')->assertDontSee('İK Ana Sayfa');
+    }
 }

@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="card">
-        <h1>Panele Giriş Yapın</h1>
+        <h1>{{ request()->attributes->get('product_host') === 'hrm' ? 'Webtymize HRM\'e Giriş Yapın' : 'Panele Giriş Yapın' }}</h1>
         <p style="margin-bottom: 30px;">E-posta adresiniz ve şifrenizle giriş yapabilirsiniz.</p>
 
         @if (session('status'))

@@ -11,6 +11,9 @@ namespace Modules\Hrm\Support;
  */
 final class Catalog
 {
+    /** Ürün sürümü: Hakkında sayfasında ve alt bilgide gösterilir. Her yayında güncellenir. */
+    public const VERSION = '1.0.0';
+
     public const ADMIN_ROLE = 'yonetici';
 
     /** Yetki eylemleri */

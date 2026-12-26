@@ -63,7 +63,7 @@ class ProductHostTest extends TestCase
 
     public function test_urun_adresi_kendi_firmamizin_giris_sayfasini_acar(): void
     {
-        $this->get($this->url('hrm', '/giris'))->assertOk()->assertSee('Kendimiz AŞ')->assertDontSee('Müşteri Ltd');
+        $this->get($this->url('hrm', '/giris'))->assertOk()->assertSee('Kendimiz AŞ')->assertSee('HRM')->assertDontSee('Müşteri Ltd');
     }
 
     public function test_urun_adresinde_erisimi_olan_dogrudan_urune_girer(): void
