@@ -212,4 +212,9 @@ class ProductHostTest extends TestCase
                 && str_contains($mail->render(), 'hrm.'.config('platform.domain').'/davet/');
         });
     }
+
+    public function test_kullanicilar_sayfasi_son_giris_zamanini_gosterir(): void
+    {
+        $this->as('sahip')->get($this->url('hrm', '/kullanicilar'))->assertOk()->assertSee('Son giriş')->assertSee('Henüz girmedi');
+    }
 }

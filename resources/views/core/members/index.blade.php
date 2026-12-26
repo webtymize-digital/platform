@@ -75,7 +75,7 @@
 
     <div class="card" style="padding: 8px 22px;">
         <table>
-            <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>{{ $hrmHost ? 'Yetki' : 'Ürün erişimi' }}</th><th>Durum</th><th>{{ $hrmHost ? 'İşlemler' : '' }}</th></tr></thead>
+            <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>{{ $hrmHost ? 'Yetki' : 'Ürün erişimi' }}</th><th>Durum</th>@if ($hrmHost)<th>Son giriş</th>@endif<th>{{ $hrmHost ? 'İşlemler' : '' }}</th></tr></thead>
             <tbody>
                 @foreach ($members as $m)
                     <tr>
@@ -145,6 +145,9 @@
                             @endif
                         </td>
                         <td><span class="pill {{ $m->isActive() ? 'active' : 'disabled' }}">{{ $m->isActive() ? 'Aktif' : 'Kapalı' }}</span></td>
+                        @if ($hrmHost)
+                            <td class="muted" style="white-space: nowrap; font-size: 13px;">{{ $m->last_login ? $m->last_login->timezone('Europe/Istanbul')->format('d.m.Y H:i') : 'Henüz girmedi' }}</td>
+                        @endif
                         <td style="text-align: right; white-space: nowrap;">
                             @if ($hrmHost && $m->can_manage)
                                 <details style="display: inline-block; position: relative; text-align: left;">

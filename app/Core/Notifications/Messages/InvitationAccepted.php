@@ -19,6 +19,11 @@ class InvitationAccepted extends OrganizationNotification
 
     public function body(): string
     {
+        // Şirketin kendi ürün adresinde (hrm.<alan adı>) çalışma alanı kavramı yoktur
+        if (request()->attributes->get('product_host') === 'hrm') {
+            return $this->name.' ('.$this->email.') davetinizi kabul etti ve Webtymize HRM\'e katıldı. Yetkisini Kullanıcılar sayfasından verebilirsiniz.';
+        }
+
         return $this->name.' ('.$this->email.') davetinizi kabul etti ve çalışma alanına katıldı. Ürün erişimlerini Kullanıcılar sayfasından verebilirsiniz.';
     }
 

@@ -51,11 +51,16 @@ class MemberController
             ->groupBy('membership_id')
             ->map(fn ($rows) => $rows->pluck('role', 'product_key')->all());
 
+        // Son giriş: işlem kayıtlarındaki "Giriş" olaylarından (bu firmada, kullanıcı başına en yeni)
+        $lastLogins = \App\Core\Audit\Models\AuditLog::where('action', 'auth.login')->where('actor_type', 'user')
+            ->selectRaw('actor_id, max(created_at) as last_at')->groupBy('actor_id')->pluck('last_at', 'actor_id');
+
         $members = Membership::with('user:id,name,email')
             ->orderByRaw("case role when 'owner' then 0 when 'admin' then 1 else 2 end")
             ->orderBy('id')
             ->get()
-            ->each(function (Membership $m) use ($gate, $access) {
+            ->each(function (Membership $m) use ($gate, $access, $lastLogins) {
+                $m->setAttribute('last_login', ($t = $lastLogins->get($m->user_id)) ? \Illuminate\Support\Carbon::parse($t) : null);
                 $m->setAttribute('can_manage', $gate->allows('members.manage', [$m]));
                 $m->setAttribute('can_toggle', $gate->allows('members.toggleStatus', [$m]));
                 $m->setAttribute('can_delete', $gate->allows('members.delete', [$m]));
