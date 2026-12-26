@@ -68,9 +68,10 @@
 
     // Sayfa başlığı her zaman soldaki seçili menünün adıdır; menüde olmayan sayfalar için kısa bir karşılık
     $bandTitle = null;
+    $bandUrl = null;
     foreach ($sMenu as $items) {
         foreach ($items as $it) {
-            if ($it['active']) { $bandTitle = $it['label']; }
+            if ($it['active']) { $bandTitle = $it['label']; $bandUrl = $it['url']; }
         }
     }
     $bandTitle ??= request()->routeIs('profile.*') ? 'Profil ve Hesap'
@@ -147,9 +148,14 @@
     .shell-body th { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: #5a5a6c; }
     .shell-body td { padding-top: 15px; padding-bottom: 15px; }
     /* Genel arama */
+    .crumbs { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+    .crumbs a { text-decoration: none; }
+    .crumbs a.band-app:hover, .crumbs .crumb-link:hover { color: var(--primary); text-decoration: underline; }
+    .crumbs .crumb-link { color: #6b6b7b; font-size: 15px; font-weight: 600; }
+    .crumbs .crumb-cur { font-size: 20px; font-weight: 800; color: var(--primary); letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; }
     .band-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
     .band-app { color: #9a9aab; font-size: 14px; font-weight: 600; white-space: nowrap; }
-    .band-left .band-sep { color: #c3c3cf; }
+    .band-sep { color: #c3c3cf; }
     .gsearch { position: relative; flex: 1 1 360px; max-width: 420px; margin: 0 18px; }
     .gsearch input { width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px 0 38px; font-size: 14px; background: #f7f7fa; font-family: inherit; }
     .gsearch input:focus { outline: 3px solid color-mix(in srgb, var(--primary) 18%, transparent); border-color: var(--primary); background: #fff; }
@@ -196,7 +202,7 @@
 
     <div class="shell-main">
         <header class="shell-band">
-            <div class="band-left"><span class="band-app">Webtymize HRM</span><span class="band-sep">›</span><div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}">{{ $bandTitle }}</div></div>
+            <div class="band-left"><nav class="crumbs" aria-label="Sayfa konumu" id="crumbs"><a class="band-app" href="{{ route('hrm.home') }}">Webtymize HRM</a><span class="band-sep">›</span><div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}" data-url="{{ $bandUrl }}">{{ $bandTitle }}</div></nav></div>
             <div class="gsearch" id="gsearch">
                 {!! $sSvg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') !!}
                 <input type="search" id="gsearchInput" placeholder="Menüde ara…  ( / )" autocomplete="off" aria-label="Menüde ara">
@@ -248,20 +254,7 @@
             if (seen[k]) a.remove(); else seen[k] = 1;
         });
 
-        // Üst başlıkta yol: Menü adı › açık sekme (sekme menü adından farklıysa)
-        var bandEl = document.getElementById('bandTitle');
         var activeTab = document.querySelector('.shell-body .hrm-tabs a.btn:not(.ghost)');
-        if (activeTab) {
-            var menuName = bandEl.textContent.trim();
-            var tabName = activeTab.textContent.replace(/\s+/g, ' ').trim();
-            if (tabName && tabName.toLocaleLowerCase('tr') !== menuName.toLocaleLowerCase('tr')) {
-                bandEl.innerHTML = '';
-                bandEl.appendChild(document.createTextNode(menuName));
-                var sep = document.createElement('span'); sep.textContent = ' › '; sep.style.cssText = 'color:#9a9aab;font-weight:400;';
-                var cur = document.createElement('span'); cur.textContent = tabName; cur.style.cssText = 'font-weight:600;font-size:17px;color:#4a4a5c;';
-                bandEl.appendChild(sep); bandEl.appendChild(cur);
-            }
-        }
 
         var tr = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr'); };
         var known = [tr(document.getElementById('bandTitle').getAttribute('data-menu'))];
@@ -286,6 +279,32 @@
                 page.classList.add('has-slim');
             }
         });
+
+
+        // Breadcrumb: Webtymize HRM › Menü › Sekme › (kayıt). Üst seviyeler tıklanabilir, sonuncusu geçerli sayfadır.
+        (function () {
+            var bandEl = document.getElementById('bandTitle');
+            var menuName = bandEl.getAttribute('data-menu'), menuUrl = bandEl.getAttribute('data-url');
+            var trail = [{ t: menuName, u: menuUrl }];
+            if (activeTab) {
+                var tn = activeTab.textContent.replace(/\s+/g, ' ').trim();
+                if (tn && tr(tn) !== tr(menuName)) trail.push({ t: tn, u: activeTab.href });
+            }
+            var detail = document.querySelector('.shell-body .head > h1.page-sub');
+            if (isDetail && detail) trail.push({ t: detail.textContent.replace(/\s+/g, ' ').trim(), u: null });
+            var box = document.getElementById('crumbs');
+            while (bandEl.nextSibling) bandEl.parentNode.removeChild(bandEl.nextSibling);
+            bandEl.parentNode.removeChild(bandEl);
+            trail.forEach(function (c, n) {
+                var last = n === trail.length - 1;
+                var sep = document.createElement('span'); sep.className = 'band-sep'; sep.textContent = '›'; box.appendChild(sep);
+                var el = document.createElement(!last && c.u ? 'a' : 'span');
+                el.className = last ? 'crumb-cur' : 'crumb-link'; el.textContent = c.t;
+                if (!last && c.u) el.href = c.u;
+                if (last) el.setAttribute('aria-current', 'page');
+                box.appendChild(el);
+            });
+        })();
 
         // Genel arama: sol menüdeki sayfa adlarında ara
         (function () {
