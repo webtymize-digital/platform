@@ -131,7 +131,7 @@ class ProductHostTest extends TestCase
     public function test_urun_adresinde_sol_menu_yonetim_grubu_ve_baslik_bandi_gorunur(): void
     {
         $r = $this->as('sahip')->get($this->url('hrm', '/ik'))->assertOk();
-        $r->assertSee('class="shell"', false)->assertSee('shell-band', false);
+        $r->assertSee('class="shell"', false)->assertSee('shell-band', false)->assertSee('gsearchInput', false)->assertSee('Webtymize HRM');
         $r->assertSee('Yönetim')->assertSee('Kullanıcılar')->assertSee('İşlem Kayıtları')->assertSee('Ayarlar');
         $r->assertDontSee('İşe Başlama ve İşten Ayrılma')->assertDontSee('Personel Yönetimi');
         // Firma adresinde eski üst menü sürer

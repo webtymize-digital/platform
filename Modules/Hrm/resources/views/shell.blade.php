@@ -135,6 +135,32 @@
     .avatar-panel a:hover, .avatar-panel button:hover { background: #f4f4f8; }
     .avatar-panel form { margin: 0; }
 
+
+    /* Sekmeler: alt çizgili modern gezinme */
+    .shell-body .hrm-tabs { gap: 24px !important; border-bottom: 1px solid var(--line); margin-bottom: 22px !important; }
+    .shell-body .hrm-tabs a.btn { background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 10px 2px !important; margin-bottom: -1px; font-size: 14px !important; font-weight: 600; color: #6b6b7b !important; border-bottom: 2px solid transparent !important; }
+    .shell-body .hrm-tabs a.btn:hover { color: var(--primary) !important; }
+    .shell-body .hrm-tabs a.btn:not(.ghost) { color: var(--primary) !important; border-bottom-color: var(--primary) !important; }
+    .hrm-page.has-slim > .hrm-tabs { align-self: stretch !important; }
+    .hrm-page.has-slim > .head.slim { align-self: stretch !important; display: flex; align-items: center; margin: 0 0 22px !important; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+    /* Tablolar: normal yazımlı başlık, ferah satır */
+    .shell-body th { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: #5a5a6c; }
+    .shell-body td { padding-top: 15px; padding-bottom: 15px; }
+    /* Genel arama */
+    .band-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+    .band-app { color: #9a9aab; font-size: 14px; font-weight: 600; white-space: nowrap; }
+    .band-left .band-sep { color: #c3c3cf; }
+    .gsearch { position: relative; flex: 1 1 360px; max-width: 420px; margin: 0 18px; }
+    .gsearch input { width: 100%; height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px 0 38px; font-size: 14px; background: #f7f7fa; font-family: inherit; }
+    .gsearch input:focus { outline: 3px solid color-mix(in srgb, var(--primary) 18%, transparent); border-color: var(--primary); background: #fff; }
+    .gsearch svg { position: absolute; left: 12px; top: 11px; width: 18px; height: 18px; fill: none; stroke: #9a9aab; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .gsearch-list { position: absolute; left: 0; right: 0; top: 46px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(20,20,43,.14); padding: 6px; z-index: 50; display: none; }
+    .gsearch-list a { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 14px; }
+    .gsearch-list a small { color: #9a9aab; }
+    .gsearch-list a.on, .gsearch-list a:hover { background: #f0f0f4; }
+    .gsearch-list .none { padding: 10px 12px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 1100px) { .band-app, .band-left .band-sep { display: none; } }
+    @media (max-width: 700px) { .gsearch { display: none; } }
     .shell-body { padding: 24px 32px 32px; }
     .shell-body .head h1.page-sub { font-size: 18px; }
     .hrm-page { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -170,7 +196,12 @@
 
     <div class="shell-main">
         <header class="shell-band">
-            <div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}">{{ $bandTitle }}</div>
+            <div class="band-left"><span class="band-app">Webtymize HRM</span><span class="band-sep">›</span><div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}">{{ $bandTitle }}</div></div>
+            <div class="gsearch" id="gsearch">
+                {!! $sSvg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') !!}
+                <input type="search" id="gsearchInput" placeholder="Menüde ara…  ( / )" autocomplete="off" aria-label="Menüde ara">
+                <div class="gsearch-list" id="gsearchList"></div>
+            </div>
             @if ($authUser)
                 <div class="band-right">
                     <a href="{{ route('notifications.index') }}" class="bell" title="Bildirimler">{!! $sSvg($sIcons['bildirim']) !!}@if ($unread)<span class="count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
@@ -255,5 +286,43 @@
                 page.classList.add('has-slim');
             }
         });
+
+        // Genel arama: sol menüdeki sayfa adlarında ara
+        (function () {
+            var input = document.getElementById('gsearchInput'), list = document.getElementById('gsearchList');
+            if (!input) return;
+            var items = Array.prototype.map.call(document.querySelectorAll('.shell-nav a'), function (a) {
+                var grp = ''; var el = a.previousElementSibling;
+                while (el) { if (el.classList.contains('sep')) { grp = el.textContent.trim(); break; } el = el.previousElementSibling; }
+                return { label: a.getAttribute('title') || a.textContent.trim(), url: a.href, group: grp };
+            });
+            var norm = function (t) { return (t || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim(); };
+            var cur = -1, shown = [];
+            function render() {
+                var q = norm(input.value);
+                if (!q) { list.style.display = 'none'; return; }
+                shown = items.filter(function (i) { return norm(i.label).indexOf(q) !== -1; });
+                list.innerHTML = '';
+                if (!shown.length) { list.innerHTML = '<div class="none">Sonuç bulunamadı</div>'; }
+                shown.forEach(function (i, n) {
+                    var a = document.createElement('a'); a.href = i.url;
+                    a.innerHTML = '<span></span><small></small>'; a.firstChild.textContent = i.label; a.lastChild.textContent = i.group;
+                    if (n === cur) a.className = 'on';
+                    list.appendChild(a);
+                });
+                list.style.display = 'block';
+            }
+            input.addEventListener('input', function () { cur = 0; render(); });
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown') { cur = Math.min(cur + 1, shown.length - 1); render(); e.preventDefault(); }
+                else if (e.key === 'ArrowUp') { cur = Math.max(cur - 1, 0); render(); e.preventDefault(); }
+                else if (e.key === 'Enter' && shown[cur < 0 ? 0 : cur]) { window.location = shown[cur < 0 ? 0 : cur].url; e.preventDefault(); }
+                else if (e.key === 'Escape') { input.value = ''; list.style.display = 'none'; input.blur(); }
+            });
+            document.addEventListener('click', function (e) { if (!document.getElementById('gsearch').contains(e.target)) list.style.display = 'none'; });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); input.focus(); }
+            });
+        })();
     })();
 </script>
