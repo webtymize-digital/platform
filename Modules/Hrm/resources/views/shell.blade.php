@@ -78,7 +78,9 @@
         : trim(explode('·', $__env->yieldContent('title', 'Webtymize HRM'))[0]));
 
     $sInitials = collect(preg_split('/\s+/u', trim((string) $authUser?->name)))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
-    $sBrand = $org?->brandText() ?? 'Webtymize';
+    $sBrand = 'Webtymize HRM';
+    $sRouteName = (string) request()->route()?->getName();
+    $sDetail = (bool) preg_match('/\.(show|edit|create|form)$/', $sRouteName);
 @endphp
 
 <style>
@@ -88,11 +90,11 @@
     .shell-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; min-height: 58px; }
     .shell-brand .mark { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: var(--primary); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .shell-brand .mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; }
-    .shell-brand .name { flex: 1; font-weight: 800; font-size: 16px; color: var(--primary); line-height: 1.2; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .shell-brand .name { flex: 1; font-weight: 800; font-size: 17px; letter-spacing: -.2px; color: #111; white-space: nowrap; line-height: 1.2; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .shell-brand .name.logo-only { display: none; }
     .shell-brand .mark.wide { flex: 0 1 auto; width: auto; max-width: 150px; height: 40px; background: none; border-radius: 0; }
     .shell-brand .mark.wide img { width: auto; max-width: 150px; height: 40px; background: none; padding: 0; }
-    .shell-brand .w-only { display: none; width: 40px; height: 40px; object-fit: contain; }
+    .shell-brand .w-only { display: block; flex: 0 0 40px; width: 40px; height: 40px; object-fit: contain; }
     .shell-toggle { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5a5a6c; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
     .shell-toggle:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
     .shell-toggle svg, .shell-nav a svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -100,8 +102,8 @@
     .shell-nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 2px; border-radius: 12px; text-decoration: none; color: #4a4a5c; font-weight: 500; font-size: 14px; line-height: 1.3; white-space: nowrap; transition: background .12s, color .12s; }
     .shell-nav a svg { flex: 0 0 20px; width: 20px; height: 20px; opacity: .8; }
     .shell-nav a:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
-    .shell-nav a.active { background: color-mix(in srgb, var(--primary) 12%, #fff); color: var(--primary); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
-    .shell-nav a.active svg { opacity: 1; color: var(--accent); }
+    .shell-nav a.active { background: #ececef; color: #111; font-weight: 700; box-shadow: inset 0 0 0 1px #e1e1e6; }
+    .shell-nav a.active svg { opacity: 1; color: #111; }
     .shell-nav .sep { margin: 16px 12px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #9a9aab; font-weight: 700; white-space: nowrap; }
     .shell-nav .sep:first-child { margin-top: 2px; }
 
@@ -109,7 +111,6 @@
     .shell.collapsed .shell-brand { flex-direction: column; gap: 10px; padding-bottom: 12px; }
     .shell.collapsed .shell-brand .name { display: none; }
     .shell.collapsed .shell-brand .mark { display: none; }
-    .shell.collapsed .shell-brand .w-only { display: block; }
     .shell.collapsed .shell-nav a { justify-content: center; padding: 11px 0; }
     .shell.collapsed .shell-nav a span { display: none; }
     .shell.collapsed .shell-nav .sep { height: 1px; margin: 12px 14px; padding: 0; background: var(--line); font-size: 0; }
@@ -153,10 +154,8 @@
 <div class="shell" id="shell">
     <aside class="shell-side">
         <div class="shell-brand">
-            @php($sHasLogo = $logoUrl && ($brandMode ?? 'text') !== 'text')
-            <span class="mark {{ $sHasLogo ? 'wide' : '' }}">@if ($sHasLogo)<img src="{{ $logoUrl }}" alt="">@else{{ mb_strtoupper(mb_substr($sBrand, 0, 1)) }}@endif</span>
             <img class="w-only" src="{{ asset('img/webtymize-w.png') }}" alt="{{ $sBrand }}">
-            <span class="name {{ ($brandMode ?? 'text') === 'logo' ? 'logo-only' : '' }}">{{ $sBrand }}</span>
+            <span class="name">Webtymize HRM</span>
             <button type="button" class="shell-toggle" id="sideToggle" title="Menüyü aç / kapat" aria-label="Menüyü aç veya kapat">{!! $sSvg('<path d="M4 6h16M4 12h16M4 18h16"/>') !!}</button>
         </div>
         <nav class="shell-nav">
@@ -236,10 +235,18 @@
         var tr = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr'); };
         var known = [tr(document.getElementById('bandTitle').getAttribute('data-menu'))];
         document.querySelectorAll('.shell-body .hrm-tabs a').forEach(function (a) { known.push(tr(a.textContent)); });
+        var isDetail = {{ $sDetail ? 'true' : 'false' }};
+        var stem = function (w) { return tr(w).replace(/[^a-zçğıöşü0-9 ]/g, '').slice(0, 4); };
+        var tabName = activeTab ? activeTab.textContent : '';
+        var sameTopic = function (title) {
+            if (isDetail || !tabName) return false;
+            var tabStems = tr(tabName).split(' ').filter(function (w) { return w.length >= 4; }).map(stem);
+            return title.split(' ').some(function (w) { return w.length >= 4 && tabStems.indexOf(stem(w)) !== -1; });
+        };
         var page = document.querySelector('.shell-body .hrm-page');
         document.querySelectorAll('.shell-body .head > h1').forEach(function (h) {
             var head = h.parentElement;
-            if (known.indexOf(tr(h.textContent)) === -1) { h.classList.add('page-sub'); return; }
+            if (known.indexOf(tr(h.textContent)) === -1 && !sameTopic(tr(h.textContent))) { h.classList.add('page-sub'); return; }
             h.style.display = 'none';
             var rest = Array.prototype.some.call(head.children, function (c) { return c !== h; });
             if (!rest) { head.style.display = 'none'; return; }
