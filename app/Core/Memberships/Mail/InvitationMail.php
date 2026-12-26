@@ -14,11 +14,14 @@ class InvitationMail extends Mailable
         public string $roleLabel,
         public string $url,
         public CarbonInterface $expiresAt,
+        public ?string $productName = null,
     ) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: $this->organizationName.' çalışma alanına davet edildiniz');
+        return new Envelope(subject: $this->productName
+            ? $this->productName.'\'e davet edildiniz'
+            : $this->organizationName.' çalışma alanına davet edildiniz');
     }
 
     public function content(): Content

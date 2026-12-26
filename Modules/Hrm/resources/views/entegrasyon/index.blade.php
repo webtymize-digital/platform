@@ -1,9 +1,9 @@
 @extends('hrm::layout')
 
-@section('title', 'Entegrasyon ve Veri Yönetimi')
+@section('title', 'Entegrasyon ve Veri')
 
 @section('hrm')
-    <div class="head"><h1>Entegrasyon ve Veri Yönetimi</h1></div>
+    <div class="head"><h1>Entegrasyon ve Veri</h1></div>
     @include('hrm::entegrasyon.tabs')
 
     @if (! $enabled)

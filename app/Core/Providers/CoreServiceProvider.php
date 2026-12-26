@@ -26,6 +26,7 @@ class CoreServiceProvider extends ServiceProvider
         Gate::define('members.manage', [MemberPolicy::class, 'manage']);
         Gate::define('members.updateRole', [MemberPolicy::class, 'updateRole']);
         Gate::define('members.toggleStatus', [MemberPolicy::class, 'toggleStatus']);
+        Gate::define('members.delete', [MemberPolicy::class, 'delete']);
         Gate::define('members.products', [MemberPolicy::class, 'manageProducts']);
         Gate::define('invitations.manage', [MemberPolicy::class, 'manageInvitation']);
 

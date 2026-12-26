@@ -93,8 +93,8 @@ class FoundationTest extends TestCase
     public function test_yeni_firmada_yalnizca_varsayilan_moduller_acik(): void
     {
         $this->as('sahip')->get($this->url('/ik'))->assertOk()
-            ->assertSee('Personel Yönetimi')
-            ->assertSee('Organizasyon Yönetimi')
+            ->assertSee('Personel')
+            ->assertSee('Organizasyon')
             ->assertDontSee('İzin ve Devamsızlık')
             ->assertDontSee('Ücret ve Yan Haklar');
     }

@@ -18,6 +18,11 @@ return [
         'kb' => 'projects',
     ],
 
+    // Ürün adreslerinde e-postalarda ve ekranlarda görünen ürün adı
+    'product_names' => [
+        'hrm' => 'Webtymize HRM',
+    ],
+
     // Firmaların alamayacağı alt alan adları (şirketin kendi servisleri ve teknik adresler)
     'reserved_subdomains' => [
         'www', 'panel', 'api', 'admin', 'app', 'mail', 'smtp', 'ftp', 'cdn', 'static', 'assets',

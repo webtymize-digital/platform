@@ -17,7 +17,7 @@ class InvitationService
      * Adrese davet gönderir. Aynı adrese bekleyen bir davet varsa yenisi açılmaz,
      * o davetin kodu yenilenip tekrar gönderilir.
      */
-    public function invite(Organization $organization, string $email, string $role, array $invitedBy = []): Invitation
+    public function invite(Organization $organization, string $email, string $role, array $invitedBy = [], ?string $productHost = null): Invitation
     {
         $email = Str::lower(trim($email));
 
@@ -34,24 +34,25 @@ class InvitationService
 
         $invitation->role = $role;
 
-        return $this->send($organization, $invitation);
+        return $this->send($organization, $invitation, $productHost);
     }
 
     /** Daveti yeni bir kodla tekrar gönderir; eski bağlantı çalışmaz. */
-    public function resend(Invitation $invitation): Invitation
+    public function resend(Invitation $invitation, ?string $productHost = null): Invitation
     {
-        return $this->send($invitation->organization()->firstOrFail(), $invitation);
+        return $this->send($invitation->organization()->firstOrFail(), $invitation, $productHost);
     }
 
-    private function send(Organization $organization, Invitation $invitation): Invitation
+    private function send(Organization $organization, Invitation $invitation, ?string $productHost = null): Invitation
     {
         $token = $invitation->issueToken();
 
         Mail::to($invitation->email)->send(new InvitationMail(
             organizationName: $organization->name,
             roleLabel: Membership::ROLE_LABELS[$invitation->role] ?? $invitation->role,
-            url: $organization->url('/davet/'.$token),
+            url: $productHost ? $organization->productUrl($productHost, '/davet/'.$token) : $organization->url('/davet/'.$token),
             expiresAt: $invitation->expires_at->copy(),
+            productName: $productHost ? config('platform.product_names')[$productHost] ?? null : null,
         ));
 
         return $invitation;

@@ -18,7 +18,7 @@
         $tabs[] = ['Geri Bildirim', route('hrm.performans.feedback.index'), request()->routeIs('hrm.performans.feedback.*')];
     }
 @endphp
-<div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">
+<div class="hrm-tabs" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">
     @foreach ($tabs as [$label, $url, $active])
         <a href="{{ $url }}" class="btn small {{ $active ? '' : 'ghost' }}">{{ $label }}</a>
     @endforeach

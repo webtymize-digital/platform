@@ -36,7 +36,7 @@ final class Catalog
 
         return [
             'personel' => [
-                'no' => 1, 'name' => 'Personel Yönetimi', 'ready' => true,
+                'no' => 1, 'name' => 'Personel', 'ready' => true,
                 'desc' => 'Personel kayıtları, profil, özel alanlar ve değişiklik geçmişi.',
                 'depends' => [], 'actions' => $std,
                 'features' => [
@@ -48,7 +48,7 @@ final class Catalog
                 ],
             ],
             'organizasyon' => [
-                'no' => 2, 'name' => 'Organizasyon Yönetimi', 'ready' => true,
+                'no' => 2, 'name' => 'Organizasyon', 'ready' => true,
                 'desc' => 'Departman, pozisyon, iş unvanı, şube ve organizasyon şeması.',
                 'depends' => [], 'actions' => $std,
                 'features' => [
@@ -71,7 +71,7 @@ final class Catalog
                 ],
             ],
             'devam' => [
-                'no' => 4, 'name' => 'Çalışma Süresi ve Devam Takibi', 'ready' => true,
+                'no' => 4, 'name' => 'Devam Takibi', 'ready' => true,
                 'desc' => 'Giriş/çıkış kayıtları, mesai, vardiya, fazla mesai ve puantaj.',
                 'depends' => ['personel'], 'actions' => $std_approve,
                 'features' => [
@@ -123,7 +123,7 @@ final class Catalog
                 ],
             ],
             'egitim' => [
-                'no' => 9, 'name' => 'Eğitim ve Gelişim', 'ready' => true,
+                'no' => 9, 'name' => 'Eğitim', 'ready' => true,
                 'desc' => 'Eğitimler, katılım, sertifikalar ve eğitim geçmişi.',
                 'depends' => ['personel'], 'actions' => $std,
                 'features' => [
@@ -142,7 +142,7 @@ final class Catalog
                 ],
             ],
             'self_servis' => [
-                'no' => 11, 'name' => 'Çalışan ve Yönetici Self Servis', 'ready' => true,
+                'no' => 11, 'name' => 'Benim Sayfam', 'ready' => true,
                 'desc' => 'Çalışanın kendi bilgileri, izin talepleri ve yöneticinin ekip ekranı.',
                 'depends' => ['personel'], 'actions' => ['view', 'update'],
                 'features' => [
@@ -170,7 +170,7 @@ final class Catalog
                 ],
             ],
             'entegrasyon' => [
-                'no' => 15, 'name' => 'Entegrasyon ve Veri Yönetimi', 'ready' => true,
+                'no' => 15, 'name' => 'Entegrasyon ve Veri', 'ready' => true,
                 'desc' => 'CSV ile toplu içe aktarma, veri dışa aktarma, salt-okunur API ve webhook.',
                 'depends' => ['personel'], 'actions' => $std,
                 'features' => [

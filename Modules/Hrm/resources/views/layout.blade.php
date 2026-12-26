@@ -2,6 +2,7 @@
 @extends('core.app')
 
 @php
+    $productShell = request()->attributes->get('product_host') === 'hrm';
     $hrmAccess = app(\Modules\Hrm\Support\HrmAccess::class);
     $hrmModules = \Modules\Hrm\Support\Catalog::modules();
     $canSettings = $hrmAccess->can('ayarlar.manage');
@@ -56,6 +57,16 @@
         @media (max-width: 860px) { .hrm-grid { grid-template-columns: 1fr; } .hrm-side { position: static; } }
     </style>
 
+    @if ($productShell)
+        {{-- Ürün adresinde sol menüyü ve başlık bandını core.app içindeki hrm::shell çizer --}}
+        <div class="hrm-page">
+            @yield('hrm')
+            <footer class="hrm-foot">
+                <div>Webtymize HRM {{ \Modules\Hrm\Support\Catalog::VERSION }}</div>
+                <div>Tüm hakları saklıdır. © {{ date('Y') }} | Webtymize Digital</div>
+            </footer>
+        </div>
+    @else
     <div class="hrm-grid">
         <aside class="hrm-side">
             <a href="{{ route('hrm.home') }}" class="{{ request()->routeIs('hrm.home') ? 'active' : '' }}">{!! $svg($icons['home']) !!}<span>Ana Sayfa</span></a>
@@ -99,4 +110,5 @@
             </footer>
         </main>
     </div>
+    @endif
 @endsection

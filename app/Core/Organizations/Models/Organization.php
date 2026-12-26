@@ -68,4 +68,14 @@ class Organization extends Model
 
         return $scheme.'://'.$this->subdomain.'.'.config('platform.domain').$port.'/'.ltrim($path, '/');
     }
+
+    /** Ürün adresi (ör. https://hrm.webtymize.com); firmanın kendi alt alan adı yerine ürün alt alan adı kullanılır. */
+    public function productUrl(string $productHost, string $path = '/'): string
+    {
+        $app = parse_url((string) config('app.url'));
+        $scheme = $app['scheme'] ?? 'https';
+        $port = isset($app['port']) ? ':'.$app['port'] : '';
+
+        return $scheme.'://'.$productHost.'.'.config('platform.domain').$port.'/'.ltrim($path, '/');
+    }
 }

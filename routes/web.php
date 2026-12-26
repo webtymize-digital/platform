@@ -95,6 +95,9 @@ Route::domain('{organization}.'.$domain)
             // Kullanıcı yönetimi (Sahip ve Yönetici; yetkiler MemberPolicy'de)
             Route::get('/kullanicilar', [MemberController::class, 'index'])->name('members.index');
             Route::post('/kullanicilar/davet', [MemberController::class, 'invite'])->name('members.invite');
+            Route::post('/kullanicilar', [MemberController::class, 'store'])->name('members.store');
+            Route::put('/kullanicilar/{membership}/sifre', [MemberController::class, 'setPassword'])->whereNumber('membership')->name('members.password');
+            Route::delete('/kullanicilar/{membership}', [MemberController::class, 'destroy'])->whereNumber('membership')->name('members.destroy');
             Route::put('/kullanicilar/{membership}/rol', [MemberController::class, 'updateRole'])->whereNumber('membership')->name('members.role');
             Route::put('/kullanicilar/{membership}/urunler', [MemberController::class, 'updateProducts'])->whereNumber('membership')->name('members.products');
             Route::post('/kullanicilar/{membership}/durum', [MemberController::class, 'toggleStatus'])->whereNumber('membership')->name('members.status');

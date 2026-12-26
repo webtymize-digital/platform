@@ -125,4 +125,91 @@ class ProductHostTest extends TestCase
         $this->get($this->url('hr', '/giris'))->assertNotFound();
         $this->get($this->url('x.hrm', '/giris'))->assertNotFound();
     }
+
+    // ── hrm.<domain> yeni düzen: sol menü, başlık bandı, kullanıcı yönetimi ──
+
+    public function test_urun_adresinde_sol_menu_yonetim_grubu_ve_baslik_bandi_gorunur(): void
+    {
+        $r = $this->as('sahip')->get($this->url('hrm', '/ik'))->assertOk();
+        $r->assertSee('class="shell"', false)->assertSee('shell-band', false);
+        $r->assertSee('Yönetim')->assertSee('Kullanıcılar')->assertSee('İşlem Kayıtları')->assertSee('Ayarlar');
+        $r->assertDontSee('İşe Başlama ve İşten Ayrılma')->assertDontSee('Personel Yönetimi');
+        // Firma adresinde eski üst menü sürer
+        $this->as('sahip')->get($this->url('kendimiz', '/kullanicilar'))->assertOk()->assertDontSee('class="shell"', false);
+    }
+
+    public function test_urun_adresinde_kullanicilar_sayfasinda_yetki_sutunu_var_kapasite_yok(): void
+    {
+        $r = $this->as('sahip')->get($this->url('hrm', '/kullanicilar'))->assertOk();
+        $r->assertSee('Yetki')->assertSee('İşlemler')->assertSee('Kullanıcı Ekle')->assertDontSee('Ürün erişimi')->assertDontSee('Kapasite');
+    }
+
+    public function test_urun_adresinde_kullanici_eklenir_sifre_bir_kez_gosterilir_ve_kapasite_sinirsizdir(): void
+    {
+        $this->own->update(['user_capacity' => 1]);
+
+        $this->as('sahip')->post($this->url('hrm', '/kullanicilar'), ['name' => 'Yeni Kişi', 'email' => 'yeni@test.com', 'role' => 'member', 'access' => 'staff'])
+            ->assertRedirect()->assertSessionHas('new_password');
+
+        $user = User::where('email', 'yeni@test.com')->firstOrFail();
+        $mem = Membership::withoutGlobalScopes()->where('user_id', $user->id)->firstOrFail();
+        $this->assertSame($this->own->id, $mem->organization_id);
+        $this->assertTrue(ProductAccess::withoutGlobalScopes()->where('membership_id', $mem->id)->where('product_key', 'hrm')->where('role', 'staff')->exists());
+    }
+
+    public function test_kullanici_ekleme_firma_adresinde_404_verir(): void
+    {
+        $this->as('sahip')->post($this->url('kendimiz', '/kullanicilar'), ['name' => 'X Kişi', 'email' => 'x@test.com', 'role' => 'member'])->assertNotFound();
+    }
+
+    public function test_urun_adresinde_sifre_belirlenir_ve_giris_yapilabilir(): void
+    {
+        $this->as('sahip')->post($this->url('hrm', '/kullanicilar'), ['name' => 'Yeni Kişi', 'email' => 'yeni@test.com', 'role' => 'member', 'access' => 'staff']);
+        $mem = Membership::withoutGlobalScopes()->whereHas('user', fn ($q) => $q->where('email', 'yeni@test.com'))->firstOrFail();
+
+        $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$mem->id.'/sifre'), ['password' => 'BuYeniSifre2026'])
+            ->assertRedirect()->assertSessionHas('new_password');
+
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('BuYeniSifre2026', $mem->user->fresh()->password));
+    }
+
+    public function test_baska_firmada_da_uyesi_olan_kullanicinin_sifresi_belirlenmez(): void
+    {
+        $this->as('sahip')->post($this->url('hrm', '/kullanicilar'), ['name' => 'Ortak Kişi', 'email' => 'ortak@test.com', 'role' => 'member', 'access' => 'staff']);
+        $user = User::where('email', 'ortak@test.com')->firstOrFail();
+        $mem = Membership::withoutGlobalScopes()->where('user_id', $user->id)->firstOrFail();
+        app(CurrentOrganization::class)->clear();   // istek sonrası kalan firma bağlamı başka firmaya yazmayı engeller
+        Membership::create(['organization_id' => $this->other->id, 'user_id' => $user->id, 'role' => 'member']);
+
+        $old = $user->password;
+        $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$mem->id.'/sifre'), ['password' => 'BuYeniSifre2026'])->assertRedirect();
+        $this->assertSame($old, $user->fresh()->password);
+    }
+
+    public function test_urun_adresinde_kullanici_silinir_son_sahip_ve_kendisi_silinemez(): void
+    {
+        $this->as('sahip')->post($this->url('hrm', '/kullanicilar'), ['name' => 'Silinecek', 'email' => 'sil@test.com', 'role' => 'member', 'access' => 'staff']);
+        $user = User::where('email', 'sil@test.com')->firstOrFail();
+        $mem = Membership::withoutGlobalScopes()->where('user_id', $user->id)->firstOrFail();
+
+        $this->as('sahip')->delete($this->url('hrm', '/kullanicilar/'.$mem->id))->assertRedirect();
+        $this->assertNull(User::where('email', 'sil@test.com')->first());
+        $this->assertFalse(Membership::withoutGlobalScopes()->where('id', $mem->id)->exists());
+
+        // tek sahip kendini silemez
+        $this->as('sahip')->delete($this->url('hrm', '/kullanicilar/'.$this->m['sahip']->id))->assertForbidden();
+        $this->assertTrue(Membership::withoutGlobalScopes()->where('id', $this->m['sahip']->id)->exists());
+    }
+
+    public function test_urun_adresindeki_davet_postasi_hrm_adresini_ve_urun_adini_kullanir(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        $this->as('sahip')->post($this->url('hrm', '/kullanicilar/davet'), ['email' => 'davetli@test.com', 'role' => 'member'])->assertRedirect();
+
+        \Illuminate\Support\Facades\Mail::assertSent(\App\Core\Memberships\Mail\InvitationMail::class, function ($mail) {
+            return $mail->hasTo('davetli@test.com')
+                && str_contains($mail->envelope()->subject, "Webtymize HRM'e")
+                && str_contains($mail->render(), 'hrm.'.config('platform.domain').'/davet/');
+        });
+    }
 }

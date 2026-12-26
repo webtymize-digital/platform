@@ -9,6 +9,9 @@
     $unread = $authUser ? \App\Core\Notifications\Models\WorkspaceNotification::forUser($authUser)->whereNull('read_at')->count() : 0;
     $colors = $org?->themeColors() ?? \App\Core\Organizations\Theme::colors(null);
     $logoUrl = $org?->logoPath() ? route('branding.logo', ['v' => $org->theme['logo_version'] ?? '1']) : null;
+    $brandMode = $org?->brandDisplay() ?? 'text';
+    // Şirketin kendi ürün adresi (hrm.<alan adı>): üst çalışma alanı menüsü yerine sol menülü ürün düzeni
+    $productShell = request()->attributes->get('product_host') === 'hrm';
 @endphp
 <!DOCTYPE html>
 <html lang="tr">
@@ -78,9 +81,11 @@
     </style>
 </head>
 <body>
+@if ($productShell)
+    @include('hrm::shell')
+@else
     <div class="top">
         <strong style="display: flex; align-items: center; gap: 10px;">
-            @php($brandMode = $org?->brandDisplay() ?? 'text')
             @if ($logoUrl && $brandMode !== 'text')<img src="{{ $logoUrl }}" alt="{{ $brandMode === 'logo' ? $org?->brandText() : '' }}" style="height: 32px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 6px; padding: 2px 4px;">@endif
             @if ($brandMode !== 'logo'){{ $org?->brandText() }}@endif
         </strong>
@@ -114,5 +119,6 @@
         @endif
         @yield('content')
     </div>
+@endif
 </body>
 </html>

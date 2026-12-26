@@ -1,0 +1,230 @@
+{{-- Şirketin kendi ürün adresi (hrm.<alan adı>) düzeni: logolu, daralıp genişleyen sol menü + sayfa başlık bandı.
+     Çalışma alanı üst menüsü bu adreste yoktur; Kullanıcılar, Ayarlar ve İşlem Kayıtları sol menüde "Yönetim" altındadır. --}}
+@php
+    $sAccess = app(\Modules\Hrm\Support\HrmAccess::class);
+    $sModules = \Modules\Hrm\Support\Catalog::modules();
+    $sVisible = array_values(array_diff($sAccess->visibleModules(), ['surecler']));
+    $sSvg = fn (string $d) => '<svg viewBox="0 0 24 24" aria-hidden="true">'.$d.'</svg>';
+    $sIcons = [
+        'home' => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+        'personel' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.5 2.3 3.5 5.2"/>',
+        'organizasyon' => '<rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="2.5" y="16" width="6" height="5" rx="1.5"/><rect x="15.5" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M5.5 16v-4h13v4"/>',
+        'izin' => '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/>',
+        'devam' => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+        'ise_alim' => '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-5.5 7-5.5"/><circle cx="17" cy="17" r="3.5"/><path d="M19.5 19.5L22 22"/>',
+        'belge' => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+        'performans' => '<path d="M3 20h18"/><path d="M5 20v-6M10 20V8M15 20v-9M20 20V4"/>',
+        'egitim' => '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/>',
+        'ucret' => '<rect x="2.5" y="6" width="19" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/>',
+        'self_servis' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/>',
+        'rapor' => '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+        'bildirim' => '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+        'entegrasyon' => '<path d="M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8"/><path d="M12 14v7M8 21h8"/>',
+        'hakkinda' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/>',
+        'kullanicilar' => '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/><path d="M19 4v4M17 6h4"/>',
+        'ayarlar' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+        'kayitlar' => '<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+        'roller' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    ];
+
+    $sGroups = [
+        'Çalışanlar' => ['personel', 'organizasyon', 'self_servis'],
+        'Zaman ve İzin' => ['izin', 'devam'],
+        'Gelişim' => ['ise_alim', 'performans', 'egitim'],
+        'Belgeler ve Ücret' => ['belge', 'ucret'],
+        'Raporlama ve İletişim' => ['rapor', 'bildirim', 'entegrasyon'],
+    ];
+    $sGrouped = array_merge(...array_values($sGroups));
+
+    $sItem = fn (string $label, string $url, string $icon, bool $active) => compact('label', 'url', 'icon', 'active');
+    $sMenu = [];
+    $sMenu[''] = [$sItem('Ana Sayfa', route('hrm.home'), 'home', request()->routeIs('hrm.home'))];
+    foreach ($sGroups as $groupName => $keys) {
+        foreach (array_values(array_intersect($keys, $sVisible)) as $m) {
+            $url = $sModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]);
+            $active = request()->routeIs("hrm.$m.*") || (request()->routeIs('hrm.module') && request()->route('module') === $m);
+            $sMenu[$groupName][] = $sItem($sModules[$m]['name'], $url, $m, $active);
+        }
+    }
+    foreach (array_values(array_diff($sVisible, $sGrouped)) as $m) {
+        $url = $sModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]);
+        $sMenu['Diğer'][] = $sItem($sModules[$m]['name'], $url, $m, request()->routeIs("hrm.$m.*"));
+    }
+
+    $sCanSettings = $sAccess->can('ayarlar.manage');
+    $sCanRoles = $sAccess->can('roller.manage');
+    if ($canMembers) {
+        $sMenu['Yönetim'][] = $sItem('Kullanıcılar', route('members.index'), 'kullanicilar', request()->routeIs('members.*'));
+        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('settings.edit'), 'ayarlar', request()->routeIs('settings.*'));
+        $sMenu['Yönetim'][] = $sItem('İşlem Kayıtları', route('audit.index'), 'kayitlar', request()->routeIs('audit.*'));
+    }
+    if ($sCanSettings) {
+        $sMenu['Yönetim'][] = $sItem('Modül Ayarları', route('hrm.settings.edit'), 'ayarlar', request()->routeIs('hrm.settings.*'));
+    }
+    if ($sCanRoles) {
+        $sMenu['Yönetim'][] = $sItem('Roller ve Yetkiler', route('hrm.roles.index'), 'roller', request()->routeIs('hrm.roles.*'));
+    }
+    $sMenu['Ürün'][] = $sItem('Hakkında', route('hrm.about'), 'hakkinda', request()->routeIs('hrm.about'));
+
+    // Sayfa başlığı her zaman soldaki seçili menünün adıdır; menüde olmayan sayfalar için kısa bir karşılık
+    $bandTitle = null;
+    foreach ($sMenu as $items) {
+        foreach ($items as $it) {
+            if ($it['active']) { $bandTitle = $it['label']; }
+        }
+    }
+    $bandTitle ??= request()->routeIs('profile.*') ? 'Profil ve Hesap'
+        : (request()->routeIs('notifications.*') ? 'Bildirimler'
+        : trim(explode('·', $__env->yieldContent('title', 'Webtymize HRM'))[0]));
+
+    $sInitials = collect(preg_split('/\s+/u', trim((string) $authUser?->name)))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
+    $sBrand = $org?->brandText() ?? 'Webtymize';
+@endphp
+
+<style>
+    body { background: var(--bg); }
+    .shell { display: flex; min-height: 100vh; }
+    .shell-side { flex: 0 0 268px; width: 268px; background: #fff; border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden; padding: 14px 12px 18px; transition: width .18s, flex-basis .18s; z-index: 30; }
+    .shell-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; min-height: 58px; }
+    .shell-brand .mark { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: var(--primary); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .shell-brand .mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; }
+    .shell-brand .name { flex: 1; font-weight: 800; font-size: 16px; color: var(--primary); line-height: 1.2; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .shell-brand .name.logo-only { display: none; }
+    .shell-toggle { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5a5a6c; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+    .shell-toggle:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
+    .shell-toggle svg, .shell-nav a svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .shell-toggle svg { width: 18px; height: 18px; }
+    .shell-nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-bottom: 2px; border-radius: 12px; text-decoration: none; color: #4a4a5c; font-weight: 500; font-size: 14px; line-height: 1.3; white-space: nowrap; transition: background .12s, color .12s; }
+    .shell-nav a svg { flex: 0 0 20px; width: 20px; height: 20px; opacity: .8; }
+    .shell-nav a:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
+    .shell-nav a.active { background: color-mix(in srgb, var(--primary) 12%, #fff); color: var(--primary); font-weight: 700; box-shadow: inset 3px 0 0 var(--accent); }
+    .shell-nav a.active svg { opacity: 1; color: var(--accent); }
+    .shell-nav .sep { margin: 16px 12px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #9a9aab; font-weight: 700; white-space: nowrap; }
+    .shell-nav .sep:first-child { margin-top: 2px; }
+
+    .shell.collapsed .shell-side { flex-basis: 76px; width: 76px; padding-left: 8px; padding-right: 8px; }
+    .shell.collapsed .shell-brand { flex-direction: column; gap: 10px; padding-bottom: 12px; }
+    .shell.collapsed .shell-brand .name { display: none; }
+    .shell.collapsed .shell-nav a { justify-content: center; padding: 11px 0; }
+    .shell.collapsed .shell-nav a span { display: none; }
+    .shell.collapsed .shell-nav .sep { height: 1px; margin: 12px 14px; padding: 0; background: var(--line); font-size: 0; }
+
+    .shell-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+    .shell-band { position: sticky; top: 0; z-index: 20; height: 66px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 32px; }
+    .shell-band .band-title { font-size: 21px; font-weight: 800; color: var(--primary); letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shell-band .band-right { display: flex; align-items: center; gap: 14px; }
+    .bell { position: relative; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #4a4a5c; text-decoration: none; border: 1px solid var(--line); background: #fff; }
+    .bell:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
+    .bell svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .bell .count { position: absolute; top: -4px; right: -4px; min-width: 18px; padding: 1px 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; text-align: center; }
+    .avatar-menu { position: relative; }
+    .avatar-menu summary { list-style: none; cursor: pointer; }
+    .avatar-menu summary::-webkit-details-marker { display: none; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; overflow: hidden; position: relative; }
+    .avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .avatar-panel { position: absolute; right: 0; top: 50px; width: 250px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(20,20,43,.14); padding: 14px; z-index: 40; }
+    .avatar-panel .who-name { font-weight: 700; }
+    .avatar-panel .who-mail { font-size: 13px; color: var(--muted); margin-bottom: 10px; word-break: break-all; }
+    .avatar-panel a, .avatar-panel button { display: block; width: 100%; text-align: left; padding: 9px 10px; border-radius: 9px; border: 0; background: none; color: var(--text); font-size: 14px; text-decoration: none; cursor: pointer; font-family: inherit; }
+    .avatar-panel a:hover, .avatar-panel button:hover { background: #f4f4f8; }
+    .avatar-panel form { margin: 0; }
+
+    .shell-body { padding: 24px 32px 32px; }
+    .shell-body .head h1.page-sub { font-size: 18px; }
+    .hrm-page { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .hrm-page > * { grid-column: 1 / -1; min-width: 0; }
+    .hrm-page.has-slim { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
+    .hrm-page.has-slim > .hrm-tabs { grid-column: 1; grid-row: 1; align-self: start; }
+    .hrm-page.has-slim > .head.slim { grid-column: 2; grid-row: 1; margin: 0 0 18px; align-self: start; }
+    .hrm-foot { margin: 34px 0 6px; text-align: center; font-size: 13px; color: var(--muted); line-height: 1.7; }
+    @media (max-width: 860px) {
+        .shell-side { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); width: 268px; flex-basis: 268px; }
+        .shell.open .shell-side { transform: none; box-shadow: 0 0 40px rgba(0,0,0,.2); }
+        .shell-band { padding: 0 16px; }
+        .shell-body { padding: 18px 16px 28px; }
+    }
+</style>
+
+<div class="shell" id="shell">
+    <aside class="shell-side">
+        <div class="shell-brand">
+            <span class="mark">@if ($logoUrl && ($brandMode ?? 'text') !== 'text')<img src="{{ $logoUrl }}" alt="">@else{{ mb_strtoupper(mb_substr($sBrand, 0, 1)) }}@endif</span>
+            <span class="name {{ ($brandMode ?? 'text') === 'logo' ? 'logo-only' : '' }}">{{ $sBrand }}</span>
+            <button type="button" class="shell-toggle" id="sideToggle" title="Menüyü aç / kapat" aria-label="Menüyü aç veya kapat">{!! $sSvg('<path d="M4 6h16M4 12h16M4 18h16"/>') !!}</button>
+        </div>
+        <nav class="shell-nav">
+            @foreach ($sMenu as $groupName => $items)
+                @if ($groupName !== '')<div class="sep">{{ $groupName }}</div>@endif
+                @foreach ($items as $it)
+                    <a href="{{ $it['url'] }}" title="{{ $it['label'] }}" class="{{ $it['active'] ? 'active' : '' }}">{!! $sSvg($sIcons[$it['icon']] ?? $sIcons['home']) !!}<span>{{ $it['label'] }}</span></a>
+                @endforeach
+            @endforeach
+        </nav>
+    </aside>
+
+    <div class="shell-main">
+        <header class="shell-band">
+            <div class="band-title" id="bandTitle">{{ $bandTitle }}</div>
+            @if ($authUser)
+                <div class="band-right">
+                    <a href="{{ route('notifications.index') }}" class="bell" title="Bildirimler">{!! $sSvg($sIcons['bildirim']) !!}@if ($unread)<span class="count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
+                    <details class="avatar-menu" id="avatarMenu">
+                        <summary title="{{ $authUser->name }}"><span class="avatar">{{ $sInitials }}<img src="{{ route('hrm.self_servis.photo') }}" alt="" onerror="this.remove()"></span></summary>
+                        <div class="avatar-panel">
+                            <div class="who-name">{{ $authUser->name }}</div>
+                            <div class="who-mail">{{ $authUser->email }}@if ($me) · {{ $me->roleLabel() }}@endif</div>
+                            <a href="{{ route('profile.edit') }}">Profil ve Hesap</a>
+                            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Çıkış Yap</button></form>
+                        </div>
+                    </details>
+                </div>
+            @endif
+        </header>
+
+        <div class="shell-body">
+            @if (session('status'))
+                <div class="alert">{{ session('status') }}</div>
+            @endif
+            @yield('content')
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var shell = document.getElementById('shell');
+        try { if (localStorage.getItem('hrmSide') === '1') shell.classList.add('collapsed'); } catch (e) {}
+        document.getElementById('sideToggle').addEventListener('click', function () {
+            if (window.matchMedia('(max-width: 860px)').matches) { shell.classList.toggle('open'); return; }
+            shell.classList.toggle('collapsed');
+            try { localStorage.setItem('hrmSide', shell.classList.contains('collapsed') ? '1' : '0'); } catch (e) {}
+        });
+
+        var menu = document.getElementById('avatarMenu');
+        document.addEventListener('click', function (e) { if (menu && !menu.contains(e.target)) menu.removeAttribute('open'); });
+
+        // Sayfa başlığı soldaki menü adıdır: sayfanın kendi başlığı menü adı ya da sekme adıyla aynıysa gizlenir,
+        // kişi/kayıt adı gibi farklı bir başlıksa alt başlık olarak kalır. Yeni kayıt gibi işlem butonları sekmelerle aynı satıra alınır.
+        var seen = {};
+        document.querySelectorAll('.shell-body .alert').forEach(function (a) {
+            var k = a.className + '|' + a.textContent.replace(/\s+/g, ' ').trim();
+            if (seen[k]) a.remove(); else seen[k] = 1;
+        });
+
+        var tr = function (t) { return (t || '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('tr'); };
+        var known = [tr(document.getElementById('bandTitle').textContent)];
+        document.querySelectorAll('.shell-body .hrm-tabs a').forEach(function (a) { known.push(tr(a.textContent)); });
+        var page = document.querySelector('.shell-body .hrm-page');
+        document.querySelectorAll('.shell-body .head > h1').forEach(function (h) {
+            var head = h.parentElement;
+            if (known.indexOf(tr(h.textContent)) === -1) { h.classList.add('page-sub'); return; }
+            h.style.display = 'none';
+            var rest = Array.prototype.some.call(head.children, function (c) { return c !== h; });
+            if (!rest) { head.style.display = 'none'; return; }
+            if (page && head.parentElement === page && page.querySelector(':scope > .hrm-tabs')) {
+                head.classList.add('slim');
+                page.classList.add('has-slim');
+            }
+        });
+    })();
+</script>

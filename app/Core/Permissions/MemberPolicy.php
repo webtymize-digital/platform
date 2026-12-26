@@ -63,6 +63,12 @@ class MemberPolicy
             && ! ($target->isActive() && $this->isLastActiveOwner($target));
     }
 
+    /** Üyeyi firmadan tamamen kaldırma: durum değiştirmeyle aynı sınırlar (kendini ve son aktif Sahibi silemez). */
+    public function delete(User $user, Membership $target): bool
+    {
+        return $this->manage($user, $target) && ! $this->isLastActiveOwner($target);
+    }
+
     /** Ürün erişimleri: Sahip ve Yönetici kendi erişimlerini de düzenleyebilir; Sahiplerinkini yalnızca Sahip. */
     public function manageProducts(User $user, Membership $target): bool
     {

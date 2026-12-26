@@ -3,7 +3,7 @@
 @section('title', 'Devam Takibi')
 
 @section('hrm')
-    <div class="head"><h1>Çalışma Süresi ve Devam Takibi</h1></div>
+    <div class="head"><h1>Devam Takibi</h1></div>
     @include('hrm::devam.tabs')
 
     @if ($own)

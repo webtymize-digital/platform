@@ -73,6 +73,15 @@ class Entitlements
         return $organization->storage_mb * 1024 * 1024;
     }
 
+    /**
+     * Şirketin kendi firmasında (platform.own_organization) kullanıcı sınırı yoktur;
+     * müşteri firmalarında paketteki kullanıcı kapasitesi geçerlidir.
+     */
+    public function hasSeatLimit(Organization $organization): bool
+    {
+        return $organization->subdomain !== config('platform.own_organization');
+    }
+
     /** Bu üye şu an kapasiteden bir yer tutuyor mu? */
     public function occupiesSeat(Membership $membership): bool
     {
@@ -92,6 +101,10 @@ class Entitlements
     /** Üyeye ürün erişimi açılırsa / üye yeniden açılırsa kapasite yeter mi? */
     public function canTakeSeat(Organization $organization, Membership $membership): bool
     {
+        if (! $this->hasSeatLimit($organization)) {
+            return true;
+        }
+
         return $this->occupiesSeat($membership) || $this->usedSeats($organization) < $organization->user_capacity;
     }
 
