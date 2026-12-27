@@ -76,7 +76,7 @@
                 @if (count($items))
                     <div class="sep">{{ $groupName }}</div>
                     @foreach ($items as $m)
-                        <a href="{{ $hrmModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]) }}" class="{{ request()->is('ik/modul/'.$m, 'ik/'.$m, 'ik/'.$m.'/*') ? 'active' : '' }}">{!! $svg($icons[$m] ?? $icons['home']) !!}<span>{{ $hrmModules[$m]['name'] }}</span></a>
+                        <a href="{{ \Illuminate\Support\Facades\Route::has("hrm.$m.overview") ? route("hrm.$m.overview") : ($hrmModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m])) }}" class="{{ request()->is('ik/modul/'.$m, 'ik/'.$m, 'ik/'.$m.'/*') ? 'active' : '' }}">{!! $svg($icons[$m] ?? $icons['home']) !!}<span>{{ $hrmModules[$m]['name'] }}</span></a>
                     @endforeach
                 @endif
             @endforeach
@@ -85,7 +85,7 @@
             @if (count($others))
                 <div class="sep">Diğer</div>
                 @foreach ($others as $m)
-                    <a href="{{ $hrmModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]) }}" class="{{ request()->is('ik/modul/'.$m, 'ik/'.$m, 'ik/'.$m.'/*') ? 'active' : '' }}">{!! $svg($icons[$m] ?? $icons['home']) !!}<span>{{ $hrmModules[$m]['name'] }}</span></a>
+                    <a href="{{ \Illuminate\Support\Facades\Route::has("hrm.$m.overview") ? route("hrm.$m.overview") : ($hrmModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m])) }}" class="{{ request()->is('ik/modul/'.$m, 'ik/'.$m, 'ik/'.$m.'/*') ? 'active' : '' }}">{!! $svg($icons[$m] ?? $icons['home']) !!}<span>{{ $hrmModules[$m]['name'] }}</span></a>
                 @endforeach
             @endif
 

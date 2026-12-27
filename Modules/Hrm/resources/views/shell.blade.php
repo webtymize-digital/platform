@@ -41,13 +41,15 @@
     $sMenu[''] = [$sItem('Ana Sayfa', route('hrm.home'), 'home', request()->routeIs('hrm.home'))];
     foreach ($sGroups as $groupName => $keys) {
         foreach (array_values(array_intersect($keys, $sVisible)) as $m) {
-            $url = $sModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]);
+            $url = \Illuminate\Support\Facades\Route::has("hrm.$m.overview") ? route("hrm.$m.overview")
+                : ($sModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]));
             $active = request()->routeIs("hrm.$m.*") || (request()->routeIs('hrm.module') && request()->route('module') === $m);
             $sMenu[$groupName][] = $sItem($sModules[$m]['name'], $url, $m, $active);
         }
     }
     foreach (array_values(array_diff($sVisible, $sGrouped)) as $m) {
-        $url = $sModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]);
+        $url = \Illuminate\Support\Facades\Route::has("hrm.$m.overview") ? route("hrm.$m.overview")
+            : ($sModules[$m]['ready'] ? route("hrm.$m.index") : route('hrm.module', ['module' => $m]));
         $sMenu['Diğer'][] = $sItem($sModules[$m]['name'], $url, $m, request()->routeIs("hrm.$m.*"));
     }
 

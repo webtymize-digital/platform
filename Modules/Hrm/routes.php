@@ -21,6 +21,7 @@ use Modules\Hrm\Http\Controllers\CertificateController;
 use Modules\Hrm\Http\Controllers\FeedbackController;
 use Modules\Hrm\Http\Controllers\GoalController;
 use Modules\Hrm\Http\Controllers\OrganizationController;
+use Modules\Hrm\Http\Controllers\OverviewController;
 use Modules\Hrm\Http\Controllers\PerformanceReportController;
 use Modules\Hrm\Http\Controllers\ReportController;
 use Modules\Hrm\Http\Controllers\ReviewController;
@@ -61,6 +62,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 1: Personel (kapsam ve alan yetkileri controller'da; kapsam dışı kayıt 404)
     Route::middleware(EnsureHrmModule::class.':personel')->prefix('personel')->name('personel.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'personel')->name('overview');
         Route::get('/', [EmployeeController::class, 'index'])->name('index');
         Route::get('/disa-aktar', [EmployeeController::class, 'export'])->name('export');
         Route::get('/yeni', [EmployeeController::class, 'create'])->name('create');
@@ -80,6 +82,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 2: Organizasyon (modül kapalıysa 404, görüntüleme yetkisi yoksa 403; eylem yetkileri controller'larda)
     Route::middleware(EnsureHrmModule::class.':organizasyon')->prefix('organizasyon')->name('organizasyon.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'organizasyon')->name('overview');
         Route::get('/', [DepartmentController::class, 'index'])->name('index');
         Route::post('/departmanlar', [DepartmentController::class, 'store'])->name('store');
         Route::get('/departmanlar/{department}/duzenle', [DepartmentController::class, 'edit'])->whereNumber('department')->name('edit');
@@ -101,6 +104,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 3: İzin ve Devamsızlık (kapsam ve eylem yetkileri controller'larda; kapsam dışı kayıt 404)
     Route::middleware(EnsureHrmModule::class.':izin')->prefix('izin')->name('izin.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'izin')->name('overview');
         Route::get('/', [LeaveRequestController::class, 'index'])->name('index');
         Route::get('/yeni', [LeaveRequestController::class, 'create'])->name('create');
         Route::post('/', [LeaveRequestController::class, 'store'])->name('store');
@@ -133,6 +137,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 4: Çalışma Süresi ve Devam Takibi (kapsam ve eylem yetkileri controller'larda; kapsam dışı kayıt 404)
     Route::middleware(EnsureHrmModule::class.':devam')->prefix('devam')->name('devam.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'devam')->name('overview');
         Route::get('/', [TimeController::class, 'index'])->name('index');
         Route::post('/giris', [TimeController::class, 'clockIn'])->name('clock-in');
         Route::post('/cikis', [TimeController::class, 'clockOut'])->name('clock-out');
@@ -248,6 +253,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 9: Eğitim ve Gelişim (eylem yetkileri ve kapsam controller'larda; kapsam dışı kayıt 404)
     Route::middleware(EnsureHrmModule::class.':egitim')->prefix('egitim')->name('egitim.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'egitim')->name('overview');
         Route::get('/', [TrainingController::class, 'index'])->name('index');
         Route::get('/takvim', [TrainingController::class, 'calendar'])->name('calendar');
         Route::get('/benim', [TrainingController::class, 'mine'])->name('mine');

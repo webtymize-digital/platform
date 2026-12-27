@@ -217,4 +217,92 @@ class DashboardTest extends TestCase
         $this->as('personel')->get($this->url('/ik'))->assertOk()
             ->assertSee('Tüm hakları saklıdır.')->assertSee('Hakkında')->assertSee('Ana Sayfa')->assertDontSee('İK Ana Sayfa');
     }
+
+    // ── Modül Genel Bakış sayfaları ────────────────────────────────────────
+
+    private function enableModules(array $extra): void
+    {
+        $this->inA();
+        $row = HrmSetting::first();
+        $row->update(['modules' => array_merge($row->modules, $extra)]);
+        app(CurrentOrganization::class)->clear();
+    }
+
+    public function test_genel_bakis_sayfalari_acilir_menu_ve_modul_adresi_genel_bakisa_gider(): void
+    {
+        foreach (['personel', 'organizasyon', 'izin'] as $module) {
+            $this->as('sahip')->get($this->url("/ik/{$module}/genel-bakis"))->assertOk()->assertSee('Genel Bakış')->assertSee('Kısayollar');
+        }
+
+        // Soldaki menü ve üstteki modül adı, ilk sekmeye değil genel bakışa gider
+        $this->as('sahip')->get($this->url('/ik/izin'))->assertOk()
+            ->assertSee('/ik/izin/genel-bakis', false);
+        $this->as('sahip')->get($this->url('/ik'))->assertOk()
+            ->assertSee('/ik/organizasyon/genel-bakis', false)->assertSee('/ik/personel/genel-bakis', false);
+    }
+
+    public function test_kapali_modulun_genel_bakisi_404_verir(): void
+    {
+        $this->as('sahip')->get($this->url('/ik/devam/genel-bakis'))->assertNotFound();
+        $this->as('sahip')->get($this->url('/ik/egitim/genel-bakis'))->assertNotFound();
+    }
+
+    public function test_izin_genel_bakisi_kapsami_uygular_hassas_veri_gostermez(): void
+    {
+        $this->leave($this->pers, 'pending', '2027-03-02', '2027-03-03');
+        $diger = HrmEmployee::where('employee_number', 'P2')->first();
+        $this->leave($diger, 'pending', '2027-04-05', '2027-04-06');
+
+        $ik = $this->as('sahip')->get($this->url('/ik/izin/genel-bakis'))->assertOk();
+        $ik->assertSee('Onay Bekleyen Talepler')->assertSee('Pınar Personel')->assertSee('Deniz Diğer')
+            ->assertDontSee('Özel sebep')->assertDontSee('Ücretsiz izin');
+
+        // Üretim departmanı yöneticisi yalnızca kendi ekibinin talebini görür
+        $this->as('mudur')->get($this->url('/ik/izin/genel-bakis'))->assertOk()
+            ->assertSee('Pınar Personel')->assertDontSee('Deniz Diğer');
+
+        // Sıradan çalışan başkasının talebini ve onay listesini görmez
+        $this->as('personel')->get($this->url('/ik/izin/genel-bakis'))->assertOk()
+            ->assertSee('Bekleyen Talebim')->assertDontSee('Onay Bekleyen Talepler')->assertDontSee('Deniz Diğer');
+    }
+
+    public function test_personel_genel_bakisi_kapsama_gore_kart_gosterir(): void
+    {
+        $this->as('sahip')->get($this->url('/ik/personel/genel-bakis'))->assertOk()
+            ->assertSee('Aktif Personel')->assertSee('Son Eklenen Personel')->assertSee('Pınar Personel');
+
+        // Personel görüntüleme yetkisi olmayan çalışan, personel modülünün genel bakışını da açamaz
+        $this->as('personel')->get($this->url('/ik/personel/genel-bakis'))->assertForbidden();
+    }
+
+    public function test_organizasyon_genel_bakisi_sayilari_ve_hatirlatmalari_gosterir(): void
+    {
+        $this->inA();
+        HrmDepartment::create(['name' => 'Boş Departman']);
+        app(CurrentOrganization::class)->clear();
+
+        $this->as('sahip')->get($this->url('/ik/organizasyon/genel-bakis'))->assertOk()
+            ->assertSee('Departman')->assertSee('En Kalabalık Departmanlar')->assertSee('Üretim')
+            ->assertSee('Boş Departman departmanında aktif personel yok.');
+    }
+
+    public function test_devam_ve_egitim_genel_bakisi_acik_modullerde_calisir(): void
+    {
+        $this->enableModules(['devam' => true, 'egitim' => true]);
+        $this->inA();
+        \Modules\Hrm\Models\HrmTimeEntry::create(['employee_id' => $this->pers->id, 'work_date' => today()->toDateString(), 'clock_in' => now()->setTime(9, 0), 'status' => 'pending']);
+        $training = \Modules\Hrm\Models\HrmTraining::create(['title' => 'İş Güvenliği', 'start_date' => today()->addDays(5)->toDateString(), 'status' => 'planned']);
+        \Modules\Hrm\Models\HrmTrainingParticipant::create(['training_id' => $training->id, 'employee_id' => $this->pers->id]);
+        app(CurrentOrganization::class)->clear();
+
+        $this->as('sahip')->get($this->url('/ik/devam/genel-bakis'))->assertOk()
+            ->assertSee('Onay Bekleyen Kayıt')->assertSee('Pınar Personel');
+        $this->as('sahip')->get($this->url('/ik/egitim/genel-bakis'))->assertOk()
+            ->assertSee('Planlı Eğitim')->assertSee('İş Güvenliği');
+
+        $this->as('personel')->get($this->url('/ik/devam/genel-bakis'))->assertOk()
+            ->assertSee('Bugünkü Durumum')->assertDontSee('Onay Bekleyen Kayıt');
+        $this->as('personel')->get($this->url('/ik/egitim/genel-bakis'))->assertOk()
+            ->assertSee('Yaklaşan Eğitimlerim')->assertSee('İş Güvenliği');
+    }
 }
