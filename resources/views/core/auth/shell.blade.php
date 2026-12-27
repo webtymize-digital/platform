@@ -99,7 +99,7 @@
     <div class="auth">
         <aside class="auth-side">
             <div class="logo-tile">
-                @if ($productHost === 'hrm')<img src="{{ asset('img/webtymize-w.png') }}" alt="Webtymize" style="max-width: 68%; max-height: 68%;">
+                @if ($productHost === 'hrm')<img src="{{ asset('img/webtymize-w.png') }}" alt="Webtymize" style="max-width: 72%; max-height: 72%;">
                 @elseif ($shellLogo && $shellMode !== 'text')<img src="{{ $shellLogo }}" alt="{{ $shellMode === 'logo' ? $shellName : '' }}">@else<span>{{ mb_strtoupper(mb_substr($shellName, 0, 1)) }}</span>@endif
             </div>
                 <div>

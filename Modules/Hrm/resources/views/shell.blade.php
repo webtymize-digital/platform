@@ -97,7 +97,9 @@
     .shell-brand .name.logo-only { display: none; }
     .shell-brand .mark.wide { flex: 0 1 auto; width: auto; max-width: 150px; height: 40px; background: none; border-radius: 0; }
     .shell-brand .mark.wide img { width: auto; max-width: 150px; height: 40px; background: none; padding: 0; }
-    .shell-brand .w-only { display: block; flex: 0 0 40px; width: 40px; height: 40px; object-fit: contain; }
+    .shell-brand .logo-wide { display: block; flex: 1 1 auto; min-width: 0; height: 34px; max-width: 170px; object-fit: contain; object-position: left center; }
+    .shell-brand .w-only { display: none; width: 46px; height: 28px; object-fit: contain; }
+    .shell-brand .sr-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .shell-toggle { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5a5a6c; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
     .shell-toggle:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
     .shell-toggle svg, .shell-nav a svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -112,7 +114,8 @@
 
     .shell.collapsed .shell-side { flex-basis: 76px; width: 76px; padding-left: 8px; padding-right: 8px; }
     .shell.collapsed .shell-brand { flex-direction: column; gap: 10px; padding-bottom: 12px; }
-    .shell.collapsed .shell-brand .name { display: none; }
+    .shell.collapsed .shell-brand .name, .shell.collapsed .shell-brand .logo-wide { display: none; }
+    .shell.collapsed .shell-brand .w-only { display: block; }
     .shell.collapsed .shell-brand .mark { display: none; }
     .shell.collapsed .shell-nav a { justify-content: center; padding: 11px 0; }
     .shell.collapsed .shell-nav a span { display: none; }
@@ -219,8 +222,9 @@
 <div class="shell" id="shell">
     <aside class="shell-side">
         <div class="shell-brand">
-            <img class="w-only" src="{{ asset('img/webtymize-w.png') }}" alt="{{ $sBrand }}">
-            <span class="name">Webtymize HRM</span>
+            <img class="logo-wide" src="{{ asset('img/webtymize-digital-yatay.png') }}" alt="Webtymize">
+            <img class="w-only" src="{{ asset('img/webtymize-w.png') }}" alt="Webtymize">
+            <span class="sr-name">Webtymize HRM</span>
             <button type="button" class="shell-toggle" id="sideToggle" title="Menüyü aç / kapat" aria-label="Menüyü aç veya kapat">{!! $sSvg('<path d="M4 6h16M4 12h16M4 18h16"/>') !!}</button>
         </div>
         <nav class="shell-nav">

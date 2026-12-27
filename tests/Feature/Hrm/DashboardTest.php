@@ -211,7 +211,8 @@ class DashboardTest extends TestCase
         $version = \Modules\Hrm\Support\Catalog::VERSION;
 
         $this->as('personel')->get($this->url('/ik/hakkinda'))->assertOk()
-            ->assertSee('Webtymize HRM')->assertSee($version)->assertSee('Webtymize Digital')->assertSee('Personel');
+            ->assertSee('Webtymize HRM')->assertSee($version)->assertSee('Webtymize Digital')->assertSee('Personel')
+            ->assertDontSee('Neler Sunar')->assertSee('img/webtymize-w.png', false);
 
         $this->as('personel')->get($this->url('/ik'))->assertOk()
             ->assertSee('Tüm hakları saklıdır.')->assertSee('Hakkında')->assertSee('Ana Sayfa')->assertDontSee('İK Ana Sayfa');

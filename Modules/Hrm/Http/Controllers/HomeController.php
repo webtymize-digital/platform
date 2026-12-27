@@ -24,7 +24,7 @@ class HomeController
     /** Ürün bilgisi: ad, sürüm, telif ve modül listesi. */
     public function about(): View
     {
-        return view('hrm::about', ['version' => Catalog::VERSION, 'modules' => Catalog::modules()]);
+        return view('hrm::about', ['version' => Catalog::VERSION]);
     }
 
     /** Henüz geliştirilmemiş modüllerin geçici sayfası. */
