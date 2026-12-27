@@ -41,19 +41,20 @@
         .ov-short span { font-size: 13px; color: var(--muted); line-height: 1.5; }
     </style>
 
-    <div class="ov-head">
-        <div>
-            <h1>Genel Bakış</h1>
-            <div class="intro">{{ $data['intro'] }}</div>
+    @php($hasTabs = view()->exists("hrm::{$module}.tabs"))
+    @if ($hasTabs)
+        {{-- Modülün üst sekmeleri; Genel Bakış'ta hiçbiri seçili gelmez (breadcrumb yalnızca modül adını gösterir) --}}
+        @include("hrm::{$module}.tabs")
+    @endif
+
+    @php($actions = array_merge($data['quick'], $hasTabs ? [] : array_map(fn ($sc) => ['label' => $sc[0], 'url' => $sc[2], 'primary' => false], $data['shortcuts'])))
+    @if (! empty($actions))
+        <div class="ov-quick" style="margin-bottom: 20px;">
+            @foreach ($actions as $q)
+                <a href="{{ $q['url'] }}" class="btn {{ $q['primary'] ? 'accent' : 'ghost' }}">{{ $q['label'] }}</a>
+            @endforeach
         </div>
-        @if (! empty($data['quick']))
-            <div class="ov-quick">
-                @foreach ($data['quick'] as $q)
-                    <a href="{{ $q['url'] }}" class="btn {{ $q['primary'] ? 'accent' : 'ghost' }}">{{ $q['label'] }}</a>
-                @endforeach
-            </div>
-        @endif
-    </div>
+    @endif
 
     @if (! empty($data['cards']))
         <div class="ov-cards">
@@ -91,10 +92,4 @@
         </div>
     @endif
 
-    <h2 class="ov-short-title">Kısayollar</h2>
-    <div class="ov-short">
-        @foreach ($data['shortcuts'] as [$label, $desc, $url])
-            <a href="{{ $url }}"><strong>{{ $label }}</strong><span>{{ $desc }}</span></a>
-        @endforeach
-    </div>
 @endsection

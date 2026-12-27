@@ -231,7 +231,7 @@ class DashboardTest extends TestCase
     public function test_genel_bakis_sayfalari_acilir_menu_ve_modul_adresi_genel_bakisa_gider(): void
     {
         foreach (['personel', 'organizasyon', 'izin'] as $module) {
-            $this->as('sahip')->get($this->url("/ik/{$module}/genel-bakis"))->assertOk()->assertSee('Genel Bakış')->assertSee('Kısayollar');
+            $this->as('sahip')->get($this->url("/ik/{$module}/genel-bakis"))->assertOk()->assertDontSee('Genel Bakış')->assertDontSee('Kısayollar');
         }
 
         // Soldaki menü ve üstteki modül adı, ilk sekmeye değil genel bakışa gider
@@ -316,7 +316,7 @@ class DashboardTest extends TestCase
         app(CurrentOrganization::class)->clear();
 
         foreach (['ise-alim' => 'Açık İlan', 'performans' => 'Açık Dönem', 'belge' => 'Güncel Belge', 'ucret' => 'Onay Bekleyen', 'rapor' => 'Standart Raporlar', 'duyuru' => 'Okunmamış Duyuru', 'entegrasyon' => 'Önizleme Bekleyen'] as $path => $expect) {
-            $this->as('sahip')->get($this->url("/ik/{$path}/genel-bakis"))->assertOk()->assertSee('Genel Bakış')->assertSee($expect);
+            $this->as('sahip')->get($this->url("/ik/{$path}/genel-bakis"))->assertOk()->assertDontSee('Genel Bakış')->assertSee($expect);
         }
 
         // Ücret özetinde tutar yoktur
