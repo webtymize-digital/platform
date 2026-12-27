@@ -166,6 +166,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 5: İşe Alım ve Aday Takibi (eylem yetkileri controller'larda; kayıt yoksa 404)
     Route::middleware(EnsureHrmModule::class.':ise_alim')->prefix('ise-alim')->name('ise_alim.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'ise_alim')->name('overview');
         Route::get('/', [ApplicationController::class, 'index'])->name('index');
 
         Route::get('/ilanlar', [PostingController::class, 'index'])->name('postings.index');
@@ -213,6 +214,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 8: Performans Yönetimi (eylem yetkileri ve kapsam controller'larda; kapsam dışı kayıt 404)
     Route::middleware(EnsureHrmModule::class.':performans')->prefix('performans')->name('performans.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'performans')->name('overview');
         Route::get('/', [ReviewController::class, 'home'])->name('index');
 
         Route::get('/hedefler', [GoalController::class, 'index'])->name('goals.index');
@@ -288,6 +290,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 12: Raporlama ve Analitik (yetki, kapsam ve kaynak erişimi controller ve ReportEngine'de)
     Route::middleware(EnsureHrmModule::class.':rapor')->prefix('rapor')->name('rapor.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'rapor')->name('overview');
         Route::get('/', [ReportController::class, 'index'])->name('index');
         Route::get('/disa-aktar', [ReportController::class, 'export'])->name('export');
         Route::get('/ozel', [ReportController::class, 'custom'])->name('custom');
@@ -301,6 +304,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 15: Entegrasyon ve Veri Yönetimi (yetki ve özellik denetimi controller'da)
     Route::middleware(EnsureHrmModule::class.':entegrasyon')->prefix('entegrasyon')->name('entegrasyon.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'entegrasyon')->name('overview');
         Route::get('/', [ImportController::class, 'index'])->name('index');
         Route::get('/sablon', [ImportController::class, 'template'])->name('template');
         Route::post('/ice-aktar', [ImportController::class, 'upload'])->name('upload');
@@ -352,6 +356,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 7: Belge Yönetimi (kapsam ve hassas belge kuralları controller'da; yetkisiz/kapsam dışı belge 404)
     Route::middleware(EnsureHrmModule::class.':belge')->prefix('belge')->name('belge.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'belge')->name('overview');
         Route::get('/', [DocumentController::class, 'index'])->name('index');
         Route::get('/yeni', [DocumentController::class, 'create'])->name('create');
         Route::post('/', [DocumentController::class, 'store'])->name('store');
@@ -373,6 +378,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
 
     // Modül 10: Ücret ve Yan Haklar (her ekran modül yetkisi + "ücret bilgilerini görme" alan yetkisi ister)
     Route::middleware(EnsureHrmModule::class.':ucret')->prefix('ucret')->name('ucret.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'ucret')->name('overview');
         Route::get('/', [SalaryController::class, 'index'])->name('index');
         Route::get('/disa-aktar', [SalaryController::class, 'export'])->name('export');
         Route::get('/onaylar', [SalaryController::class, 'approvals'])->name('approvals');
@@ -401,6 +407,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         '/ik/duyuru'.($rest !== null && $rest !== '' ? '/'.$rest : '').($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301
     ))->where('rest', '.*');
     Route::middleware(EnsureHrmModule::class.':bildirim')->prefix('duyuru')->name('bildirim.')->group(function () {
+        Route::get('/genel-bakis', [OverviewController::class, 'show'])->defaults('module', 'bildirim')->name('overview');
         Route::get('/', [AnnouncementController::class, 'index'])->name('index');
         Route::get('/yonet', [AnnouncementController::class, 'manage'])->name('manage');
         Route::get('/yeni', [AnnouncementController::class, 'create'])->name('create');

@@ -305,4 +305,25 @@ class DashboardTest extends TestCase
         $this->as('personel')->get($this->url('/ik/egitim/genel-bakis'))->assertOk()
             ->assertSee('Yaklaşan Eğitimlerim')->assertSee('İş Güvenliği');
     }
+
+    public function test_ikinci_parti_genel_bakis_sayfalari_acilir_hassas_veri_gostermez(): void
+    {
+        $this->enableModules(['ise_alim' => true, 'performans' => true, 'belge' => true, 'ucret' => true, 'rapor' => true, 'entegrasyon' => true]);
+        $this->inA();
+        \Modules\Hrm\Models\HrmJobPosting::create(['title' => 'Yazılım Uzmanı', 'status' => 'open']);
+        \Modules\Hrm\Models\HrmAnnouncement::create(['title' => 'Yılbaşı Mesaisi', 'body' => 'Detay', 'publish_at' => now()->subHour()]);
+        \Modules\Hrm\Models\HrmSalary::create(['employee_id' => $this->pers->id, 'effective_date' => today()->addDays(3)->toDateString(), 'gross' => 54321, 'status' => 'pending']);
+        app(CurrentOrganization::class)->clear();
+
+        foreach (['ise-alim' => 'Açık İlan', 'performans' => 'Açık Dönem', 'belge' => 'Güncel Belge', 'ucret' => 'Onay Bekleyen', 'rapor' => 'Standart Raporlar', 'duyuru' => 'Okunmamış Duyuru', 'entegrasyon' => 'Önizleme Bekleyen'] as $path => $expect) {
+            $this->as('sahip')->get($this->url("/ik/{$path}/genel-bakis"))->assertOk()->assertSee('Genel Bakış')->assertSee($expect);
+        }
+
+        // Ücret özetinde tutar yoktur
+        $this->as('sahip')->get($this->url('/ik/ucret/genel-bakis'))->assertOk()->assertDontSee('54321')->assertDontSee('54.321');
+
+        // Duyuru: çalışan kendi duyurularını görür, yönetim kartlarını görmez
+        $this->as('personel')->get($this->url('/ik/duyuru/genel-bakis'))->assertOk()
+            ->assertSee('Yılbaşı Mesaisi')->assertDontSee('Planlı Duyuru');
+    }
 }
