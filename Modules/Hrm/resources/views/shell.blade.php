@@ -225,7 +225,7 @@
     <aside class="shell-side">
         <div class="shell-brand">
             <img class="logo-wide" src="{{ asset('img/webtymize-digital-yatay.png') }}" alt="Webtymize">
-            <img class="w-only" src="{{ asset('img/webtymize-w.png') }}" alt="Webtymize">
+            <img class="w-only" src="{{ asset('img/webtymize-digital-w.png') }}" alt="Webtymize">
             <span class="sr-name">Webtymize HRM</span>
             <button type="button" class="shell-toggle" id="sideToggle" title="Menüyü aç / kapat" aria-label="Menüyü aç veya kapat">{!! $sSvg('<path d="M4 6h16M4 12h16M4 18h16"/>') !!}</button>
         </div>

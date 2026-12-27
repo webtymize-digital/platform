@@ -212,7 +212,7 @@ class DashboardTest extends TestCase
 
         $this->as('personel')->get($this->url('/ik/hakkinda'))->assertOk()
             ->assertSee('Webtymize HRM')->assertSee($version)->assertSee('Webtymize Digital')->assertSee('Personel')
-            ->assertDontSee('Neler Sunar')->assertSee('img/webtymize-w.png', false);
+            ->assertDontSee('Neler Sunar')->assertSee('img/webtymize-digital-w.png', false);
 
         $this->as('personel')->get($this->url('/ik'))->assertOk()
             ->assertSee('Tüm hakları saklıdır.')->assertSee('Hakkında')->assertSee('Ana Sayfa')->assertDontSee('İK Ana Sayfa');

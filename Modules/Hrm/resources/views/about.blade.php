@@ -6,7 +6,7 @@
     <div class="head"><h1>Hakkında</h1></div>
 
     <div class="card" style="display: flex; gap: 24px; align-items: center; flex-wrap: wrap;">
-        <div style="width: 84px; height: 84px; border-radius: 22px; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; flex: none;"><img src="{{ asset('img/webtymize-w.png') }}" alt="Webtymize Digital" style="width: 64px; height: 44px; object-fit: contain;"></div>
+        <div style="width: 84px; height: 84px; border-radius: 22px; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; flex: none;"><img src="{{ asset('img/webtymize-digital-w.png') }}" alt="Webtymize Digital" style="width: 64px; height: 44px; object-fit: contain;"></div>
         <div style="flex: 1 1 320px;">
             <h2 style="margin: 0 0 4px; font-size: 24px;">Webtymize HRM</h2>
             <p class="muted" style="margin: 0;">İnsan kaynakları süreçlerini tek yerden yönetmek için Webtymize Digital tarafından geliştirilen, firmaya özel ve modüler bir yönetim sistemidir.</p>
