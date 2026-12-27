@@ -6,25 +6,26 @@
     $sVisible = array_values(array_diff($sAccess->visibleModules(), ['surecler']));
     $sSvg = fn (string $d) => '<svg viewBox="0 0 24 24" aria-hidden="true">'.$d.'</svg>';
     $sIcons = [
-        'home' => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
-        'personel' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.5 2.3 3.5 5.2"/>',
-        'organizasyon' => '<rect x="9" y="3" width="6" height="5" rx="1.5"/><rect x="2.5" y="16" width="6" height="5" rx="1.5"/><rect x="15.5" y="16" width="6" height="5" rx="1.5"/><path d="M12 8v4M5.5 16v-4h13v4"/>',
-        'izin' => '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M9 15l2 2 4-4"/>',
-        'devam' => '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
-        'ise_alim' => '<circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-5.5 7-5.5"/><circle cx="17" cy="17" r="3.5"/><path d="M19.5 19.5L22 22"/>',
-        'belge' => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
-        'performans' => '<path d="M3 20h18"/><path d="M5 20v-6M10 20V8M15 20v-9M20 20V4"/>',
-        'egitim' => '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/>',
-        'ucret' => '<rect x="2.5" y="6" width="19" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/>',
-        'self_servis' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/>',
-        'rapor' => '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
-        'bildirim' => '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
-        'entegrasyon' => '<path d="M9 7H6a3 3 0 0 0 0 6h3M15 7h3a3 3 0 0 1 0 6h-3M8 10h8"/><path d="M12 14v7M8 21h8"/>',
-        'hakkinda' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/>',
-        'kullanicilar' => '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-5.5 7-5.5s7 1.9 7 5.5"/><path d="M19 4v4M17 6h4"/>',
-        'ayarlar' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-        'kayitlar' => '<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
-        'roller' => '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+        'home' => '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+        'personel' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+        'organizasyon' => '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+        'self_servis' => '<path d="M17.925 20.056a6 6 0 0 0-11.851.001"/><circle cx="12" cy="11" r="4"/><circle cx="12" cy="12" r="10"/>',
+        'izin' => '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/>',
+        'devam' => '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+        'ise_alim' => '<circle cx="10" cy="7" r="4"/><path d="M10.3 15H7a4 4 0 0 0-4 4v2"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.9-1.9"/>',
+        'performans' => '<path d="M13 17V9"/><path d="M18 17V5"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-3"/>',
+        'egitim' => '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+        'belge' => '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+        'ucret' => '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+        'rapor' => '<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>',
+        'bildirim' => '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14"/><path d="M8 6v8"/>',
+        'entegrasyon' => '<path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z"/><path d="m2 22 3-3"/><path d="M7.5 13.5 10 11"/><path d="M10.5 16.5 13 14"/><path d="m18 3-4 4h6l-4 4"/>',
+        'hakkinda' => '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+        'kullanicilar' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
+        'ayarlar' => '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+        'kayitlar' => '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+        'roller' => '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+        'bell' => '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
     ];
 
     $sGroups = [
@@ -35,6 +36,9 @@
         'Raporlama ve İletişim' => ['rapor', 'bildirim', 'entegrasyon'],
     ];
     $sGrouped = array_merge(...array_values($sGroups));
+
+    // Menü rozetleri: ['modül_anahtarı' => ['Yeni', '']] ya da ['Beta', 'beta']. Şimdilik rozetli menü yok; gerektiğinde buraya eklenir.
+    $sBadges = [];
 
     $sItem = fn (string $label, string $url, string $icon, bool $active) => compact('label', 'url', 'icon', 'active');
     $sMenu = [];
@@ -91,7 +95,7 @@
 <style>
     body { background: var(--bg); }
     .shell { display: flex; min-height: 100vh; }
-    .shell-side { flex: 0 0 268px; width: 268px; background: #fff; border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; overflow-y: auto; overflow-x: hidden; padding: 14px 12px 18px; transition: width .18s, flex-basis .18s; z-index: 30; }
+    .shell-side { flex: 0 0 268px; width: 268px; background: #fff; border-right: 1px solid var(--line); position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; padding: 14px 12px 12px; transition: width .18s, flex-basis .18s; z-index: 30; }
     .shell-brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 14px; min-height: 58px; }
     .shell-brand .mark { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 11px; background: var(--primary); color: #fff; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     .shell-brand .mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 3px; }
@@ -102,6 +106,20 @@
     .shell-brand .logo-wide { display: block; flex: 1 1 auto; min-width: 0; height: 34px; max-width: 170px; object-fit: contain; object-position: left center; }
     .shell-brand .w-only { display: none; width: 46px; height: 28px; object-fit: contain; }
     .shell-brand .sr-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .shell-nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -4px; padding: 0 4px; }
+    .shell-brand { flex: 0 0 auto; }
+    .shell-user { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; text-decoration: none; color: var(--text); background: #fafafc; }
+    .shell-user:hover { background: color-mix(in srgb, var(--primary) 6%, #fff); }
+    .shell-user .u-av { position: relative; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .shell-user .u-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .shell-user .u-txt { min-width: 0; line-height: 1.3; }
+    .shell-user .u-name { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shell-user .u-role { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shell.collapsed .shell-user { justify-content: center; padding: 8px 0; border-color: transparent; background: none; }
+    .shell.collapsed .shell-user .u-txt { display: none; }
+    .shell-nav .badge { margin-left: auto; padding: 2px 7px; border-radius: 999px; background: #fde8dc; color: var(--accent); font-size: 10.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; line-height: 1.4; }
+    .shell-nav .badge.beta { background: #e8e8f6; color: var(--primary); }
+    .shell.collapsed .shell-nav .badge { display: none; }
     .shell-toggle { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5a5a6c; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
     .shell-toggle:hover { background: color-mix(in srgb, var(--primary) 7%, #fff); color: var(--primary); }
     .shell-toggle svg, .shell-nav a svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -173,6 +191,24 @@
     .shell-body input[type=checkbox], .shell-body input[type=radio] { accent-color: var(--primary); width: 16px; height: 16px; }
     /* Boş durum */
     .empty-state { text-align: center; padding: 34px 10px; color: var(--muted); }
+    .form-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 22px; align-items: start; }
+    .form-cols > * { grid-column: 1 / -1; }
+    .form-cols > label:not(:has(textarea, input[type=checkbox], input[type=radio])) { grid-column: auto; }
+    .form-cols > label > input:not([type=checkbox]):not([type=radio]), .form-cols > label > select { max-width: none; }
+.dp-pop { position: absolute; z-index: 1000; width: 288px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 40px rgba(20,20,43,.18); padding: 14px; font-size: 14px; }
+    .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .dp-title { font-weight: 700; }
+    .dp-nav { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-size: 18px; line-height: 1; color: #4a4a5c; }
+    .dp-nav:hover { background: #f0f0f4; }
+    .dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+    .dp-dow { font-size: 11.5px; font-weight: 700; color: #9a9aab; padding: 4px 0; }
+    .dp-day { height: 34px; border: 0; border-radius: 9px; background: none; cursor: pointer; font-size: 13.5px; color: var(--text); }
+    .dp-day:hover:not(:disabled) { background: #eef0fb; }
+    .dp-day.today { box-shadow: inset 0 0 0 1px var(--primary); }
+    .dp-day.sel { background: var(--primary); color: #fff; font-weight: 700; }
+    .dp-day:disabled { color: #c8c8d2; cursor: not-allowed; }
+    .dp-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .dp-link { border: 0; background: none; color: var(--primary); font-weight: 600; cursor: pointer; font-size: 13px; }
     .empty-state svg { width: 44px; height: 44px; fill: none; stroke: #b4b4c4; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 10px; }
     .empty-state div { font-size: 14px; }
     /* Sekmeler: alt çizgili modern gezinme */
@@ -233,10 +269,16 @@
             @foreach ($sMenu as $groupName => $items)
                 @if ($groupName !== '')<div class="sep">{{ $groupName }}</div>@endif
                 @foreach ($items as $it)
-                    <a href="{{ $it['url'] }}" title="{{ $it['label'] }}" class="{{ $it['active'] ? 'active' : '' }}">{!! $sSvg($sIcons[$it['icon']] ?? $sIcons['home']) !!}<span>{{ $it['label'] }}</span></a>
+                    <a href="{{ $it['url'] }}" title="{{ $it['label'] }}" class="{{ $it['active'] ? 'active' : '' }}">{!! $sSvg($sIcons[$it['icon']] ?? $sIcons['home']) !!}<span>{{ $it['label'] }}</span>@if (! empty($sBadges[$it['icon']]))<em class="badge {{ $sBadges[$it['icon']][1] ?? '' }}">{{ $sBadges[$it['icon']][0] }}</em>@endif</a>
                 @endforeach
             @endforeach
         </nav>
+        @if ($authUser)
+            <a href="{{ route('profile.edit') }}" class="shell-user" title="{{ $authUser->name }} · Profil ve Hesap">
+                <span class="u-av">{{ $sInitials }}<img src="{{ route('hrm.self_servis.photo') }}" alt="" onerror="this.remove()"></span>
+                <span class="u-txt"><span class="u-name" style="display:block">{{ $authUser->name }}</span><span class="u-role" style="display:block">{{ $me ? $me->roleLabel() : 'Profil ve Hesap' }}</span></span>
+            </a>
+        @endif
     </aside>
 
     <div class="shell-main">
@@ -249,7 +291,7 @@
             </div>
             @if ($authUser)
                 <div class="band-right">
-                    <a href="{{ route('notifications.index') }}" class="bell" title="Bildirimler">{!! $sSvg($sIcons['bildirim']) !!}@if ($unread)<span class="count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
+                    <a href="{{ route('notifications.index') }}" class="bell" title="Bildirimler">{!! $sSvg($sIcons['bell']) !!}@if ($unread)<span class="count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
                     <details class="avatar-menu" id="avatarMenu">
                         <summary title="{{ $authUser->name }}"><span class="avatar">{{ $sInitials }}<img src="{{ route('hrm.self_servis.photo') }}" alt="" onerror="this.remove()"></span></summary>
                         <div class="avatar-panel">
@@ -321,6 +363,15 @@
 
 
 
+        // Çok alanlı formlar: geniş ekranda 2-3 sütun, dar ekranda tek sütun
+        document.querySelectorAll('.shell-body form').forEach(function (f) {
+            if ((f.getAttribute('style') || '').indexOf('display: flex') !== -1 || f.method.toLowerCase() === 'get') return;
+            var labels = Array.prototype.filter.call(f.children, function (c) {
+                return c.tagName === 'LABEL' && !c.querySelector('input[type=checkbox], input[type=radio], textarea');
+            });
+            if (labels.length >= 4) f.classList.add('form-cols');
+        });
+
         // Boş durum: tek satırlık "kayıt yok" tablolarına ikon ekle
         document.querySelectorAll('.shell-body table tbody').forEach(function (tb) {
             var rows = tb.querySelectorAll(':scope > tr');
@@ -330,6 +381,13 @@
             var text = cell.textContent.replace(/\s+/g, ' ').trim(); if (!text) return;
             cell.innerHTML = '<div class="empty-state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1z"/></svg><div></div></div>';
             cell.querySelector('.empty-state div').textContent = text;
+            var act = Array.prototype.find.call(document.querySelectorAll('.shell-body a.btn.accent'), function (a) {
+                return !a.closest('table, form') && !/disa-aktar|indir|export/.test(a.getAttribute('href') || '');
+            });
+            if (act) {
+                var add = document.createElement('a'); add.className = 'btn small accent'; add.href = act.href; add.textContent = act.textContent.trim();
+                add.style.marginTop = '12px'; cell.querySelector('.empty-state').appendChild(add);
+            }
         });
 
         // Breadcrumb: Webtymize HRM › Menü › Sekme › (kayıt). Üst seviyeler tıklanabilir, sonuncusu geçerli sayfadır.
@@ -396,3 +454,4 @@
         })();
     })();
 </script>
+<script src="{{ asset('js/hrm-datepicker.js') }}?v={{ @filemtime(public_path('js/hrm-datepicker.js')) ?: 1 }}" defer></script>

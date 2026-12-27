@@ -133,6 +133,7 @@ class ProductHostTest extends TestCase
         $r = $this->as('sahip')->get($this->url('hrm', '/ik'))->assertOk();
         $r->assertSee('class="shell"', false)->assertSee('shell-band', false)->assertSee('gsearchInput', false)->assertSee('Webtymize HRM');
         $r->assertSee('Yönetim')->assertSee('Kullanıcılar')->assertSee('İşlem Kayıtları')->assertSee('Ayarlar');
+        $r->assertSee('class="shell-user"', false)->assertSee('js/hrm-datepicker.js', false)->assertSee('webtymize-digital-yatay.png', false);
         $r->assertDontSee('İşe Başlama ve İşten Ayrılma')->assertDontSee('Personel Yönetimi');
         // Firma adresinde eski üst menü sürer
         $this->as('sahip')->get($this->url('kendimiz', '/kullanicilar'))->assertOk()->assertDontSee('class="shell"', false);

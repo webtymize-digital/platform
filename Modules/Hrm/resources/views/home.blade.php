@@ -37,13 +37,20 @@
             <h1>Hoş Geldiniz, {{ $me->name }}</h1>
             <div class="date">{{ now()->locale('tr')->translatedFormat('d F Y, l') }}</div>
         </div>
-        @if (! empty($board['quick']))
+        @if (! empty($board['quick']) || count($board['cards']))
             <div class="dash-quick">
-                @foreach ($board['quick'] as $q)
+                <button type="button" class="btn ghost" id="dashCustomize">Özelleştir</button>
+                @foreach (($board['quick'] ?? []) as $q)
                     <a href="{{ $q['url'] }}" class="btn {{ $q['primary'] ? 'accent' : 'ghost' }}">{{ $q['label'] }}</a>
                 @endforeach
             </div>
         @endif
+    </div>
+
+    <div class="dash-box" id="dashPanel" style="display: none; margin-bottom: 18px;">
+        <h2>Ana sayfada gösterilecek kartlar</h2>
+        <p class="dash-empty" style="margin-bottom: 10px;">Kapattığınız kartlar yalnızca sizin ekranınızda gizlenir. Tercihiniz bu tarayıcıda saklanır.</p>
+        <div id="dashPanelList" style="display: flex; flex-wrap: wrap; gap: 8px 22px;"></div>
     </div>
 
     @if ($modules->isEmpty())
@@ -61,7 +68,7 @@
             <div class="dash-cards">
                 @foreach ($board['cards'] as $c)
                     @php([$bg, $fg] = $tones[$c['tone']] ?? $tones['blue'])
-                    <a href="{{ $c['url'] }}" class="dash-card" style="background: {{ $bg }};">
+                    <a href="{{ $c['url'] }}" class="dash-card" data-widget="{{ \Illuminate\Support\Str::slug($c['label']) }}" data-title="{{ $c['label'] }}" style="background: {{ $bg }};">
                         <div class="lbl" style="color: {{ $fg }};">{{ $c['label'] }}</div>
                         <div class="val" style="color: {{ $fg }};">{{ $c['value'] }}</div>
                         <div class="hint">{{ $c['hint'] }}</div>
@@ -76,7 +83,7 @@
 
         <div class="dash-cols">
             @if ($board['pending']->isNotEmpty())
-                <div class="dash-box">
+                <div class="dash-box" data-widget="box-onay-bekleyenler" data-title="Onayınızı Bekleyenler">
                     <h2>Onayınızı Bekleyenler <a href="{{ route('hrm.izin.index', ['durum' => 'pending']) }}">Tümü</a></h2>
                     @foreach ($board['pending'] as $r)
                         <div class="dash-row">
@@ -88,7 +95,7 @@
             @endif
 
             @if ($board['onLeave']->isNotEmpty())
-                <div class="dash-box">
+                <div class="dash-box" data-widget="box-bugun-izinli" data-title="Bugün İzinli Olanlar">
                     <h2>Bugün İzinli Olanlar <a href="{{ route('hrm.izin.calendar') }}">Takvim</a></h2>
                     @foreach ($board['onLeave'] as $r)
                         <div class="dash-row">
@@ -100,7 +107,7 @@
             @endif
 
             @if ($board['announcements']->isNotEmpty())
-                <div class="dash-box">
+                <div class="dash-box" data-widget="box-son-duyurular" data-title="Son Duyurular">
                     <h2>Son Duyurular <a href="{{ route('hrm.bildirim.index') }}">Tümü</a></h2>
                     @foreach ($board['announcements'] as $a)
                         <div class="dash-row">
@@ -112,7 +119,7 @@
             @endif
 
             @if ($board['trainings']->isNotEmpty())
-                <div class="dash-box">
+                <div class="dash-box" data-widget="box-yaklasan-egitimler" data-title="Yaklaşan Eğitimlerim">
                     <h2>Yaklaşan Eğitimlerim <a href="{{ route('hrm.egitim.mine') }}">Tümü</a></h2>
                     @foreach ($board['trainings'] as $t)
                         <div class="dash-row">
@@ -128,4 +135,27 @@
             <div class="dash-box"><p class="dash-empty">Şu anda gösterilecek bir bekleyen iş ya da duyuru yok. Soldaki menüden modüllere ulaşabilirsiniz.</p></div>
         @endif
     @endif
+    <script>
+        (function () {
+            var btn = document.getElementById('dashCustomize'); if (!btn) return;
+            var key = 'hrmDash:{{ auth('web')->id() }}', hidden = [];
+            try { hidden = JSON.parse(localStorage.getItem(key) || '[]') || []; } catch (e) {}
+            var items = Array.prototype.slice.call(document.querySelectorAll('[data-widget]'));
+            function apply() { items.forEach(function (el) { el.style.display = hidden.indexOf(el.dataset.widget) !== -1 ? 'none' : ''; }); }
+            apply();
+            var panel = document.getElementById('dashPanel'), list = document.getElementById('dashPanelList');
+            items.forEach(function (el) {
+                var l = document.createElement('label'); l.style.cssText = 'display:flex;gap:8px;align-items:center;margin:0;font-weight:500;font-size:14px;cursor:pointer';
+                var c = document.createElement('input'); c.type = 'checkbox'; c.checked = hidden.indexOf(el.dataset.widget) === -1;
+                c.addEventListener('change', function () {
+                    hidden = hidden.filter(function (h) { return h !== el.dataset.widget; });
+                    if (!c.checked) hidden.push(el.dataset.widget);
+                    try { localStorage.setItem(key, JSON.stringify(hidden)); } catch (e) {}
+                    apply();
+                });
+                l.appendChild(c); l.appendChild(document.createTextNode(el.dataset.title)); list.appendChild(l);
+            });
+            btn.addEventListener('click', function () { panel.style.display = panel.style.display === 'none' ? '' : 'none'; });
+        })();
+    </script>
 @endsection
