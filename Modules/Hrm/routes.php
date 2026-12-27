@@ -389,8 +389,12 @@ Route::middleware(HrmBootstrap::class)->group(function () {
         Route::post('/personel/{employee}/yan-haklar', [BenefitController::class, 'store'])->whereNumber('employee')->name('benefits.store');
     });
 
-    // Modül 13: Bildirim ve Duyuru (okuma bildirim.view; yönetim bildirim.create/update/delete)
-    Route::middleware(EnsureHrmModule::class.':bildirim')->prefix('bildirim')->name('bildirim.')->group(function () {
+    // Modül 13: Duyuru (okuma bildirim.view; yönetim bildirim.create/update/delete). Yetki ve rota adları eski anahtarla (bildirim) kalır.
+    // Eski adres (/ik/bildirim...) kayıtlı bağlantılar ve eski bildirimler bozulmasın diye yeni adrese yönlenir.
+    Route::get('bildirim/{rest?}', fn (\Illuminate\Http\Request $request, ?string $rest = null) => redirect(
+        '/ik/duyuru'.($rest !== null && $rest !== '' ? '/'.$rest : '').($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301
+    ))->where('rest', '.*');
+    Route::middleware(EnsureHrmModule::class.':bildirim')->prefix('duyuru')->name('bildirim.')->group(function () {
         Route::get('/', [AnnouncementController::class, 'index'])->name('index');
         Route::get('/yonet', [AnnouncementController::class, 'manage'])->name('manage');
         Route::get('/yeni', [AnnouncementController::class, 'create'])->name('create');

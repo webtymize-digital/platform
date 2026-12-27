@@ -160,8 +160,8 @@ final class Catalog
                 ],
             ],
             'bildirim' => [
-                'no' => 13, 'name' => 'Bildirim ve Duyuru', 'ready' => true,
-                'desc' => 'Sistem bildirimleri, duyurular ve otomatik hatırlatmalar.',
+                'no' => 13, 'name' => 'Duyuru', 'ready' => true,
+                'desc' => 'Duyurular, hedef kitle ve zamanlama, okundu bilgisi ve otomatik hatırlatmalar.',
                 'depends' => [], 'actions' => ['view', 'create', 'update', 'delete'],
                 'features' => [
                     'duyuru' => 'Duyuru yönetimi',

@@ -1,7 +1,7 @@
 @php
     $izAccess = app(\Modules\Hrm\Support\HrmAccess::class);
     $izSettings = app(\Modules\Hrm\Support\HrmSettings::class);
-    $tabs = [['İzin talepleri', route('hrm.izin.index'), request()->routeIs('hrm.izin.index', 'hrm.izin.create')]];
+    $tabs = [['İzin Talepleri', route('hrm.izin.index'), request()->routeIs('hrm.izin.index', 'hrm.izin.create')]];
     if ($izSettings->featureEnabled('izin', 'takvim')) {
         $tabs[] = ['Takvim', route('hrm.izin.calendar'), request()->routeIs('hrm.izin.calendar')];
     }

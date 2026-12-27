@@ -3,7 +3,7 @@
     $tabs = [
         ['Departmanlar', route('hrm.organizasyon.index'), request()->routeIs('hrm.organizasyon.index', 'hrm.organizasyon.edit')],
         ['Pozisyonlar', route('hrm.organizasyon.liste.index', ['type' => 'pozisyonlar']), request()->is('ik/organizasyon/liste/pozisyonlar')],
-        ['İş unvanları', route('hrm.organizasyon.liste.index', ['type' => 'unvanlar']), request()->is('ik/organizasyon/liste/unvanlar')],
+        ['İş Unvanları', route('hrm.organizasyon.liste.index', ['type' => 'unvanlar']), request()->is('ik/organizasyon/liste/unvanlar')],
     ];
     if ($orgSettings->featureEnabled('organizasyon', 'sube')) {
         $tabs[] = ['Şubeler', route('hrm.organizasyon.liste.index', ['type' => 'subeler']), request()->is('ik/organizasyon/liste/subeler')];

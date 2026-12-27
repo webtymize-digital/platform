@@ -65,8 +65,8 @@ class AnnouncementTest extends TestCase
             ProductAccess::create(['organization_id' => $org->id, 'membership_id' => $this->m[$key]->id, 'product_key' => 'hrm', 'role' => $productRole]);
         }
 
-        $this->as('sahip')->get($this->url('/ik/bildirim'))->assertOk();
-        $this->as('bsahip')->get($this->url('/ik/bildirim', 'firmab'))->assertOk();
+        $this->as('sahip')->get($this->url('/ik/duyuru'))->assertOk();
+        $this->as('bsahip')->get($this->url('/ik/duyuru', 'firmab'))->assertOk();
 
         $this->inA();
         $this->yazilim = HrmDepartment::create(['name' => 'Yazılım']);
@@ -110,7 +110,7 @@ class AnnouncementTest extends TestCase
         $this->ann('Gelecek duyuru', ['publish_at' => now()->addDay()]);
         $this->ann('Eski duyuru', ['expires_at' => now()->subMinute()]);
 
-        $this->as('ayse')->get($this->url('/ik/bildirim'))->assertOk()->assertSee('Herkese açık')->assertDontSee('Gelecek duyuru')->assertDontSee('Eski duyuru');
+        $this->as('ayse')->get($this->url('/ik/duyuru'))->assertOk()->assertSee('Herkese açık')->assertDontSee('Gelecek duyuru')->assertDontSee('Eski duyuru');
     }
 
     public function test_departmana_ozel_duyuru_yalniz_o_departmana_gorunur(): void
@@ -118,10 +118,10 @@ class AnnouncementTest extends TestCase
         $this->inA();
         $d = $this->ann('Yazılım ekibine', ['department_id' => $this->yazilim->id]);
 
-        $this->as('ayse')->get($this->url('/ik/bildirim'))->assertSee('Yazılım ekibine');
-        $this->as('mehmet')->get($this->url('/ik/bildirim'))->assertDontSee('Yazılım ekibine');
-        $this->as('mehmet')->get($this->url("/ik/bildirim/{$d->id}"))->assertNotFound();
-        $this->as('mehmet')->get($this->url("/ik/bildirim/{$d->id}/gorsel"))->assertNotFound();
+        $this->as('ayse')->get($this->url('/ik/duyuru'))->assertSee('Yazılım ekibine');
+        $this->as('mehmet')->get($this->url('/ik/duyuru'))->assertDontSee('Yazılım ekibine');
+        $this->as('mehmet')->get($this->url("/ik/duyuru/{$d->id}"))->assertNotFound();
+        $this->as('mehmet')->get($this->url("/ik/duyuru/{$d->id}/gorsel"))->assertNotFound();
     }
 
     public function test_okundu_bilgisi_kaydedilir(): void
@@ -129,22 +129,22 @@ class AnnouncementTest extends TestCase
         $this->inA();
         $a = $this->ann('Okunacak');
 
-        $this->as('ayse')->get($this->url('/ik/bildirim'))->assertSee('Yeni');
-        $this->as('ayse')->get($this->url("/ik/bildirim/{$a->id}"))->assertOk()->assertSee('İçerik Okunacak');
-        $this->as('ayse')->get($this->url("/ik/bildirim/{$a->id}"))->assertOk();   // ikinci kez çift kayıt açmaz
+        $this->as('ayse')->get($this->url('/ik/duyuru'))->assertSee('Yeni');
+        $this->as('ayse')->get($this->url("/ik/duyuru/{$a->id}"))->assertOk()->assertSee('İçerik Okunacak');
+        $this->as('ayse')->get($this->url("/ik/duyuru/{$a->id}"))->assertOk();   // ikinci kez çift kayıt açmaz
 
         $this->inA();
         $this->assertSame(1, HrmAnnouncementRead::where('announcement_id', $a->id)->count());
-        $this->as('ayse')->get($this->url('/ik/bildirim'))->assertDontSee('Yeni');
-        $this->as('mehmet')->get($this->url('/ik/bildirim'))->assertSee('Yeni');
-        $this->as('ik')->get($this->url('/ik/bildirim/yonet'))->assertOk()->assertSee('Okunacak');
+        $this->as('ayse')->get($this->url('/ik/duyuru'))->assertDontSee('Yeni');
+        $this->as('mehmet')->get($this->url('/ik/duyuru'))->assertSee('Yeni');
+        $this->as('ik')->get($this->url('/ik/duyuru/yonet'))->assertOk()->assertSee('Okunacak');
     }
 
     public function test_yonetim_yetkisi_olmayan_duyuru_olusturamaz(): void
     {
-        $this->as('ayse')->get($this->url('/ik/bildirim/yonet'))->assertForbidden();
-        $this->as('ayse')->get($this->url('/ik/bildirim/yeni'))->assertForbidden();
-        $this->as('ayse')->post($this->url('/ik/bildirim'), ['title' => 'Hile', 'body' => 'x'])->assertForbidden();
+        $this->as('ayse')->get($this->url('/ik/duyuru/yonet'))->assertForbidden();
+        $this->as('ayse')->get($this->url('/ik/duyuru/yeni'))->assertForbidden();
+        $this->as('ayse')->post($this->url('/ik/duyuru'), ['title' => 'Hile', 'body' => 'x'])->assertForbidden();
         $this->inA();
         $this->assertSame(0, HrmAnnouncement::count());
     }
@@ -154,7 +154,7 @@ class AnnouncementTest extends TestCase
         Notification::fake();
         $this->inA();
 
-        $this->as('ik')->post($this->url('/ik/bildirim'), ['title' => 'Yazılım toplantısı', 'body' => 'Yarın 10:00', 'department_id' => $this->yazilim->id])->assertRedirect();
+        $this->as('ik')->post($this->url('/ik/duyuru'), ['title' => 'Yazılım toplantısı', 'body' => 'Yarın 10:00', 'department_id' => $this->yazilim->id])->assertRedirect();
 
         $this->inA();
         $a = HrmAnnouncement::firstOrFail();
@@ -169,7 +169,7 @@ class AnnouncementTest extends TestCase
         Notification::fake();
         $this->inA();
 
-        $this->as('ik')->post($this->url('/ik/bildirim'), ['title' => 'Sonra', 'body' => 'x', 'publish_at' => now()->addDays(2)->format('Y-m-d\TH:i')])->assertRedirect();
+        $this->as('ik')->post($this->url('/ik/duyuru'), ['title' => 'Sonra', 'body' => 'x', 'publish_at' => now()->addDays(2)->format('Y-m-d\TH:i')])->assertRedirect();
 
         Notification::assertNothingSent();
     }
@@ -179,24 +179,24 @@ class AnnouncementTest extends TestCase
         $this->inB();
         $bd = HrmDepartment::create(['name' => 'B Departmanı']);
 
-        $this->as('ik')->post($this->url('/ik/bildirim'), ['title' => '', 'body' => ''])->assertSessionHasErrors(['title', 'body']);
-        $this->as('ik')->post($this->url('/ik/bildirim'), ['title' => 'X', 'body' => 'Y', 'department_id' => $bd->id])->assertSessionHasErrors('department_id');
-        $this->as('ik')->post($this->url('/ik/bildirim'), ['title' => 'X', 'body' => 'Y', 'publish_at' => '2027-01-10T10:00', 'expires_at' => '2027-01-09T10:00'])->assertSessionHasErrors('expires_at');
+        $this->as('ik')->post($this->url('/ik/duyuru'), ['title' => '', 'body' => ''])->assertSessionHasErrors(['title', 'body']);
+        $this->as('ik')->post($this->url('/ik/duyuru'), ['title' => 'X', 'body' => 'Y', 'department_id' => $bd->id])->assertSessionHasErrors('department_id');
+        $this->as('ik')->post($this->url('/ik/duyuru'), ['title' => 'X', 'body' => 'Y', 'publish_at' => '2027-01-10T10:00', 'expires_at' => '2027-01-09T10:00'])->assertSessionHasErrors('expires_at');
     }
 
     public function test_gorsel_yukle_ve_yalniz_gorebilene_servis_edilir(): void
     {
         $this->inA();
-        $this->as('ik')->post($this->url('/ik/bildirim'), ['title' => 'Resimli', 'body' => 'x', 'department_id' => $this->yazilim->id, 'image' => UploadedFile::fake()->image('a.png', 50, 50)])->assertRedirect();
+        $this->as('ik')->post($this->url('/ik/duyuru'), ['title' => 'Resimli', 'body' => 'x', 'department_id' => $this->yazilim->id, 'image' => UploadedFile::fake()->image('a.png', 50, 50)])->assertRedirect();
 
         $this->inA();
         $a = HrmAnnouncement::firstOrFail();
         $this->assertNotNull($a->image_file_id);
 
-        $this->as('ayse')->get($this->url("/ik/bildirim/{$a->id}/gorsel"))->assertOk();
-        $this->as('mehmet')->get($this->url("/ik/bildirim/{$a->id}/gorsel"))->assertNotFound();
+        $this->as('ayse')->get($this->url("/ik/duyuru/{$a->id}/gorsel"))->assertOk();
+        $this->as('mehmet')->get($this->url("/ik/duyuru/{$a->id}/gorsel"))->assertNotFound();
 
-        $this->as('ik')->post($this->url('/ik/bildirim'), ['title' => 'Kötü', 'body' => 'x', 'image' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])->assertSessionHasErrors('image');
+        $this->as('ik')->post($this->url('/ik/duyuru'), ['title' => 'Kötü', 'body' => 'x', 'image' => UploadedFile::fake()->create('a.pdf', 10, 'application/pdf')])->assertSessionHasErrors('image');
     }
 
     public function test_duzenle_ve_sil(): void
@@ -204,11 +204,11 @@ class AnnouncementTest extends TestCase
         $this->inA();
         $a = $this->ann('İlk başlık');
 
-        $this->as('ik')->put($this->url("/ik/bildirim/{$a->id}"), ['title' => 'Yeni başlık', 'body' => 'Yeni içerik'])->assertRedirect();
+        $this->as('ik')->put($this->url("/ik/duyuru/{$a->id}"), ['title' => 'Yeni başlık', 'body' => 'Yeni içerik'])->assertRedirect();
         $this->inA();
         $this->assertSame('Yeni başlık', $a->fresh()->title);
 
-        $this->as('ik')->delete($this->url("/ik/bildirim/{$a->id}"))->assertRedirect();
+        $this->as('ik')->delete($this->url("/ik/duyuru/{$a->id}"))->assertRedirect();
         $this->inA();
         $this->assertSame(0, HrmAnnouncement::count());
     }
@@ -219,7 +219,7 @@ class AnnouncementTest extends TestCase
         $row = HrmSetting::first();
         $row->update(['features' => ['bildirim.duyuru' => false]]);
 
-        $this->as('sahip')->get($this->url('/ik/bildirim'))->assertNotFound();
+        $this->as('sahip')->get($this->url('/ik/duyuru'))->assertNotFound();
     }
 
     public function test_izin_karari_talebi_acana_bildirim_gonderir(): void
@@ -243,13 +243,19 @@ class AnnouncementTest extends TestCase
         $b = $this->ann('B firması gizli duyurusu');
 
         $this->inA();
-        $this->as('ayse')->get($this->url('/ik/bildirim'))->assertDontSee('B firması gizli');
-        $this->as('ayse')->get($this->url("/ik/bildirim/{$b->id}"))->assertNotFound();
-        $this->as('ik')->get($this->url("/ik/bildirim/{$b->id}/duzenle"))->assertNotFound();
-        $this->as('ik')->put($this->url("/ik/bildirim/{$b->id}"), ['title' => 'Ele geçirildi', 'body' => 'x'])->assertNotFound();
-        $this->as('ik')->delete($this->url("/ik/bildirim/{$b->id}"))->assertNotFound();
+        $this->as('ayse')->get($this->url('/ik/duyuru'))->assertDontSee('B firması gizli');
+        $this->as('ayse')->get($this->url("/ik/duyuru/{$b->id}"))->assertNotFound();
+        $this->as('ik')->get($this->url("/ik/duyuru/{$b->id}/duzenle"))->assertNotFound();
+        $this->as('ik')->put($this->url("/ik/duyuru/{$b->id}"), ['title' => 'Ele geçirildi', 'body' => 'x'])->assertNotFound();
+        $this->as('ik')->delete($this->url("/ik/duyuru/{$b->id}"))->assertNotFound();
 
         $this->inB();
         $this->assertSame('B firması gizli duyurusu', $b->fresh()->title);
+    }
+
+    public function test_eski_bildirim_adresi_duyuru_adresine_yonlenir(): void
+    {
+        $this->as('sahip')->get($this->url('/ik/bildirim'))->assertRedirect('/ik/duyuru');
+        $this->as('sahip')->get($this->url('/ik/bildirim/yonet'))->assertRedirect('/ik/duyuru/yonet');
     }
 }

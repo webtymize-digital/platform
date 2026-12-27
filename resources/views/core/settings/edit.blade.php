@@ -3,6 +3,8 @@
 @section('title', 'Ayarlar · '.$organization->name)
 
 @section('content')
+    {{-- Kendi ürün adresimizde (hrm.<alan adı>) logo ve üst çubuk sabittir; bu iki alan yalnızca müşteri firmalar içindir --}}
+    @php($ownHost = request()->attributes->get('product_host') === 'hrm')
     <div class="head"><h1>Ayarlar</h1></div>
 
     @if ($errors->any())
@@ -24,6 +26,7 @@
             <p class="muted" style="margin: 12px 0 0; font-size: 13px;">Adres: {{ $organization->subdomain }}.{{ config('platform.domain') }} (değişiklik için Webtymize ile iletişime geçin)</p>
         </div>
 
+        @unless ($ownHost)
         <div class="card">
             <h2>Üst Çubuk Görünümü</h2>
             @php($brandMode = old('brand_display', $theme['brand_display'] ?? 'both'))
@@ -39,6 +42,7 @@
             <input type="text" id="brand_text" name="brand_text" value="{{ old('brand_text', $theme['brand_text'] ?? '') }}" maxlength="60" placeholder="{{ $organization->name }}" style="width: 100%; max-width: 420px;">
             <p class="muted" style="margin: 8px 0 0; font-size: 13px;">Boş bırakırsanız firma adı görünür. Logo yüklenmemişse metin gösterilir.</p>
         </div>
+        @endunless
 
         <div class="card">
             <h2>Tema</h2>
@@ -85,6 +89,7 @@
         </div>
     </form>
 
+    @unless ($ownHost)
     <div class="card">
         <h2>Logo</h2>
         <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
@@ -105,4 +110,5 @@
         </form>
         <p class="muted" style="margin: 10px 0 0; font-size: 13px;">PNG, JPG veya WebP; en fazla 1 MB ve 2000×2000 piksel. Güvenlik nedeniyle SVG kabul edilmez.</p>
     </div>
+    @endunless
 @endsection

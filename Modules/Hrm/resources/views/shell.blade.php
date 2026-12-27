@@ -78,6 +78,8 @@
         : (request()->routeIs('notifications.*') ? 'Bildirimler'
         : trim(explode('·', $__env->yieldContent('title', 'Webtymize HRM'))[0]));
 
+    view()->share('hrmDocTitle', $bandTitle);
+
     $sInitials = collect(preg_split('/\s+/u', trim((string) $authUser?->name)))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
     $sBrand = 'Webtymize HRM';
     $sRouteName = (string) request()->route()?->getName();
@@ -233,7 +235,7 @@
 
     <div class="shell-main">
         <header class="shell-band">
-            <div class="band-left"><nav class="crumbs" aria-label="Sayfa konumu" id="crumbs"><a class="band-app" href="{{ route('hrm.home') }}">Webtymize HRM</a><span class="band-sep">›</span><div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}" data-url="{{ $bandUrl }}">{{ $bandTitle }}</div></nav></div>
+            <div class="band-left"><nav class="crumbs" aria-label="Sayfa konumu" id="crumbs">@if ($bandTitle !== 'Ana Sayfa')<a class="band-app" href="{{ route('hrm.home') }}">Ana Sayfa</a>@endif<div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}" data-url="{{ $bandUrl }}">{{ $bandTitle }}</div></nav></div>
             <div class="gsearch" id="gsearch">
                 {!! $sSvg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') !!}
                 <input type="search" id="gsearchInput" placeholder="Menüde ara…  ( / )" autocomplete="off" aria-label="Menüde ara">
@@ -340,7 +342,7 @@
             bandEl.parentNode.removeChild(bandEl);
             trail.forEach(function (c, n) {
                 var last = n === trail.length - 1;
-                var sep = document.createElement('span'); sep.className = 'band-sep'; sep.textContent = '›'; box.appendChild(sep);
+                if (box.children.length) { var sep = document.createElement('span'); sep.className = 'band-sep'; sep.textContent = '›'; box.appendChild(sep); }
                 var el = document.createElement(!last && c.u ? 'a' : 'span');
                 el.className = last ? 'crumb-cur' : 'crumb-link'; el.textContent = c.t;
                 if (!last && c.u) el.href = c.u;

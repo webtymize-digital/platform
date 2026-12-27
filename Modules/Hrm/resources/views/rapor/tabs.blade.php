@@ -1,11 +1,11 @@
 @php
     $rSettings = app(\Modules\Hrm\Support\HrmSettings::class);
-    $rTabs = [['Standart raporlar', route('hrm.rapor.index'), request()->routeIs('hrm.rapor.index')]];
+    $rTabs = [['Standart Raporlar', route('hrm.rapor.index'), request()->routeIs('hrm.rapor.index')]];
     if ($rSettings->featureEnabled('rapor', 'ozel_rapor')) {
-        $rTabs[] = ['Özel ve kayıtlı raporlar', route('hrm.rapor.custom'), request()->routeIs('hrm.rapor.custom', 'hrm.rapor.saved')];
+        $rTabs[] = ['Özel ve Kayıtlı Raporlar', route('hrm.rapor.custom'), request()->routeIs('hrm.rapor.custom', 'hrm.rapor.saved')];
     }
 @endphp
-<div class="no-print" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">
+<div class="no-print hrm-tabs" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;">
     @foreach ($rTabs as [$label, $url, $active])
         <a href="{{ $url }}" class="btn small {{ $active ? '' : 'ghost' }}">{{ $label }}</a>
     @endforeach

@@ -25,7 +25,7 @@ use Modules\Hrm\Support\HrmSettings;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Modül 13: duyurular. Rota: /ik/bildirim
+ * Modül 13: duyurular. Rota: /ik/duyuru
  *  - Okuma: bildirim.view olan herkes; yalnızca yayında olan ve kendine hedeflenen (bütün personel ya da kendi departmanı) duyurular.
  *  - Yönetim (oluştur/düzenle/sil, kimlerin okuduğu): bildirim.create / update / delete.
  *  - Duyuru görseli yalnızca duyuruyu görebilene verilir.

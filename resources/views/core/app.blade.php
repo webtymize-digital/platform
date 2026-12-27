@@ -12,6 +12,11 @@
     $brandMode = $org?->brandDisplay() ?? 'text';
     // Şirketin kendi ürün adresi (hrm.<alan adı>): üst çalışma alanı menüsü yerine sol menülü ürün düzeni
     $productShell = request()->attributes->get('product_host') === 'hrm';
+    // Ürün adresinde sol menü + bant önce çizilir ki tarayıcı sekmesi başlığı seçili modülden üretilebilsin
+    $shellHtml = $productShell
+        ? view('hrm::shell', compact('canMembers', 'authUser', 'unread', 'me', 'org', 'logoUrl', 'brandMode'))->render()
+        : null;
+    $docTitle = $productShell ? (app('view')->shared('hrmDocTitle') ?: 'Webtymize HRM').' | Webtymize HRM' : null;
 @endphp
 <!DOCTYPE html>
 <html lang="tr">
@@ -21,7 +26,7 @@
     <link rel="shortcut icon" href="/favicon.ico">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', $org?->name ?? 'Webtymize')</title>
+    <title>{{ $docTitle ?? $__env->yieldContent('title', $org?->name ?? 'Webtymize') }}</title>
     <style>
         :root { --primary: {{ $colors['primary'] }}; --accent: {{ $colors['accent'] }}; --bg: {{ $colors['bg'] ?? '#F4F4F2' }}; --text: #1d1d2b; --muted: #6b6b7b; --line: #e4e4ea; --danger: #c0392b; --ok: #1e7d4f; }
         * { box-sizing: border-box; }
@@ -82,7 +87,7 @@
 </head>
 <body>
 @if ($productShell)
-    @include('hrm::shell')
+    {!! $shellHtml !!}
 @else
     <div class="top">
         <strong style="display: flex; align-items: center; gap: 10px;">

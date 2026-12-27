@@ -217,4 +217,13 @@ class ProductHostTest extends TestCase
     {
         $this->as('sahip')->get($this->url('hrm', '/kullanicilar'))->assertOk()->assertSee('Son giriş')->assertSee('Henüz girmedi');
     }
+
+    public function test_urun_adresinde_sekme_basligi_modul_adi_ve_uygulama_adidir_ve_ayarlarda_logo_alani_yoktur(): void
+    {
+        $this->as('sahip')->get($this->url('hrm', '/ik/personel'))->assertOk()->assertSee('<title>Personel | Webtymize HRM</title>', false);
+        $this->as('sahip')->get($this->url('hrm', '/ik'))->assertOk()->assertSee('<title>Ana Sayfa | Webtymize HRM</title>', false);
+
+        $this->as('sahip')->get($this->url('hrm', '/ayarlar'))->assertOk()->assertDontSee('Üst Çubuk Görünümü')->assertDontSee('<h2>Logo</h2>', false)->assertSee('Tema');
+        $this->as('sahip')->get($this->url('kendimiz', '/ayarlar'))->assertOk()->assertSee('Üst Çubuk Görünümü')->assertSee('<h2>Logo</h2>', false);
+    }
 }

@@ -3,7 +3,7 @@
     $tabs = [
         ['Eğitimler', route('hrm.egitim.index'), request()->routeIs('hrm.egitim.index', 'hrm.egitim.show', 'hrm.egitim.create', 'hrm.egitim.edit')],
         ['Takvim', route('hrm.egitim.calendar'), request()->routeIs('hrm.egitim.calendar')],
-        ['Eğitim geçmişim', route('hrm.egitim.mine'), request()->routeIs('hrm.egitim.mine', 'hrm.egitim.history')],
+        ['Eğitim Geçmişim', route('hrm.egitim.mine'), request()->routeIs('hrm.egitim.mine', 'hrm.egitim.history')],
     ];
     if ($eSettings->featureEnabled('egitim', 'sertifika')) {
         $tabs[] = ['Sertifikalar', route('hrm.egitim.certificates'), request()->routeIs('hrm.egitim.certificates*')];

@@ -1,7 +1,7 @@
 @php
     $dAccess = app(\Modules\Hrm\Support\HrmAccess::class);
     $dSettings = app(\Modules\Hrm\Support\HrmSettings::class);
-    $tabs = [['Giriş / çıkış', route('hrm.devam.index'), request()->routeIs('hrm.devam.index', 'hrm.devam.entries.*')]];
+    $tabs = [['Giriş / Çıkış', route('hrm.devam.index'), request()->routeIs('hrm.devam.index', 'hrm.devam.entries.*')]];
     if ($dSettings->featureEnabled('devam', 'fazla_mesai')) {
         $tabs[] = ['Fazla Mesai', route('hrm.devam.overtime.index'), request()->routeIs('hrm.devam.overtime.*')];
     }

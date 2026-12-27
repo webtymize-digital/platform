@@ -25,7 +25,7 @@ class Announced extends OrganizationNotification
 
     public function path(): string
     {
-        return '/ik/bildirim';
+        return '/ik/duyuru';
     }
 
     protected function sendsMail(): bool

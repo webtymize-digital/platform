@@ -45,7 +45,7 @@ final class ReportEngine
             'groups' => ['department' => 'Departman', 'position' => 'Pozisyon', 'employee' => 'Personel', 'month' => 'Ay'],
         ],
         'ise_alim' => [
-            'label' => 'İşe alım', 'module' => 'ise_alim',
+            'label' => 'İşe Alım', 'module' => 'ise_alim',
             'measures' => ['applications' => ['Başvuru sayısı', 'sum', 'başvuru'], 'hired' => ['İşe alınan', 'sum', 'kişi'], 'avg_days' => ['Ortalama işe alım süresi', 'avg', 'gün']],
             'groups' => ['posting' => 'İlan / pozisyon', 'source' => 'Başvuru kaynağı', 'outcome' => 'Sonuç', 'department' => 'Departman', 'month' => 'Ay'],
         ],
