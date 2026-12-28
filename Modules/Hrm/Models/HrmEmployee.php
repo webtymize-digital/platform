@@ -100,11 +100,11 @@ class HrmEmployee extends Model
         return $this->hasMany(HrmEmployeeHistory::class, 'employee_id');
     }
 
-    /** Kimlik numarasını gizler: 12345678901 → *******8901 */
+    /** Kimlik numarasını gizler: 12345678901 → •••••••8901 (yıldız yerine nokta: yazı tipinde yamuk görünmesin) */
     public function maskedNationalId(): ?string
     {
         $id = $this->national_id;
 
-        return $id === null || $id === '' ? null : str_repeat('*', max(0, mb_strlen($id) - 4)).mb_substr($id, -4);
+        return $id === null || $id === '' ? null : str_repeat('•', max(0, mb_strlen($id) - 4)).mb_substr($id, -4);
     }
 }

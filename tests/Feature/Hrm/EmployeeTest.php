@@ -187,7 +187,7 @@ class EmployeeTest extends TestCase
         $this->assertSame('12345678901', $e->national_id);
         $this->assertNotSame('12345678901', DB::table('hrm_employees')->where('id', $e->id)->value('national_id'));   // veritabanında şifreli
 
-        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertSee('*******8901')->assertDontSee('12345678901');
+        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertSee('•••••••8901')->assertDontSee('12345678901');
 
         $this->as('sahip')->put($this->url('/ik/personel/'.$e->id), ['first_name' => 'Ayşe', 'last_name' => 'Yılmaz', 'national_id' => '99999999999'])->assertRedirect();
         $this->assertStringNotContainsString('12345678901', json_encode(DB::table('audit_logs')->get()));
