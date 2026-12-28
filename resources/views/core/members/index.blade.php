@@ -30,15 +30,19 @@
         <form method="POST" action="{{ route('members.invite') }}" style="display: flex; gap: 10px; flex-wrap: wrap;">
             @csrf
             <input type="email" name="email" value="{{ old('email') }}" placeholder="ornek@firma.com" required maxlength="254" style="flex: 1; min-width: 240px;">
-            <select name="role">
-                @foreach ($roleOptions as $value => $label)
-                    <option value="{{ $value }}" @selected(old('role', 'member') === $value)>{{ $label }}</option>
-                @endforeach
-            </select>
+            @if ($hrmHost)
+                <input type="hidden" name="role" value="member">
+            @else
+                <select name="role">
+                    @foreach ($roleOptions as $value => $label)
+                        <option value="{{ $value }}" @selected(old('role', 'member') === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            @endif
             <button type="submit" class="btn accent">Davet Gönder</button>
         </form>
         @if ($hrmHost)
-            <p class="muted" style="margin: 10px 0 0; font-size: 13px;">Kişiye Webtymize HRM'e katılım daveti gönderilir. Davet kabul edildikten sonra aşağıdaki listeden yetkisini seçin. Davet bağlantısı 7 gün geçerlidir.</p>
+            <p class="muted" style="margin: 10px 0 0; font-size: 13px;">Kişiye Webtymize HRM'e katılım daveti gönderilir. Davet kabul edildikten sonra aşağıdaki listeden rolünü seçin. Davet bağlantısı 7 gün geçerlidir.</p>
         @else
             <p class="muted" style="margin: 10px 0 0; font-size: 13px;">Davet kabul edildikten sonra kişiye aşağıdaki listeden ürün erişimi verilir; kapasiteden yalnızca en az bir ürüne erişimi olan kullanıcılar düşer. Davet bağlantısı 7 gün geçerlidir. Yönetici kullanıcı davet edip rolleri yönetebilir; Sahip ayrıca firma, abonelik ve ödeme işlemlerini yapar.</p>
         @endif
@@ -52,14 +56,8 @@
                 @csrf
                 <label>Ad soyad<br><input type="text" name="name" value="{{ old('name') }}" required maxlength="120" style="width: 200px;"></label>
                 <label>E-posta<br><input type="email" name="email" value="{{ old('email') }}" required maxlength="254" style="width: 240px;"></label>
+                <input type="hidden" name="role" value="member">
                 <label>Rol<br>
-                    <select name="role">
-                        @foreach ($roleOptions as $value => $label)
-                            <option value="{{ $value }}" @selected(old('role', 'member') === $value)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <label>Yetki<br>
                     <select name="access">
                         <option value="">Erişim yok</option>
                         @foreach (\App\Core\Permissions\Models\ProductAccess::HRM_LABELS as $value => $label)
@@ -75,12 +73,13 @@
 
     <div class="card" style="padding: 8px 22px;">
         <table>
-            <thead><tr><th>Ad</th><th>E-posta</th><th>Rol</th><th>{{ $hrmHost ? 'Yetki' : 'Ürün erişimi' }}</th><th>Durum</th>@if ($hrmHost)<th>Son giriş</th>@endif<th>{{ $hrmHost ? 'İşlemler' : '' }}</th></tr></thead>
+            <thead><tr><th>Ad</th><th>E-posta</th>@unless ($hrmHost)<th>Rol</th>@endunless<th>{{ $hrmHost ? 'Rol' : 'Ürün erişimi' }}</th><th>Durum</th>@if ($hrmHost)<th>Son giriş</th>@endif<th>{{ $hrmHost ? 'İşlemler' : '' }}</th></tr></thead>
             <tbody>
                 @foreach ($members as $m)
                     <tr>
                         <td><strong>{{ $m->user->name }}</strong> @if ($m->id === $me->id)<span class="muted">(siz)</span>@endif</td>
                         <td class="muted">{{ $m->user->email }}</td>
+                        @unless ($hrmHost)
                         <td>
                             @if ($m->can_manage)
                                 <form method="POST" action="{{ route('members.role', ['membership' => $m->id]) }}" class="inline">
@@ -98,6 +97,7 @@
                                 <span class="pill role">{{ $m->roleLabel() }}</span>
                             @endif
                         </td>
+                        @endunless
                         <td>
                             @if ($hrmHost)
                                 @php($hrmRole = \App\Core\Permissions\Models\ProductAccess::hrmRole($m->access['hrm'] ?? null))

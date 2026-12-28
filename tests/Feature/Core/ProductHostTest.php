@@ -142,7 +142,10 @@ class ProductHostTest extends TestCase
     public function test_urun_adresinde_kullanicilar_sayfasinda_yetki_sutunu_var_kapasite_yok(): void
     {
         $r = $this->as('sahip')->get($this->url('hrm', '/kullanicilar'))->assertOk();
-        $r->assertSee('Yetki')->assertSee('İşlemler')->assertSee('Kullanıcı Ekle')->assertDontSee('Ürün erişimi')->assertDontSee('Kapasite');
+        $r->assertSee('<th>Rol</th>', false)->assertSee('İşlemler')->assertSee('Kullanıcı Ekle')->assertDontSee('Ürün erişimi')->assertDontSee('Kapasite');
+        // Tek rol düzeni: ayrı "Yetki" sütunu ve Sahip/Yönetici/Üye seçenekleri yok; yalnızca Yönetici ve Kullanıcı
+        $r->assertDontSee('<th>Yetki</th>', false)->assertDontSee('>Üye<', false)->assertDontSee('>Görüntüleyici<', false);
+        $this->assertSame(1, substr_count($r->getContent(), '<th>Rol</th>'));
     }
 
     public function test_urun_adresinde_kullanici_eklenir_sifre_bir_kez_gosterilir_ve_kapasite_sinirsizdir(): void
