@@ -205,6 +205,10 @@ class ProcessTest extends TestCase
         $p = HrmProcess::firstOrFail();
         $this->assertSame($devir->id, $p->handover_employee_id);
 
+        // Ayrılışı tamamlamak personel kaydını değiştirir: İK yöneticisi yapamaz, yalnızca firma sahibi/yöneticisi
+        $this->as('ik')->post($this->url('/ik/surecler/'.$p->id.'/tamamla'))->assertForbidden();
+        $this->inA();
+
         $this->as('ik')->post($this->url('/ik/surecler/'.$p->id.'/zimmetler'), ['name' => 'Dizüstü bilgisayar'])->assertRedirect();
         $this->inA();
         foreach ($p->tasks as $t) {
@@ -212,7 +216,7 @@ class ProcessTest extends TestCase
         }
 
         // Teslim edilmemiş zimmet engeller
-        $this->as('ik')->post($this->url('/ik/surecler/'.$p->id.'/tamamla'))->assertSessionHasErrors('process');
+        $this->as('sahip')->post($this->url('/ik/surecler/'.$p->id.'/tamamla'))->assertSessionHasErrors('process');
         $this->inA();
         $asset = HrmProcessAsset::firstOrFail();
         $this->as('ik')->put($this->url('/ik/surecler/'.$p->id.'/zimmetler/'.$asset->id))->assertRedirect();
@@ -220,12 +224,12 @@ class ProcessTest extends TestCase
         $this->assertNotNull($asset->fresh()->returned_at);
 
         // Ayrılma nedeni yoksa engeller
-        $this->as('ik')->post($this->url('/ik/surecler/'.$p->id.'/tamamla'))->assertSessionHasErrors('process');
+        $this->as('sahip')->post($this->url('/ik/surecler/'.$p->id.'/tamamla'))->assertSessionHasErrors('process');
         $this->inA();
         $this->assertSame('active', $e->fresh()->status);
 
         $this->as('ik')->put($this->url('/ik/surecler/'.$p->id), ['process_date' => '2027-03-15', 'reason' => 'İstifa', 'handover_employee_id' => $devir->id, 'notes' => 'Çıkış görüşmesi yapıldı.'])->assertRedirect();
-        $this->as('ik')->post($this->url('/ik/surecler/'.$p->id.'/tamamla'), ['arsivle' => 1])->assertRedirect();
+        $this->as('sahip')->post($this->url('/ik/surecler/'.$p->id.'/tamamla'), ['arsivle' => 1])->assertRedirect();
 
         $this->inA();
         $e = $e->fresh();

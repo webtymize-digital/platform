@@ -16,6 +16,9 @@ final class Catalog
 
     public const ADMIN_ROLE = 'yonetici';
 
+    /** "İK yöneticisi" hazır rolünde bulunmayan yetkiler. */
+    public const IK_YONETICISI_YASAK = ['personel.update'];
+
     /** Yetki eylemleri */
     public const ACTION_LABELS = [
         'view' => 'Görüntüleme',
@@ -257,8 +260,11 @@ final class Catalog
             self::ADMIN_ROLE => [
                 'name' => 'İşletme yöneticisi', 'scope' => 'all', 'permissions' => self::permissionKeys(),
             ],
+            // HRM'de "Yönetici" seçilen kullanıcı (ör. İK sorumlusu): her şeyi görür ve onaylar,
+            // ancak personel kayıtlarını güncelleyemez; kayıt düzenleme yalnızca firma sahibi/yöneticisindedir.
             'ik_yoneticisi' => [
-                'name' => 'İK yöneticisi', 'scope' => 'all', 'permissions' => $noManage,
+                'name' => 'İK yöneticisi', 'scope' => 'all',
+                'permissions' => array_values(array_diff($noManage, self::IK_YONETICISI_YASAK)),
             ],
             'ik_personeli' => [
                 'name' => 'İK personeli', 'scope' => 'all',

@@ -187,11 +187,30 @@ class EmployeeTest extends TestCase
         $this->assertSame('12345678901', $e->national_id);
         $this->assertNotSame('12345678901', DB::table('hrm_employees')->where('id', $e->id)->value('national_id'));   // veritabanında şifreli
 
-        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertSee('•••••••8901')->assertDontSee('12345678901');
+        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertSee('</span>8901</td>', false)->assertDontSee('12345678901');
 
         $this->as('sahip')->put($this->url('/ik/personel/'.$e->id), ['first_name' => 'Ayşe', 'last_name' => 'Yılmaz', 'national_id' => '99999999999'])->assertRedirect();
         $this->assertStringNotContainsString('12345678901', json_encode(DB::table('audit_logs')->get()));
         $this->assertStringNotContainsString('99999999999', json_encode(DB::table('audit_logs')->get()));
+    }
+
+    public function test_ik_yoneticisi_personel_kaydini_goruntuler_ama_guncelleyemez_sahip_guncelleyebilir(): void
+    {
+        $this->inA();
+        $e = $this->emp(['first_name' => 'Aynur', 'last_name' => 'Kayıt', 'phone' => '0555 000 00 00']);
+
+        // HRM'de "Yönetici" seçilen kullanıcı (İK sorumlusu): tüm personeli görür
+        $this->as('ik')->get($this->url('/ik/personel'))->assertOk()->assertSee('Aynur Kayıt');
+        $this->as('ik')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertDontSee('/duzenle');
+
+        // ... ama hiçbir personel kaydını düzenleyemez
+        $this->as('ik')->get($this->url('/ik/personel/'.$e->id.'/duzenle'))->assertForbidden();
+        $this->as('ik')->put($this->url('/ik/personel/'.$e->id), ['first_name' => 'Değişti', 'last_name' => 'Kayıt'])->assertForbidden();
+        $this->inA();
+        $this->assertSame('Aynur', $e->fresh()->first_name);
+
+        // Firma sahibi/yöneticisi düzenleyebilir
+        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id.'/duzenle'))->assertOk();
     }
 
     public function test_kimlik_ve_iletisim_yetkisi_olmayan_goremez_yazamaz(): void

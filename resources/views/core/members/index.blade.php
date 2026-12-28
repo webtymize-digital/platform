@@ -62,7 +62,7 @@
                 <label>Yetki<br>
                     <select name="access">
                         <option value="">Erişim yok</option>
-                        @foreach (\App\Core\Permissions\Models\ProductAccess::ROLE_LABELS as $value => $label)
+                        @foreach (\App\Core\Permissions\Models\ProductAccess::HRM_LABELS as $value => $label)
                             <option value="{{ $value }}" @selected(old('access', 'staff') === $value)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -100,7 +100,7 @@
                         </td>
                         <td>
                             @if ($hrmHost)
-                                @php($hrmRole = $m->access['hrm'] ?? null)
+                                @php($hrmRole = \App\Core\Permissions\Models\ProductAccess::hrmRole($m->access['hrm'] ?? null))
                                 @if ($products->where('key', 'hrm')->isEmpty())
                                     <span class="muted">—</span>
                                 @elseif ($m->can_products)
@@ -109,14 +109,14 @@
                                         <input type="hidden" name="only" value="hrm">
                                         <select name="access[hrm]" onchange="this.form.submit()">
                                             <option value="">Erişim yok</option>
-                                            @foreach (\App\Core\Permissions\Models\ProductAccess::ROLE_LABELS as $value => $label)
+                                            @foreach (\App\Core\Permissions\Models\ProductAccess::HRM_LABELS as $value => $label)
                                                 <option value="{{ $value }}" @selected($hrmRole === $value)>{{ $label }}</option>
                                             @endforeach
                                         </select>
                                         <noscript><button type="submit" class="btn small ghost">Kaydet</button></noscript>
                                     </form>
                                 @else
-                                    <span class="pill role">{{ \App\Core\Permissions\Models\ProductAccess::ROLE_LABELS[$hrmRole] ?? 'Erişim yok' }}</span>
+                                    <span class="pill role">{{ \App\Core\Permissions\Models\ProductAccess::HRM_LABELS[$hrmRole] ?? 'Erişim yok' }}</span>
                                 @endif
                             @elseif ($products->isEmpty())
                                 <span class="muted">—</span>

@@ -40,7 +40,15 @@
             {!! $row('Cinsiyet', \Modules\Hrm\Models\HrmEmployee::GENDERS[$e->gender] ?? null) !!}
             {!! $row('Uyruk', $e->nationality) !!}
             {!! $row('Medeni durum', \Modules\Hrm\Models\HrmEmployee::MARITAL[$e->marital_status] ?? null) !!}
-            @if ($canId){!! $row('Kimlik no', $e->maskedNationalId()) !!}@endif
+            @if ($canId)
+                @php($idMask = $e->maskedNationalId())
+                @if ($idMask)
+                    {{-- Noktalar yazı tipine bağlı olmasın (yamuk/eşit olmayan görünmesin): CSS ile eşit aralıklı daireler --}}
+                    <tr><td class="muted" style="width: 220px;">Kimlik no</td><td><span aria-label="Gizli" style="display: inline-block; width: {{ max(0, mb_strlen($idMask) - 4) * 10 }}px; height: 10px; vertical-align: baseline; margin-right: 2px; background: radial-gradient(circle at 5px 5px, currentColor 2.5px, transparent 3px) 0 0 / 10px 10px repeat-x;"></span>{{ mb_substr($idMask, -4) }}</td></tr>
+                @else
+                    {!! $row('Kimlik no', null) !!}
+                @endif
+            @endif
         </tbody></table>
     </div>
 
