@@ -55,6 +55,12 @@ class ProjectsHostTest extends TestCase
             ->assertSee('Hakkında');
     }
 
+    public function test_sol_menude_takvim_arama_raporlar_ve_tercihler_gorunur(): void
+    {
+        $this->signedIn()->get($this->host().'/projeler')->assertOk()
+            ->assertSee('Takvim')->assertSee('Görev Ara')->assertSee('Raporlar')->assertSee('Bildirim Tercihleri');
+    }
+
     public function test_kb_adresi_ayni_urune_baglanir(): void
     {
         $this->signedIn()->get($this->host('kb').'/projeler')->assertOk()->assertSee('Webtymize Projects');

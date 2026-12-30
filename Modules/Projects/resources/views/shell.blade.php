@@ -27,6 +27,7 @@
         'gorevlerim' => '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
         'aktarim' => '<path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/>',
         'takvim' => '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+        'ara' => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         'pano' => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
     ];
 
@@ -38,6 +39,8 @@
         $sItem('Projeler', route('projects.projects.index'), 'projeler', request()->routeIs('projects.projects.*') || request()->routeIs('projects.boards.*') || request()->routeIs('projects.tasks.*')),
         $sItem('Görevlerim', route('projects.mine'), 'gorevlerim', request()->routeIs('projects.mine')),
         $sItem('Takvim', route('projects.calendar'), 'takvim', request()->routeIs('projects.calendar')),
+        $sItem('Görev Ara', route('projects.search'), 'ara', request()->routeIs('projects.search*')),
+        $sItem('Raporlar', route('projects.reports'), 'rapor', request()->routeIs('projects.reports')),
     ];
     if ($sAccess->isAdmin()) {
         $sMenu['Yönetim'][] = $sItem('Kanboard Aktarımı', route('projects.import.index'), 'aktarim', request()->routeIs('projects.import.*'));
