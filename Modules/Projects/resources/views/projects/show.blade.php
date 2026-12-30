@@ -10,6 +10,7 @@
             @if ($defaultBoard)<a class="btn accent" href="{{ route('projects.boards.show', [$project->id, $defaultBoard->id]) }}">Panoyu Aç</a>@endif
             @if ($canManage)
                 <a class="btn ghost" href="{{ route('projects.projects.edit', $project->id) }}">Düzenle</a>
+                <a class="btn ghost" href="{{ route('projects.automations.index', $project->id) }}">Otomasyon</a>
                 @if ($project->isArchived())
                     <form method="POST" action="{{ route('projects.projects.restore', $project->id) }}" style="display:inline;">@csrf<button class="btn ghost" type="submit">Arşivden Çıkar</button></form>
                 @else

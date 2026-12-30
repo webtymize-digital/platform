@@ -15,6 +15,7 @@ use Modules\Projects\Models\ProjectComment;
 use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectSubtask;
 use Modules\Projects\Models\ProjectTask;
+use Modules\Projects\Support\AutomationRunner;
 use Modules\Projects\Support\BoardService;
 use Modules\Projects\Support\Notifier;
 
@@ -23,7 +24,7 @@ class TaskController
 {
     use LoadsProjects;
 
-    public function __construct(private BoardService $service, private Notifier $notifier) {}
+    public function __construct(private BoardService $service, private Notifier $notifier, private AutomationRunner $automations) {}
 
     public function store(Request $request, int $board): RedirectResponse|JsonResponse
     {
@@ -91,6 +92,7 @@ class TaskController
             $moved = $this->service->move($task, $to);
             if ($moved === null) {
                 ProjectActivity::log($task->project_id, $task, 'task.moved', "Görevi “{$to->name}” sütununa taşıdı");
+                $this->fireMoved($task->fresh(), $to);
             }
         }
         if ($before['priority'] !== $task->priority) {
@@ -105,6 +107,12 @@ class TaskController
         }
         if ((int) $before['assignee_membership_id'] !== (int) $task->assignee_membership_id) {
             $this->notifier->assigned($task, $this->access()->membershipId());
+            if ($task->assignee_membership_id) {
+                $this->automations->fire($task, 'assigned', (string) $task->assignee_membership_id, $this->access()->membershipId());
+            }
+        }
+        if ($before['priority'] !== $task->priority) {
+            $this->automations->fire($task, 'priority', $task->priority, $this->access()->membershipId());
         }
         ProjectActivity::log($task->project_id, $task, 'task.updated', 'Görevi güncelledi');
 
@@ -124,6 +132,7 @@ class TaskController
         }
         if ($from !== $to->id) {
             ProjectActivity::log($task->project_id, $task, 'task.moved', "Görevi “{$to->name}” sütununa taşıdı");
+            $this->fireMoved($task->fresh(), $to);
         }
 
         return response()->json(['ok' => true]);
@@ -188,6 +197,14 @@ class TaskController
         $c->delete();
 
         return $this->respond($request, $task);
+    }
+
+    private function fireMoved(ProjectTask $task, ProjectColumn $to): void
+    {
+        $this->automations->fire($task, 'moved', (string) $to->id, $this->access()->membershipId());
+        if ($to->is_done) {
+            $this->automations->fire($task, 'done', null, $this->access()->membershipId());
+        }
     }
 
     private function respond(Request $request, ProjectTask $task, ?string $error = null): View|RedirectResponse

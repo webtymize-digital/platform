@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Projects\Http\Controllers\AutomationController;
 use Modules\Projects\Http\Controllers\BoardController;
 use Modules\Projects\Http\Controllers\CalendarController;
 use Modules\Projects\Http\Controllers\PreferenceController;
@@ -45,6 +46,11 @@ Route::prefix('p')->group(function () {
         Route::post('/uyeler', [ProjectController::class, 'addMember'])->name('members.store');
         Route::put('/uyeler/{member}', [ProjectController::class, 'updateMember'])->whereNumber('member')->name('members.update');
         Route::delete('/uyeler/{member}', [ProjectController::class, 'removeMember'])->whereNumber('member')->name('members.destroy');
+
+        Route::get('/otomasyon', [AutomationController::class, 'index'])->name('automations.index');
+        Route::post('/otomasyon', [AutomationController::class, 'store'])->name('automations.store');
+        Route::post('/otomasyon/{rule}/degistir', [AutomationController::class, 'toggle'])->whereNumber('rule')->name('automations.toggle');
+        Route::delete('/otomasyon/{rule}', [AutomationController::class, 'destroy'])->whereNumber('rule')->name('automations.destroy');
 
         Route::post('/pano', [BoardController::class, 'store'])->name('boards.store');
         Route::get('/pano/{board}', [BoardController::class, 'show'])->whereNumber('board')->name('boards.show');

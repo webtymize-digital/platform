@@ -54,7 +54,15 @@ class Notifier
         $this->send($membershipId, null, 'notify_due', $projectScopeId, 'Görev teslim hatırlatması', $body, $path);
     }
 
-    private function send(int $membershipId, ?int $actorMembershipId, string $pref, int $projectId, string $title, string $body, string $path): void
+    /** Otomasyon kuralı bildirimi: kural proje yöneticisinin açık tercihidir, bu yüzden bildirim türü tercihine bağlı değildir (e-posta tercihi yine geçerli). */
+    public function rule(ProjectTask $task, int $membershipId, ?int $actorMembershipId, string $title, string $body): void
+    {
+        if ($membershipId > 0) {
+            $this->send($membershipId, $actorMembershipId, null, $task->project_id, $title, $body, $this->taskPath($task));
+        }
+    }
+
+    private function send(int $membershipId, ?int $actorMembershipId, ?string $pref, int $projectId, string $title, string $body, string $path): void
     {
         if ($actorMembershipId !== null && $membershipId === $actorMembershipId) {
             return;
@@ -69,7 +77,7 @@ class Notifier
                 return;
             }
             $prefs = ProjectUserPreference::forMembership($membershipId);
-            if (! $prefs->{$pref}) {
+            if ($pref !== null && ! $prefs->{$pref}) {
                 return;
             }
             $membership->user->notify(new ProjectsNotification($organization, $title, $body, $path, (bool) $prefs->notify_mail));
