@@ -20,7 +20,7 @@ class ProjectTask extends Model
 
     protected function casts(): array
     {
-        return ['start_date' => 'date', 'due_date' => 'date', 'completed_at' => 'datetime', 'archived_at' => 'datetime'];
+        return ['start_date' => 'date', 'due_date' => 'date', 'completed_at' => 'datetime', 'archived_at' => 'datetime', 'labels' => 'array', 'legacy_files' => 'array'];
     }
 
     public function project(): BelongsTo

@@ -103,6 +103,7 @@
                                 @if ($t->comments_count)<span>💬 {{ $t->comments_count }}</span>@endif
                                 @if ($t->assignee)<span class="kb-av" title="{{ $t->assignee->user->name }}">{{ collect(preg_split('/\s+/u', $t->assignee->user->name))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}</span>@endif
                             </div>
+                            @if ($t->labels)<div class="m" style="margin-top:6px;">@foreach (array_slice($t->labels, 0, 3) as $l)<span class="pj-pill">{{ $l }}</span>@endforeach</div>@endif
                             @if ($subs->count())<div class="kb-bar"><i style="width: {{ (int) round($subs->whereNotNull('done_at')->count() / $subs->count() * 100) }}%"></i></div>@endif
                         </article>
                     @endforeach

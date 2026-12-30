@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Projects\Http\Controllers\BoardController;
 use Modules\Projects\Http\Controllers\HomeController;
+use Modules\Projects\Http\Controllers\ImportController;
 use Modules\Projects\Http\Controllers\ProjectController;
 use Modules\Projects\Http\Controllers\TaskController;
 
@@ -62,3 +63,11 @@ Route::prefix('gorev/{task}')->whereNumber('task')->group(function () {
 Route::post('/alt-gorev/{subtask}/degistir', [TaskController::class, 'toggleSubtask'])->whereNumber('subtask')->name('subtasks.toggle');
 Route::delete('/alt-gorev/{subtask}', [TaskController::class, 'destroySubtask'])->whereNumber('subtask')->name('subtasks.destroy');
 Route::delete('/yorum/{comment}', [TaskController::class, 'destroyComment'])->whereNumber('comment')->name('comments.destroy');
+
+// Kanboard aktarımı (yalnızca sistem yöneticisi)
+Route::prefix('kanboard-aktarimi')->name('import.')->group(function () {
+    Route::get('/', [ImportController::class, 'index'])->name('index');
+    Route::post('/', [ImportController::class, 'upload'])->name('upload');
+    Route::get('/{token}', [ImportController::class, 'preview'])->name('preview');
+    Route::post('/{token}/aktar', [ImportController::class, 'run'])->name('run');
+});

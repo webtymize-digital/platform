@@ -30,6 +30,10 @@
     @if ($canWork)<button class="btn accent" type="submit">Kaydet</button>@endif
 </form>
 
+@if ($task->labels)<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;">@foreach ($task->labels as $l)<span class="pj-pill">{{ $l }}</span>@endforeach</div>@endif
+@if ($task->legacy_assignee)<p class="muted" style="font-size:13px;margin:10px 0 0;">Kanboard'da atanan: {{ $task->legacy_assignee }} (bu firmada eşleşen hesabı yok)</p>@endif
+@if ($task->legacy_files)<details style="margin-top:10px;"><summary class="muted" style="cursor:pointer;font-size:13px;">Eski ekler ({{ count($task->legacy_files) }}) · Kanboard'da kaldı</summary><ul style="font-size:13px;">@foreach ($task->legacy_files as $f)<li>{{ $f }}</li>@endforeach</ul></details>@endif
+
 <h3 style="margin:24px 0 8px;">Alt Görevler @if ($task->subtasks->count())<span class="muted" style="font-weight:400;font-size:13px;">· %{{ $task->progress() }}</span>@endif</h3>
 @if ($task->subtasks->count())<div class="kb-bar" style="height:6px;margin:0 0 10px;"><i style="width: {{ $task->progress() }}%"></i></div>@endif
 @foreach ($task->subtasks as $s)
@@ -48,7 +52,7 @@
 <h3 style="margin:24px 0 8px;">Yorumlar</h3>
 @forelse ($task->comments as $c)
     <div style="background:#f6f6fb;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
-        <div style="display:flex;gap:8px;font-size:13px;"><b>{{ $c->author?->user?->name ?? '—' }}</b><span class="muted">{{ $c->created_at?->format('d.m.Y H:i') }}</span>
+        <div style="display:flex;gap:8px;font-size:13px;"><b>{{ $c->author?->user?->name ?? $c->legacy_author ?? 'Kanboard' }}</b><span class="muted">{{ $c->created_at?->format('d.m.Y H:i') }}</span>
             @if ($c->membership_id === $myId || $canManage)
                 <form method="POST" action="{{ route('projects.comments.destroy', $c->id) }}" style="margin:0 0 0 auto;" data-confirm="Yorum silinsin mi?">@csrf @method('DELETE')<button class="btn danger small" type="submit">Sil</button></form>
             @endif
