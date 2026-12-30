@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Değerlendirme formundaki bir maddenin puanı (1-5). */
+/** Değerlendirme formundaki bir maddenin puanı (0-100). */
 class HrmReviewAnswer extends Model
 {
     use BelongsToOrganization;

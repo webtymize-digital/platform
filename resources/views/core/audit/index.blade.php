@@ -24,7 +24,7 @@
                 <tbody>
                     @foreach ($logs as $log)
                         <tr>
-                            <td class="muted" style="white-space: nowrap;">{{ $log->created_at->format('d.m.Y H:i') }}</td>
+                            <td class="muted" style="white-space: nowrap;">{{ $log->created_at->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</td>
                             <td>{{ $log->actor_name ?? '—' }}</td>
                             <td><span class="pill role">{{ $log->actionLabel() }}</span></td>
                             <td>{{ $log->description }}</td>

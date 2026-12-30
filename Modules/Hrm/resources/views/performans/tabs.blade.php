@@ -2,16 +2,16 @@
     $pAccess = app(\Modules\Hrm\Support\HrmAccess::class);
     $pSettings = app(\Modules\Hrm\Support\HrmSettings::class);
     $pManage = $pAccess->can('performans.update') && ($pAccess->isAdmin() || $pAccess->scope() === 'all');
+    $pLead = $pAccess->isAdmin() || $pAccess->scope() !== 'self';
     $tabs = [];
-    if ($pSettings->featureEnabled('performans', 'hedef')) {
-        $tabs[] = ['Hedefler', route('hrm.performans.goals.index'), request()->routeIs('hrm.performans.goals.*')];
-    }
     if ($pSettings->featureEnabled('performans', 'degerlendirme')) {
         $tabs[] = ['Değerlendirmelerim', route('hrm.performans.mine'), request()->routeIs('hrm.performans.mine', 'hrm.performans.fill')];
-        $tabs[] = ['Rapor ve Sonuçlar', route('hrm.performans.report'), request()->routeIs('hrm.performans.report*', 'hrm.performans.result')];
-        $tabs[] = ['Dönemler', route('hrm.performans.cycles'), request()->routeIs('hrm.performans.cycles*')];
+        if ($pLead) {
+            $tabs[] = ['Raporlar', route('hrm.performans.report'), request()->routeIs('hrm.performans.report*', 'hrm.performans.result')];
+            $tabs[] = ['Dönemler', route('hrm.performans.cycles'), request()->routeIs('hrm.performans.cycles*')];
+        }
         if ($pManage) {
-            $tabs[] = ['Formlar', route('hrm.performans.forms'), request()->routeIs('hrm.performans.forms*')];
+            $tabs[] = ['Performans Göstergeleri', route('hrm.performans.indicators'), request()->routeIs('hrm.performans.indicators*')];
         }
     }
     if ($pSettings->featureEnabled('performans', 'geri_bildirim')) {

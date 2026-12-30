@@ -23,7 +23,7 @@
     <div class="card">
         <div style="display: flex; gap: 20px; align-items: center;">
             @if ($e->photo_file_id && app(\Modules\Hrm\Support\HrmSettings::class)->featureEnabled('personel', 'fotograf'))
-                <img src="{{ route('hrm.personel.photo', ['employee' => $e->id]) }}" alt="" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover;">
+                <img src="{{ route('hrm.personel.photo', ['employee' => $e->id, 'v' => $e->photo_file_id]) }}" alt="" style="width: 96px; height: 96px; border-radius: 50%; object-fit: cover;">
             @endif
             <div>
                 <span class="pill {{ $e->isActive() ? 'active' : 'disabled' }}">{{ $e->isActive() ? 'Aktif' : 'Ayrıldı' }}</span>

@@ -13,7 +13,7 @@
     @if (session('status'))<div class="alert">{{ session('status') }}</div>@endif
 
     <div class="card" style="display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap;">
-        @if ($photoOn)<img src="{{ route('hrm.self_servis.photo') }}" alt="" style="width: 96px; height: 96px; object-fit: cover; border-radius: 50%;">@endif
+        @if ($photoOn)<img src="{{ route('hrm.self_servis.photo', ['v' => auth('web')->id().'-'.$e->photo_file_id]) }}" alt="" style="width: 96px; height: 96px; object-fit: cover; border-radius: 50%;">@endif
         <div>
             <h2 style="margin-bottom: 6px;">{{ $e->fullName() }}</h2>
             <p class="muted" style="margin: 0;">{{ $e->employee_number }} · {{ $e->jobTitle?->name ?? $e->position?->name ?? '—' }}</p>

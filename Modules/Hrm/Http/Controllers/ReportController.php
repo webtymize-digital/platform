@@ -45,8 +45,7 @@ class ReportController
             ['Devamsızlık – departman', 'absent_days', 'department'], ['Devamsızlık – personel', 'absent_days', 'employee']],
         'ise_alim' => [['Başvuru sayısı', 'applications', 'none'], ['İşe alınan adaylar', 'hired', 'none'], ['Ortalama işe alım süresi', 'avg_days', 'none'],
             ['Pozisyon bazlı başvurular', 'applications', 'posting'], ['İşe alınanlar – pozisyon', 'hired', 'posting'], ['Başvuru kaynakları', 'applications', 'source']],
-        'performans' => [['Hedef gerçekleşme oranı', 'goal_rate', 'none'], ['Departman bazlı hedef gerçekleşme', 'goal_rate', 'department'], ['Hedefler – durum', 'goals', 'status'],
-            ['Departman bazlı değerlendirme puanı', 'review_score', 'department']],
+        'performans' => [['Ortalama değerlendirme puanı', 'review_score', 'none'], ['Departman bazlı değerlendirme puanı', 'review_score', 'department'], ['Gönderilen değerlendirme sayısı', 'review_count', 'none']],
         'egitim' => [['Atanan katılım', 'assigned', 'none'], ['Tamamlayan', 'completed', 'none'], ['Tamamlanan eğitim süresi', 'hours', 'none'],
             ['Kategori bazlı tamamlama', 'completed', 'category'], ['Departman bazlı eğitim süresi', 'hours', 'department'], ['Eğitim bazlı tamamlama', 'completed', 'training']],
     ];
@@ -60,7 +59,7 @@ class ReportController
         $this->allow($request, 'rapor.view');
         [$from, $to] = $this->range($request);
         [$dept, $pos] = $this->filters($request);
-        $sources = $this->engine->sources();
+        $sources = $this->engine->visibleSources();
         $area = array_key_exists((string) $request->query('alan'), $sources) ? (string) $request->query('alan') : (array_key_first($sources) ?? null);
 
         $sections = $area ? $this->sections($area, $from, $to, $dept, $pos) : [];
@@ -327,7 +326,7 @@ class ReportController
     private function customViewData(): array
     {
         return [
-            'sources' => $this->engine->sources(), 'measuresBySource' => collect($this->engine->sources())->map(fn ($d, $k) => $this->engine->measures($k))->all(),
+            'sources' => $this->engine->visibleSources(), 'measuresBySource' => collect($this->engine->visibleSources())->map(fn ($d, $k) => $this->engine->measures($k))->all(),
             'savedReports' => HrmSavedReport::orderBy('name')->get(),
             'departments' => HrmDepartment::where('is_active', true)->orderBy('name')->get(['id', 'name']), 'positions' => HrmPosition::where('is_active', true)->orderBy('name')->get(['id', 'name']),
             'canExport' => $this->access->can('rapor.export'),

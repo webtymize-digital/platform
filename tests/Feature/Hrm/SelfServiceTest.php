@@ -205,6 +205,24 @@ class SelfServiceTest extends TestCase
         $this->as('mehmet')->get($this->url('/ik/self_servis/fotograf'))->assertNotFound();   // kendi fotoğrafı yok; başkasınınkine yol yok
     }
 
+    public function test_profil_resmi_adresi_kisiye_ozel_ve_tarayicida_onbelleklenmez(): void
+    {
+        $this->as('ayse')->put($this->url('/ik/self_servis/bilgilerim'), ['photo' => UploadedFile::fake()->image('p.png', 40, 40)])->assertRedirect();
+        $this->inA();
+        $fileId = $this->e['ayse']->fresh()->photo_file_id;
+        $userId = $this->u['ayse']->id;
+
+        // Adres kişiye ve dosyaya özel: başka kullanıcının önbelleğindeki resim bu adresle eşleşemez
+        $this->as('ayse')->get($this->url('/ik/self_servis'))->assertOk()->assertSee("fotograf?v={$userId}-{$fileId}", false);
+
+        $cache = (string) $this->as('ayse')->get($this->url("/ik/self_servis/fotograf?v={$userId}-{$fileId}"))->assertOk()->headers->get('Cache-Control');
+        $this->assertStringContainsString('no-cache', $cache);
+        $this->assertStringNotContainsString('max-age=300', $cache);
+
+        // Fotoğrafı olmayan kişiye başkasının resmi servis edilmez
+        $this->as('mehmet')->get($this->url("/ik/self_servis/fotograf?v={$userId}-{$fileId}"))->assertNotFound();
+    }
+
     public function test_yonetici_ekibini_gorur_diger_departmani_gormez(): void
     {
         $this->inA();

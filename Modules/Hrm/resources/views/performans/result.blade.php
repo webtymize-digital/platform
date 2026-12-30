@@ -9,22 +9,21 @@
     <div style="display: flex; gap: 12px; flex-wrap: wrap;">
         @foreach (\Modules\Hrm\Models\HrmReview::TYPES as $type => $label)
             @php($t = $results['types'][$type])
-            @php($hidden = in_array($type, ['peer', 'subordinate'], true) && ! $manage && $t['count'] < $minAnonymous)
             <div class="card" style="min-width: 170px; flex: 1;">
                 <div class="muted" style="font-size: 13px;">{{ $label }}</div>
-                <div style="font-size: 24px; font-weight: 600;">{{ $hidden ? '—' : ($t['mean'] ?? '—') }}</div>
-                <div class="muted" style="font-size: 12px;">{{ $hidden ? ($t['count'] > 0 ? 'Gizlilik için en az '.$minAnonymous.' yanıt gerekir' : 'Yanıt yok') : $t['count'].' yanıt' }}</div>
+                <div style="font-size: 24px; font-weight: 600;">{{ $t['mean'] ?? '—' }}</div>
+                <div class="muted" style="font-size: 12px;">{{ $t['count'] > 0 ? $t['count'].' yanıt' : 'Yanıt yok' }}</div>
             </div>
         @endforeach
         <div class="card" style="min-width: 170px; flex: 1;"><div class="muted" style="font-size: 13px;">Genel puan</div><div style="font-size: 24px; font-weight: 600;">{{ $results['overall'] ?? '—' }}</div></div>
     </div>
 
-    @if ($cycle->form)
+    @if ($items->isNotEmpty())
         <div class="card" style="padding: 8px 22px;">
-            <h2 style="margin-top: 14px;">Maddelere Göre Ortalamalar</h2>
+            <h2 style="margin-top: 14px;">Göstergelere Göre Ortalamalar</h2>
             <table>
-                <thead><tr><th>Madde</th>@foreach (\Modules\Hrm\Models\HrmReview::TYPES as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
-                <tbody>@foreach ($cycle->form->items as $item)<tr><td>{{ $item->title }}</td>@foreach (array_keys(\Modules\Hrm\Models\HrmReview::TYPES) as $type)<td>{{ $itemMeans[$item->id][$type] ?? '—' }}</td>@endforeach</tr>@endforeach</tbody>
+                <thead><tr><th>Gösterge</th>@foreach (\Modules\Hrm\Models\HrmReview::TYPES as $label)<th>{{ $label }}</th>@endforeach</tr></thead>
+                <tbody>@foreach ($items as $item)<tr><td>{{ $item->title }}</td>@foreach (array_keys(\Modules\Hrm\Models\HrmReview::TYPES) as $type)<td>{{ $itemMeans[$item->id][$type] ?? '—' }}</td>@endforeach</tr>@endforeach</tbody>
             </table>
         </div>
     @endif
@@ -35,13 +34,6 @@
             @foreach ($comments as $c)
                 <div style="margin-bottom: 8px;"><strong>{{ \Modules\Hrm\Models\HrmReview::TYPES[$c->type] }}@if ($manage && $c->type !== 'self') · {{ $c->reviewer->fullName() }}@endif</strong><div style="white-space: pre-line;">{{ $c->comment }}</div></div>
             @endforeach
-        </div>
-    @endif
-
-    @if ($goals->isNotEmpty())
-        <div class="card">
-            <h2>Dönem Hedefleri</h2>
-            @foreach ($goals as $g)<div>{{ $g->title }} · %{{ $g->progress() }}</div>@endforeach
         </div>
     @endif
 @endsection

@@ -95,7 +95,7 @@ class SelfServiceController
 
         return Storage::disk($file->disk)->response($file->path, null, [
             'Content-Type' => $file->mime, 'X-Content-Type-Options' => 'nosniff',
-            'Content-Security-Policy' => "default-src 'none'", 'Cache-Control' => 'private, max-age=300',
+            'Content-Security-Policy' => "default-src 'none'", 'Cache-Control' => 'private, no-cache, must-revalidate', 'Vary' => 'Cookie',
         ]);
     }
 

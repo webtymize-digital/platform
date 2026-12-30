@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Hrm\Http\Controllers\Concerns\AuthorizesHrm;
+use Modules\Hrm\Models\HrmDepartment;
 use Modules\Hrm\Models\HrmEmployee;
 use Modules\Hrm\Models\HrmReview;
 use Modules\Hrm\Models\HrmReviewAnswer;
@@ -21,13 +22,16 @@ use Modules\Hrm\Support\HrmAccess;
 use Modules\Hrm\Support\HrmSettings;
 
 /**
- * Modül 8: değerlendirme dönemleri, formlar ve değerlendirmelerin doldurulması (özellik: degerlendirme; 360 için derece_360).
+ * Modül 8: performans göstergeleri, değerlendirme dönemleri ve değerlendirmelerin doldurulması (özellik: degerlendirme).
  * Rota: /ik/performans
  *
- *  - Dönemler, formlar ve 360 atamaları yalnızca yönetim (tüm kapsam + güncelleme yetkisi) tarafından yönetilir.
- *  - Dönem açılınca her aktif personel için öz değerlendirme ve (yöneticisi varsa) yönetici değerlendirmesi oluşur.
- *  - Bir değerlendirmeyi yalnızca atanan değerlendiren doldurur; gönderilen değerlendirme değiştirilemez. Kapalı dönemde gönderilemez.
- *  - Puan her madde için 1–5; değerlendirmenin puanı madde ortalamasıdır.
+ *  - Göstergeler, dönemler ve silme işlemleri yalnızca yönetim (tüm kapsam + güncelleme yetkisi) tarafından yönetilir.
+ *  - Gösterge seti bir departmana bağlıdır; öz değerlendirme ve yönetici değerlendirmesi için ayrı gösterge listeleri vardır.
+ *  - Dönem tek bir departman ve tek bir değerlendirme türü içindir (öz ya da performans/yönetici); aktifleştirilince yalnızca o departmanın
+ *    personeline atanır. Dönemi aktifleştiren kişiye kendi dönemi atanmaz.
+ *  - Bir değerlendirmeyi yalnızca atanan değerlendiren doldurur; gönderilen değerlendirme değiştirilemez. Pasif dönemde gönderilemez.
+ *  - Puan her gösterge için 0–100; değerlendirmenin puanı gösterge ortalamasıdır.
+ *  - Dönem listesi ve sonuçlar yalnızca yönetici kapsamındaki hesaplara açıktır; kullanıcı hesapları yalnızca kendi değerlendirmelerini görür.
  */
 class ReviewController
 {
@@ -40,7 +44,7 @@ class ReviewController
     {
         $this->allow($request, 'performans.view');
 
-        foreach ([['hedef', 'hrm.performans.goals.index'], ['degerlendirme', 'hrm.performans.mine'], ['geri_bildirim', 'hrm.performans.feedback.index']] as [$feature, $route]) {
+        foreach ([['degerlendirme', 'hrm.performans.mine'], ['geri_bildirim', 'hrm.performans.feedback.index']] as [$feature, $route]) {
             if ($this->settings->featureEnabled('performans', $feature)) {
                 return redirect()->route($route);
             }
@@ -55,15 +59,15 @@ class ReviewController
     {
         $this->gate();
         $this->allow($request, 'performans.view');
+        abort_unless($this->lead(), 403);
 
-        $cycles = HrmReviewCycle::with('form')->withCount([
+        $cycles = HrmReviewCycle::with(['form.department', 'department'])->withCount([
             'reviews as total_count', 'reviews as done_count' => fn ($q) => $q->where('status', 'submitted'),
         ])->orderByDesc('id')->paginate(20);
 
         return view('hrm::performans.cycles', [
-            'cycles' => $cycles, 'forms' => HrmReviewForm::where('is_active', true)->withCount('items')->orderBy('name')->get(),
-            'manage' => $this->manage(),
-            'visibility' => $this->settings->row()->review_results_visibility ?? 'manager',
+            'cycles' => $cycles, 'manage' => $this->manage(),
+            'forms' => HrmReviewForm::with('department')->where('is_active', true)->whereNotNull('department_id')->withCount('items')->get()->sortBy(fn ($f) => $f->displayName())->values(),
         ]);
     }
 
@@ -73,47 +77,63 @@ class ReviewController
         $this->requireManage($request);
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'], 'start_date' => ['required', 'date'], 'end_date' => ['required', 'date', 'after_or_equal:start_date'], 'form_id' => ['required', 'integer'],
-        ], ['name.required' => 'Dönem adı gerekli.', 'form_id.required' => 'Değerlendirme formu seçin.', 'end_date.after_or_equal' => 'Bitiş tarihi başlangıçtan önce olamaz.']);
+            'name' => ['required', 'string', 'max:120'], 'start_date' => ['required', 'date'], 'end_date' => ['required', 'date', 'after_or_equal:start_date'],
+            'form_id' => ['required', 'integer'], 'type' => ['required', Rule::in(['self', 'manager'])],
+        ], ['name.required' => 'Dönem adı gerekli.', 'form_id.required' => 'Departman seçin.', 'type.required' => 'Değerlendirme türünü seçin.', 'end_date.after_or_equal' => 'Bitiş tarihi başlangıçtan önce olamaz.']);
 
-        $form = HrmReviewForm::where('is_active', true)->find((int) $data['form_id']);
+        $form = HrmReviewForm::with('items')->where('is_active', true)->whereNotNull('department_id')->find((int) $data['form_id']);
         if (! $form) {
-            throw ValidationException::withMessages(['form_id' => 'Geçerli bir form seçin.']);
+            throw ValidationException::withMessages(['form_id' => 'Geçerli bir departman seçin.']);
+        }
+        if ($form->itemsFor($data['type'])->isEmpty()) {
+            throw ValidationException::withMessages(['type' => "{$form->displayName()} için ".mb_strtolower(HrmReviewCycle::TYPE_LABELS[$data['type']]).' göstergesi yok. Önce Performans Göstergeleri sekmesinden ekleyin.']);
         }
 
-        $cycle = HrmReviewCycle::create(['name' => trim($data['name']), 'start_date' => $data['start_date'], 'end_date' => $data['end_date'], 'form_id' => $form->id, 'created_by_user_id' => $request->user('web')->id]);
+        $cycle = HrmReviewCycle::create(['name' => trim($data['name']), 'start_date' => $data['start_date'], 'end_date' => $data['end_date'], 'form_id' => $form->id,
+            'department_id' => $form->department_id, 'type' => $data['type'], 'created_by_user_id' => $request->user('web')->id]);
         $this->audit->tenant('hrm.employee_changed', "“{$cycle->name}” değerlendirme dönemi oluşturuldu.", $cycle, ['tur' => 'degerlendirme_donemi']);
 
-        return back()->with('status', 'Dönem oluşturuldu. Açtığınızda değerlendirmeler atanır.');
+        return back()->with('status', 'Dönem oluşturuldu. Aktifleştirdiğinizde değerlendirmeler atanır.');
     }
 
+    /** Dönemi aktifleştirir: yalnızca seçilen departmanın personeline, yalnızca dönemin türünde değerlendirme atar. */
     public function openCycle(Request $request, int $id): RedirectResponse
     {
         $this->gate();
         $this->requireManage($request);
         $cycle = HrmReviewCycle::with('form.items')->findOrFail($id);
 
-        if ($cycle->status !== 'draft') {
-            throw ValidationException::withMessages(['cycle' => 'Yalnızca taslak dönem açılabilir.']);
+        if ($cycle->status === 'open') {
+            throw ValidationException::withMessages(['cycle' => 'Dönem zaten aktif.']);
         }
-        if (! $cycle->form || $cycle->form->items->isEmpty()) {
-            throw ValidationException::withMessages(['cycle' => 'Dönemin formunda en az bir madde olmalı.']);
+        foreach ($cycle->reviewTypes() as $type) {
+            if (! $cycle->form || $cycle->form->itemsFor($type)->isEmpty()) {
+                throw ValidationException::withMessages(['cycle' => 'Dönemin '.mb_strtolower(HrmReview::TYPES[$type]).' göstergesi yok.']);
+            }
         }
 
+        $activator = $this->scope->own();
         $created = 0;
-        DB::transaction(function () use ($cycle, &$created) {
+        DB::transaction(function () use ($cycle, $activator, &$created) {
             $cycle->update(['status' => 'open']);
 
-            HrmEmployee::where('status', 'active')->whereNull('archived_at')->get(['id', 'manager_id'])->each(function ($e) use ($cycle, &$created) {
-                $created += $this->ensureReview($cycle, $e->id, $e->id, 'self') ? 1 : 0;
-                if ($e->manager_id && $e->manager_id !== $e->id) {
+            $people = HrmEmployee::where('status', 'active')->whereNull('archived_at')
+                ->when($cycle->department_id, fn ($q) => $q->where('department_id', $cycle->department_id))
+                ->when($activator, fn ($q) => $q->whereKeyNot($activator->id))   // dönemi aktifleştirene değerlendirme açılmaz
+                ->get(['id', 'manager_id']);
+
+            foreach ($people as $e) {
+                if (in_array('self', $cycle->reviewTypes(), true)) {
+                    $created += $this->ensureReview($cycle, $e->id, $e->id, 'self') ? 1 : 0;
+                }
+                if (in_array('manager', $cycle->reviewTypes(), true) && $e->manager_id && $e->manager_id !== $e->id) {
                     $created += $this->ensureReview($cycle, $e->id, $e->manager_id, 'manager') ? 1 : 0;
                 }
-            });
+            }
         });
-        $this->audit->tenant('hrm.employee_changed', "“{$cycle->name}” değerlendirme dönemi açıldı ({$created} değerlendirme atandı).", $cycle, ['tur' => 'degerlendirme_donemi']);
+        $this->audit->tenant('hrm.employee_changed', "“{$cycle->name}” değerlendirme dönemi aktifleştirildi ({$created} değerlendirme atandı).", $cycle, ['tur' => 'degerlendirme_donemi']);
 
-        return back()->with('status', "Dönem açıldı, {$created} değerlendirme atandı.");
+        return back()->with('status', "Dönem aktifleştirildi, {$created} değerlendirme atandı.");
     }
 
     public function closeCycle(Request $request, int $id): RedirectResponse
@@ -123,46 +143,27 @@ class ReviewController
         $cycle = HrmReviewCycle::findOrFail($id);
 
         if ($cycle->status !== 'open') {
-            throw ValidationException::withMessages(['cycle' => 'Yalnızca açık dönem kapatılabilir.']);
+            throw ValidationException::withMessages(['cycle' => 'Yalnızca aktif dönem pasifleştirilebilir.']);
         }
 
         $cycle->update(['status' => 'closed']);
-        $this->audit->tenant('hrm.employee_changed', "“{$cycle->name}” değerlendirme dönemi kapatıldı.", $cycle, ['tur' => 'degerlendirme_donemi']);
+        $this->audit->tenant('hrm.employee_changed', "“{$cycle->name}” değerlendirme dönemi pasifleştirildi.", $cycle, ['tur' => 'degerlendirme_donemi']);
 
-        return back()->with('status', 'Dönem kapatıldı.');
+        return back()->with('status', 'Dönem pasifleştirildi.');
     }
 
-    /** 360: ekip arkadaşı ya da ast değerlendirmesi atar. */
-    public function assign(Request $request, int $id): RedirectResponse
+    /** Dönemi, atanan değerlendirmeleri ve puanlarıyla birlikte siler. */
+    public function destroyCycle(Request $request, int $id): RedirectResponse
     {
         $this->gate();
-        abort_unless($this->settings->featureEnabled('performans', 'derece_360'), 404);
         $this->requireManage($request);
         $cycle = HrmReviewCycle::findOrFail($id);
+        $name = $cycle->name;
 
-        $data = $request->validate([
-            'employee_id' => ['required', 'integer'], 'reviewer_id' => ['required', 'integer'], 'type' => ['required', Rule::in(['peer', 'subordinate'])],
-        ], ['employee_id.required' => 'Değerlendirilecek kişiyi seçin.', 'reviewer_id.required' => 'Değerlendireni seçin.']);
+        $cycle->delete();
+        $this->audit->tenant('hrm.employee_changed', "“{$name}” değerlendirme dönemi silindi.", null, ['tur' => 'degerlendirme_donemi']);
 
-        if ($cycle->status !== 'open') {
-            throw ValidationException::withMessages(['cycle' => 'Değerlendirme yalnızca açık döneme atanır.']);
-        }
-        if ((int) $data['employee_id'] === (int) $data['reviewer_id']) {
-            throw ValidationException::withMessages(['reviewer_id' => 'Kişi kendini bu türde değerlendiremez.']);
-        }
-
-        $subject = HrmEmployee::where('status', 'active')->find((int) $data['employee_id']);
-        $reviewer = HrmEmployee::where('status', 'active')->find((int) $data['reviewer_id']);
-        if (! $subject || ! $reviewer) {
-            throw ValidationException::withMessages(['employee_id' => 'Geçerli personel seçin.']);
-        }
-
-        if (! $this->ensureReview($cycle, $subject->id, $reviewer->id, $data['type'])) {
-            throw ValidationException::withMessages(['reviewer_id' => 'Bu değerlendirme zaten atanmış.']);
-        }
-        $this->audit->tenant('hrm.employee_changed', "{$subject->fullName()} için 360 değerlendirmesi atandı.", $cycle, ['tur' => 'degerlendirme']);
-
-        return back()->with('status', 'Değerlendirme atandı.');
+        return back()->with('status', 'Dönem silindi.');
     }
 
     public function cycleShow(Request $request, int $id): View
@@ -170,80 +171,130 @@ class ReviewController
         $this->gate();
         $this->allow($request, 'performans.view');
         abort_unless($this->manage(), 403);
-        $cycle = HrmReviewCycle::with('form')->findOrFail($id);
+        $cycle = HrmReviewCycle::with(['form.department', 'department'])->findOrFail($id);
 
         return view('hrm::performans.cycle-show', [
             'cycle' => $cycle,
-            'reviews' => HrmReview::with(['employee', 'reviewer'])->where('cycle_id', $cycle->id)->orderBy('status')->orderBy('employee_id')->limit(1000)->get(),
-            'employees' => HrmEmployee::where('status', 'active')->orderBy('first_name')->orderBy('last_name')->limit(1500)->get(),
-            'threeSixty' => $this->settings->featureEnabled('performans', 'derece_360'),
+            'reviews' => HrmReview::with(['employee', 'reviewer'])->where('cycle_id', $cycle->id)->whereIn('type', array_keys(HrmReview::TYPES))->orderBy('status')->orderBy('employee_id')->limit(1000)->get(),
         ]);
     }
 
-    // ── Formlar ──
+    // ── Performans göstergeleri ──
 
-    public function forms(Request $request): View
+    public function indicators(Request $request): View
     {
         $this->gate();
         $this->allow($request, 'performans.view');
         abort_unless($this->manage(), 403);
 
-        return view('hrm::performans.forms', ['forms' => HrmReviewForm::with('items')->orderByDesc('is_active')->orderBy('name')->get()]);
+        $forms = HrmReviewForm::with(['department', 'items'])->orderByDesc('is_active')->orderBy('name')->get();
+
+        return view('hrm::performans.forms', [
+            'forms' => $forms,
+            'departments' => HrmDepartment::where('is_active', true)->whereNotIn('id', $forms->pluck('department_id')->filter()->all())->orderBy('name')->get(['id', 'name']),
+        ]);
     }
 
-    public function storeForm(Request $request): RedirectResponse
+    public function storeIndicator(Request $request): RedirectResponse
     {
         $this->gate();
         $this->requireManage($request);
-        $data = $request->validate(['name' => ['required', 'string', 'max:120'], 'description' => ['nullable', 'string', 'max:500'], 'items' => ['required', 'string', 'max:5000']],
-            ['name.required' => 'Form adı gerekli.', 'items.required' => 'En az bir madde yazın (her satıra bir madde).']);
+        $data = $request->validate([
+            'department_id' => ['required', 'integer'], 'description' => ['nullable', 'string', 'max:500'],
+            'self_items' => ['nullable', 'string', 'max:5000'], 'manager_items' => ['nullable', 'string', 'max:5000'],
+        ], ['department_id.required' => 'Departman seçin.']);
 
-        if (HrmReviewForm::where('name', $data['name'])->exists()) {
-            throw ValidationException::withMessages(['name' => 'Bu adda bir form zaten var.']);
+        $department = HrmDepartment::where('is_active', true)->find((int) $data['department_id']);
+        if (! $department) {
+            throw ValidationException::withMessages(['department_id' => 'Geçerli bir departman seçin.']);
         }
-        $lines = $this->lines($data['items']);
-        if ($lines === []) {
-            throw ValidationException::withMessages(['items' => 'En az bir madde yazın.']);
+        if (HrmReviewForm::where(fn ($q) => $q->where('department_id', $department->id)->orWhere('name', $department->name))->exists()) {
+            throw ValidationException::withMessages(['department_id' => 'Bu departman için gösterge seti zaten var. Aşağıdaki listeden düzenleyebilirsiniz.']);
+        }
+        $self = $this->lines((string) ($data['self_items'] ?? ''));
+        $manager = $this->lines((string) ($data['manager_items'] ?? ''));
+        if ($self === [] && $manager === []) {
+            throw ValidationException::withMessages(['self_items' => 'En az bir gösterge yazın (her satıra bir gösterge).']);
         }
 
-        $form = DB::transaction(function () use ($data, $lines) {
-            $form = HrmReviewForm::create(['name' => trim($data['name']), 'description' => trim((string) ($data['description'] ?? '')) ?: null]);
-            foreach ($lines as $i => $line) {
-                HrmReviewFormItem::create(['form_id' => $form->id, 'title' => $line, 'sort' => $i]);
-            }
+        $form = DB::transaction(function () use ($department, $data, $self, $manager) {
+            $form = HrmReviewForm::create(['name' => $department->name, 'department_id' => $department->id, 'description' => trim((string) ($data['description'] ?? '')) ?: null]);
+            $this->syncItems($form, 'self', $self);
+            $this->syncItems($form, 'manager', $manager);
 
             return $form;
         });
-        $this->audit->tenant('hrm.employee_changed', "“{$form->name}” değerlendirme formu oluşturuldu.", $form, ['tur' => 'degerlendirme_formu']);
+        $this->audit->tenant('hrm.employee_changed', "“{$form->name}” performans göstergeleri oluşturuldu.", $form, ['tur' => 'performans_gostergesi']);
 
-        return back()->with('status', 'Form oluşturuldu.');
+        return back()->with('status', 'Performans göstergeleri oluşturuldu.');
     }
 
-    /** Forma madde ekler; kullanılmış maddeler silinmez (geçmiş puanlar bozulmasın). */
-    public function addItems(Request $request, int $id): RedirectResponse
+    public function editIndicator(Request $request, int $id): View
+    {
+        $this->gate();
+        $this->allow($request, 'performans.view');
+        abort_unless($this->manage(), 403);
+        $form = HrmReviewForm::with(['department', 'items'])->findOrFail($id);
+
+        return view('hrm::performans.form-edit', [
+            'form' => $form,
+            'selfText' => $form->itemsFor('self')->pluck('title')->implode("\n"),
+            'managerText' => $form->itemsFor('manager')->pluck('title')->implode("\n"),
+        ]);
+    }
+
+    public function updateIndicator(Request $request, int $id): RedirectResponse
     {
         $this->gate();
         $this->requireManage($request);
         $form = HrmReviewForm::findOrFail($id);
-        $lines = $this->lines($request->validate(['items' => ['required', 'string', 'max:5000']], ['items.required' => 'Madde yazın.'])['items']);
-        $start = (int) $form->items()->max('sort') + 1;
-
-        foreach ($lines as $i => $line) {
-            HrmReviewFormItem::create(['form_id' => $form->id, 'title' => $line, 'sort' => $start + $i]);
+        $data = $request->validate([
+            'description' => ['nullable', 'string', 'max:500'], 'self_items' => ['nullable', 'string', 'max:5000'], 'manager_items' => ['nullable', 'string', 'max:5000'],
+        ]);
+        $self = $this->lines((string) ($data['self_items'] ?? ''));
+        $manager = $this->lines((string) ($data['manager_items'] ?? ''));
+        if ($self === [] && $manager === []) {
+            throw ValidationException::withMessages(['self_items' => 'En az bir gösterge yazın (her satıra bir gösterge).']);
         }
-        $this->audit->tenant('hrm.employee_changed', "“{$form->name}” formuna madde eklendi.", $form, ['tur' => 'degerlendirme_formu']);
 
-        return back()->with('status', 'Maddeler eklendi.');
+        DB::transaction(function () use ($form, $data, $self, $manager) {
+            $form->update(['description' => trim((string) ($data['description'] ?? '')) ?: null]);
+            // Eski, her iki türde geçen göstergeler: puanlanmışsa arşive, değilse silinir; satırlar türe göre yeniden oluşur
+            HrmReviewFormItem::where('form_id', $form->id)->whereNull('archived_at')->where('kind', 'both')->get()->each(fn ($i) => $this->removeItem($i));
+            $this->syncItems($form, 'self', $self);
+            $this->syncItems($form, 'manager', $manager);
+        });
+        $this->audit->tenant('hrm.employee_changed', "“{$form->name}” performans göstergeleri güncellendi.", $form, ['tur' => 'performans_gostergesi']);
+
+        return redirect()->route('hrm.performans.indicators')->with('status', 'Göstergeler güncellendi.');
     }
 
-    public function toggleForm(Request $request, int $id): RedirectResponse
+    public function toggleIndicator(Request $request, int $id): RedirectResponse
     {
         $this->gate();
         $this->requireManage($request);
         $form = HrmReviewForm::findOrFail($id);
         $form->update(['is_active' => ! $form->is_active]);
 
-        return back()->with('status', $form->is_active ? 'Form aktif edildi.' : 'Form pasif yapıldı.');
+        return back()->with('status', $form->is_active ? 'Göstergeler aktif edildi.' : 'Göstergeler pasif yapıldı.');
+    }
+
+    /** Göstergeleri siler; bir dönemde kullanılıyorsa önce o dönem silinmelidir (puanlar kazara kaybolmasın). */
+    public function destroyIndicator(Request $request, int $id): RedirectResponse
+    {
+        $this->gate();
+        $this->requireManage($request);
+        $form = HrmReviewForm::findOrFail($id);
+
+        if (HrmReviewCycle::where('form_id', $form->id)->exists()) {
+            throw ValidationException::withMessages(['indicator' => 'Bu göstergeleri kullanan bir dönem var. Önce Dönemler sekmesinden o dönemi silin ya da göstergeleri Pasif Yap.']);
+        }
+
+        $name = $form->name;
+        $form->delete();
+        $this->audit->tenant('hrm.employee_changed', "“{$name}” performans göstergeleri silindi.", null, ['tur' => 'performans_gostergesi']);
+
+        return back()->with('status', 'Göstergeler silindi.');
     }
 
     // ── Değerlendirmelerim ve doldurma ──
@@ -254,7 +305,8 @@ class ReviewController
         $this->allow($request, 'performans.view');
         $own = $this->scope->own();
 
-        $reviews = $own ? HrmReview::with(['employee', 'cycle'])->where('reviewer_id', $own->id)->orderByRaw("case status when 'pending' then 0 else 1 end")->orderByDesc('id')->limit(200)->get() : collect();
+        $reviews = $own ? HrmReview::with(['employee', 'cycle'])->where('reviewer_id', $own->id)->whereIn('type', array_keys(HrmReview::TYPES))
+            ->orderByRaw("case status when 'pending' then 0 else 1 end")->orderByDesc('id')->limit(200)->get() : collect();
 
         return view('hrm::performans.mine', ['reviews' => $reviews, 'own' => $own]);
     }
@@ -265,7 +317,7 @@ class ReviewController
         $this->allow($request, 'performans.view');
         $review = $this->mineOrFail($id)->load(['employee', 'cycle.form.items', 'answers']);
 
-        return view('hrm::performans.fill', ['review' => $review, 'items' => $review->cycle->form?->items ?? collect(), 'answers' => $review->answers->keyBy('item_id'),
+        return view('hrm::performans.fill', ['review' => $review, 'items' => $review->cycle->form?->itemsFor($review->type) ?? collect(), 'answers' => $review->answers->keyBy('item_id'),
             'locked' => $review->status === 'submitted' || $review->cycle->status !== 'open']);
     }
 
@@ -279,16 +331,16 @@ class ReviewController
             throw ValidationException::withMessages(['review' => 'Bu değerlendirme gönderilmiş, değiştirilemez.']);
         }
         if ($review->cycle->status !== 'open') {
-            throw ValidationException::withMessages(['review' => 'Dönem açık değil, değerlendirme gönderilemez.']);
+            throw ValidationException::withMessages(['review' => 'Dönem aktif değil, değerlendirme gönderilemez.']);
         }
 
-        $items = $review->cycle->form?->items ?? collect();
+        $items = $review->cycle->form?->itemsFor($review->type) ?? collect();
         $rules = ['comment' => ['nullable', 'string', 'max:5000'], 'scores' => ['required', 'array'], 'comments' => ['nullable', 'array']];
         foreach ($items as $item) {
-            $rules["scores.{$item->id}"] = ['required', 'integer', 'between:1,5'];
+            $rules["scores.{$item->id}"] = ['required', 'integer', 'between:0,100'];
             $rules["comments.{$item->id}"] = ['nullable', 'string', 'max:500'];
         }
-        $data = $request->validate($rules, ['scores.required' => 'Tüm maddeleri puanlayın.', 'scores.*.required' => 'Tüm maddeleri puanlayın.', 'scores.*.between' => 'Puan 1 ile 5 arasında olmalı.']);
+        $data = $request->validate($rules, ['scores.required' => 'Tüm göstergelere puan girin.', 'scores.*.required' => 'Tüm göstergelere puan girin.', 'scores.*.integer' => 'Puan 0 ile 100 arasında tam sayı olmalı.', 'scores.*.between' => 'Puan 0 ile 100 arasında olmalı.']);
 
         DB::transaction(function () use ($review, $items, $data) {
             $total = 0;
@@ -312,7 +364,7 @@ class ReviewController
         $own = $this->scope->own();
         abort_unless($own, 404);
 
-        return HrmReview::where('reviewer_id', $own->id)->findOrFail($id);
+        return HrmReview::where('reviewer_id', $own->id)->whereIn('type', array_keys(HrmReview::TYPES))->findOrFail($id);
     }
 
     private function ensureReview(HrmReviewCycle $cycle, int $employeeId, int $reviewerId, string $type): bool
@@ -326,10 +378,48 @@ class ReviewController
         return true;
     }
 
+    /**
+     * Bir türün göstergelerini satırlarla eşitler: aynı başlıklı gösterge korunur, yenisi eklenir, kalkan gösterge
+     * puanlanmışsa arşivlenir (geçmiş sonuçlar bozulmaz), puanlanmamışsa silinir.
+     *
+     * @param  array<int,string>  $lines
+     */
+    private function syncItems(HrmReviewForm $form, string $kind, array $lines): void
+    {
+        $existing = HrmReviewFormItem::where('form_id', $form->id)->whereNull('archived_at')->where('kind', $kind)->get();
+        $byTitle = $existing->keyBy(fn ($i) => mb_strtolower($i->title));
+        $keep = [];
+
+        foreach ($lines as $i => $line) {
+            $item = $byTitle->get(mb_strtolower($line));
+            if ($item && ! in_array($item->id, $keep, true)) {
+                $item->update(['sort' => $i, 'title' => $line]);
+                $keep[] = $item->id;
+            } else {
+                $keep[] = HrmReviewFormItem::create(['form_id' => $form->id, 'title' => $line, 'kind' => $kind, 'sort' => $i])->id;
+            }
+        }
+
+        $existing->reject(fn ($i) => in_array($i->id, $keep, true))->each(fn ($i) => $this->removeItem($i));
+    }
+
+    private function removeItem(HrmReviewFormItem $item): void
+    {
+        HrmReviewAnswer::where('item_id', $item->id)->exists() ? $item->update(['archived_at' => now()]) : $item->delete();
+    }
+
     /** @return array<int,string> */
     private function lines(string $text): array
     {
-        return array_values(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 160), preg_split('/\R/u', $text) ?: []), fn ($l) => $l !== ''));
+        $out = [];
+        foreach (preg_split('/\R/u', $text) ?: [] as $l) {
+            $l = mb_substr(trim($l), 0, 160);
+            if ($l !== '' && ! in_array(mb_strtolower($l), array_map('mb_strtolower', $out), true)) {
+                $out[] = $l;
+            }
+        }
+
+        return $out;
     }
 
     private function requireManage(Request $request): void
@@ -341,6 +431,12 @@ class ReviewController
     private function manage(): bool
     {
         return $this->access->can('performans.update') && ($this->access->isAdmin() || $this->access->scope() === 'all');
+    }
+
+    /** Yönetici hesabı: yönetici ya da kapsamı kendisinden geniş olan hesap. Kullanıcı (yalnız kendisi) hesapları değil. */
+    private function lead(): bool
+    {
+        return $this->access->isAdmin() || $this->access->scope() !== 'self';
     }
 
     private function gate(): void

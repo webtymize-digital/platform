@@ -31,7 +31,7 @@
                 <tbody>
                     @foreach ($logs as $log)
                         <tr>
-                            <td class="muted" style="white-space: nowrap;">{{ $log->created_at->format('d.m.Y H:i') }}</td>
+                            <td class="muted" style="white-space: nowrap;">{{ $log->created_at->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</td>
                             <td>{{ $log->organization_id ? ($organizations[$log->organization_id] ?? '#'.$log->organization_id) : 'Panel' }}</td>
                             <td>{{ $log->actor_name ?? '—' }} @if ($log->actor_type === 'admin')<span class="muted">(yönetici)</span>@endif</td>
                             <td>{{ $log->actionLabel() }}</td>

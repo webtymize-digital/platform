@@ -17,10 +17,11 @@ use Modules\Hrm\Models\HrmApplication;
 use Modules\Hrm\Models\HrmCandidate;
 use Modules\Hrm\Models\HrmDepartment;
 use Modules\Hrm\Models\HrmEmployee;
-use Modules\Hrm\Models\HrmGoal;
 use Modules\Hrm\Models\HrmJobPosting;
 use Modules\Hrm\Models\HrmLeaveRequest;
 use Modules\Hrm\Models\HrmLeaveType;
+use Modules\Hrm\Models\HrmReview;
+use Modules\Hrm\Models\HrmReviewCycle;
 use Modules\Hrm\Models\HrmSavedReport;
 use Modules\Hrm\Models\HrmSetting;
 use Modules\Hrm\Models\HrmTraining;
@@ -162,7 +163,8 @@ class ReportTest extends TestCase
         $t = HrmTraining::create(['title' => 'İSG', 'start_date' => today()->toDateString(), 'duration_hours' => 4, 'trainer_type' => 'internal', 'status' => 'planned']);
         HrmTrainingParticipant::create(['training_id' => $t->id, 'employee_id' => $this->pers->id, 'attendance' => 'attended', 'completed' => true]);
         HrmTrainingParticipant::create(['training_id' => $t->id, 'employee_id' => $this->other->id]);
-        HrmGoal::create(['scope_type' => 'employee', 'employee_id' => $this->pers->id, 'title' => 'Hedef', 'target_value' => 100, 'current_value' => 50, 'status' => 'active']);
+        $cycle = HrmReviewCycle::create(['name' => 'Dönem', 'start_date' => today()->toDateString(), 'end_date' => today()->addMonth()->toDateString(), 'type' => 'manager', 'status' => 'open']);
+        HrmReview::create(['cycle_id' => $cycle->id, 'employee_id' => $this->pers->id, 'reviewer_id' => $this->other->id, 'type' => 'manager', 'status' => 'submitted', 'score' => 80, 'submitted_at' => now()]);
         $posting = HrmJobPosting::create(['title' => 'Tasarımcı', 'status' => 'open', 'openings' => 1, 'posted_at' => today()->toDateString()]);
         $cand = HrmCandidate::create(['first_name' => 'Aday', 'last_name' => 'Kişi', 'email' => 'aday@test.com', 'source' => 'LinkedIn', 'retention_until' => today()->addYear()->toDateString()]);
         HrmApplication::create(['candidate_id' => $cand->id, 'posting_id' => $posting->id, 'stage' => 'basvuru', 'outcome' => 'open', 'applied_at' => today()->toDateString()]);
@@ -171,7 +173,7 @@ class ReportTest extends TestCase
         $this->assertStringContainsString("Atanan katılım;kişi\nToplam;2", $egitim);
         $this->assertStringContainsString("Tamamlanan eğitim süresi;saat\nToplam;4", $egitim);
 
-        $this->assertStringContainsString("Hedef gerçekleşme oranı;%\nToplam;50", $this->csv('performans'));
+        $this->assertStringContainsString("Ortalama değerlendirme puanı;puan\nToplam;80", $this->csv('performans', 'sahip'));
 
         $ise = $this->csv('ise_alim');
         $this->assertStringContainsString("Başvuru sayısı;başvuru\nToplam;1", $ise);

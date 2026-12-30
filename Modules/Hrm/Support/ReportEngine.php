@@ -8,7 +8,6 @@ use Illuminate\Support\Collection;
 use Modules\Hrm\Models\HrmApplication;
 use Modules\Hrm\Models\HrmDepartment;
 use Modules\Hrm\Models\HrmEmployee;
-use Modules\Hrm\Models\HrmGoal;
 use Modules\Hrm\Models\HrmLeaveRequest;
 use Modules\Hrm\Models\HrmReview;
 use Modules\Hrm\Models\HrmTraining;
@@ -51,8 +50,8 @@ final class ReportEngine
         ],
         'performans' => [
             'label' => 'Performans', 'module' => 'performans',
-            'measures' => ['goals' => ['Hedef sayısı', 'sum', 'hedef'], 'goal_rate' => ['Hedef gerçekleşme', 'avg', '%'], 'review_score' => ['Değerlendirme puanı', 'avg', 'puan']],
-            'groups' => ['department' => 'Departman', 'position' => 'Pozisyon', 'employee' => 'Personel', 'status' => 'Hedef durumu', 'month' => 'Ay'],
+            'measures' => ['review_score' => ['Değerlendirme puanı', 'avg', 'puan'], 'review_count' => ['Gönderilen değerlendirme', 'sum', 'değerlendirme']],
+            'groups' => ['department' => 'Departman', 'position' => 'Pozisyon', 'employee' => 'Personel', 'month' => 'Ay'],
         ],
         'egitim' => [
             'label' => 'Eğitim', 'module' => 'egitim',
@@ -90,12 +89,18 @@ final class ReportEngine
         return $out;
     }
 
+    /** Ekranlarda gösterilecek kaynaklar: kullanıcıya açık en az bir ölçüsü olanlar (API tüm kaynakları listeler, ölçüsü olmayan boş görünür). */
+    public function visibleSources(): array
+    {
+        return array_filter($this->sources(), fn ($def, $key) => $this->measures($key) !== [], ARRAY_FILTER_USE_BOTH);
+    }
+
     /** Kaynağın bu kullanıcıya açık ölçüleri. */
     public function measures(string $source): array
     {
         $measures = self::SOURCES[$source]['measures'] ?? [];
         if ($source === 'performans' && ! $this->manage()) {
-            unset($measures['review_score']);
+            return [];
         }
 
         return $measures;
@@ -235,16 +240,10 @@ final class ReportEngine
     {
         $emps = $this->employees($dept, $pos)->get()->keyBy('id');
 
-        if ($measure === 'review_score') {
-            return HrmReview::where('type', 'manager')->where('status', 'submitted')->whereNotNull('score')->whereIn('employee_id', $emps->keys())
-                ->whereBetween('submitted_at', [$from, $to])->limit(20000)->get()
-                ->map(fn ($r) => ['dims' => array_merge($this->dims($emps[$r->employee_id]), ['status' => 'Değerlendirildi', 'month' => $this->monthOf($r->submitted_at)]), 'v' => (float) $r->score])->values();
-        }
-
-        return HrmGoal::where('scope_type', 'employee')->whereIn('status', ['active', 'completed'])->whereIn('employee_id', $emps->keys())
-            ->whereBetween('created_at', [$from, $to])->limit(20000)->get()
-            ->map(fn ($g) => ['dims' => array_merge($this->dims($emps[$g->employee_id]), ['status' => HrmGoal::STATUS_LABELS[$g->status] ?? $g->status, 'month' => $this->monthOf($g->created_at)]),
-                'v' => $measure === 'goals' ? 1 : (float) $g->progress()])->values();
+        return HrmReview::where('type', 'manager')->where('status', 'submitted')->whereNotNull('score')->whereIn('employee_id', $emps->keys())
+            ->whereBetween('submitted_at', [$from, $to])->limit(20000)->get()
+            ->map(fn ($r) => ['dims' => array_merge($this->dims($emps[$r->employee_id]), ['month' => $this->monthOf($r->submitted_at)]),
+                'v' => $measure === 'review_count' ? 1 : (float) $r->score])->values();
     }
 
     private function egitim(string $measure, Carbon $from, Carbon $to, ?int $dept, ?int $pos): Collection

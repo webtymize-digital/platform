@@ -11,17 +11,18 @@ use App\Core\Subscriptions\Models\SubscriptionItem;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Hrm\Models\HrmDepartment;
 use Modules\Hrm\Models\HrmEmployee;
 use Modules\Hrm\Models\HrmFeedback;
-use Modules\Hrm\Models\HrmGoal;
 use Modules\Hrm\Models\HrmReview;
 use Modules\Hrm\Models\HrmReviewCycle;
 use Modules\Hrm\Models\HrmReviewForm;
+use Modules\Hrm\Models\HrmReviewAnswer;
 use Modules\Hrm\Models\HrmReviewFormItem;
 use Modules\Hrm\Models\HrmSetting;
 use Tests\TestCase;
 
-/** Modül 8 - Performans: hedefler, değerlendirme dönemleri, 360 gizliliği, sonuç görünürlüğü, geri bildirim, rapor ve A/B izolasyonu. */
+/** Modül 8 - Performans: göstergeler, dönemler (departman + tür), 0-100 puan, yönetici yetkisi, geri bildirim, rapor ve A/B izolasyonu. */
 class PerformanceTest extends TestCase
 {
     use RefreshDatabase;
@@ -30,9 +31,12 @@ class PerformanceTest extends TestCase
     private Organization $b;
     private array $u = [];
     private array $m = [];
+    private HrmDepartment $medya;
+    private HrmDepartment $yazilim;
     private HrmEmployee $pers;
     private HrmEmployee $mgr;
     private HrmEmployee $other;
+    private HrmEmployee $ikEmp;
 
     protected function setUp(): void
     {
@@ -62,13 +66,16 @@ class PerformanceTest extends TestCase
             ProductAccess::create(['organization_id' => $org->id, 'membership_id' => $this->m[$key]->id, 'product_key' => 'hrm', 'role' => $productRole]);
         }
 
-        $this->as('sahip')->get($this->url('/ik/performans/hedefler'))->assertOk();
-        $this->as('bsahip')->get($this->url('/ik/performans/hedefler', 'firmab'))->assertOk();
+        $this->as('sahip')->get($this->url('/ik/performans/degerlendirmelerim'))->assertOk();
+        $this->as('bsahip')->get($this->url('/ik/performans/degerlendirmelerim', 'firmab'))->assertOk();
 
         $this->inA();
-        $this->mgr = HrmEmployee::create(['employee_number' => 'M1', 'first_name' => 'Mert', 'last_name' => 'Yönetici']);
-        $this->pers = HrmEmployee::create(['employee_number' => 'P1', 'first_name' => 'Pınar', 'last_name' => 'Personel', 'membership_id' => $this->m['personel']->id, 'manager_id' => $this->mgr->id]);
-        $this->other = HrmEmployee::create(['employee_number' => 'P2', 'first_name' => 'Oya', 'last_name' => 'Diğer']);
+        $this->medya = HrmDepartment::create(['name' => 'Medya ve Tasarım']);
+        $this->yazilim = HrmDepartment::create(['name' => 'Yazılım ve Teknoloji']);
+        $this->mgr = HrmEmployee::create(['employee_number' => 'M1', 'first_name' => 'Mert', 'last_name' => 'Yönetici', 'department_id' => $this->medya->id]);
+        $this->pers = HrmEmployee::create(['employee_number' => 'P1', 'first_name' => 'Pınar', 'last_name' => 'Personel', 'department_id' => $this->medya->id, 'membership_id' => $this->m['personel']->id, 'manager_id' => $this->mgr->id]);
+        $this->other = HrmEmployee::create(['employee_number' => 'P2', 'first_name' => 'Oya', 'last_name' => 'Diğer', 'department_id' => $this->yazilim->id, 'manager_id' => $this->mgr->id]);
+        $this->ikEmp = HrmEmployee::create(['employee_number' => 'I1', 'first_name' => 'İlker', 'last_name' => 'İk', 'department_id' => $this->medya->id, 'membership_id' => $this->m['ik']->id, 'manager_id' => $this->mgr->id]);
     }
 
     private function url(string $path, string $sub = 'firmaa'): string
@@ -91,192 +98,316 @@ class PerformanceTest extends TestCase
         app(CurrentOrganization::class)->set($this->b);
     }
 
-    private function goal(array $extra = []): HrmGoal
+    /** Medya departmanı için göstergeleri HTTP üzerinden kurar. */
+    private function indicators(string $self = "İş kalitesi\nTakım çalışması", string $manager = "Sorumluluk alma\nGelişime açıklık"): HrmReviewForm
     {
         $this->inA();
+        $this->as('ik')->post($this->url('/ik/performans/gostergeler'), ['department_id' => $this->medya->id, 'description' => 'Medya göstergeleri', 'self_items' => $self, 'manager_items' => $manager])->assertRedirect();
+        $this->inA();
 
-        return HrmGoal::create($extra + ['scope_type' => 'employee', 'employee_id' => $this->pers->id, 'title' => 'Satış hedefi', 'target_value' => 100, 'current_value' => 0, 'status' => 'active']);
+        return HrmReviewForm::where('department_id', $this->medya->id)->firstOrFail();
     }
 
-    /** Formu ve dönemi HTTP üzerinden kurar, dönemi açar. */
-    private function openedCycle(): HrmReviewCycle
+    /** Göstergeleri, dönemi (öz ya da manager) kurar ve isteniyorsa 'ik' hesabıyla aktifleştirir. */
+    private function cycle(string $type = 'self', bool $open = true): HrmReviewCycle
     {
-        $this->as('ik')->post($this->url('/ik/performans/formlar'), ['name' => 'Yıllık form', 'items' => "İş kalitesi\nTakım çalışması"])->assertRedirect();
+        $form = HrmReviewForm::where('department_id', $this->medya->id)->first() ?? $this->indicators();
+        $this->as('ik')->post($this->url('/ik/performans/donemler'), ['name' => '2027 '.$type, 'start_date' => '2027-01-01', 'end_date' => '2027-12-31', 'form_id' => $form->id, 'type' => $type])->assertRedirect();
         $this->inA();
-        $form = HrmReviewForm::where('name', 'Yıllık form')->firstOrFail();
-        $this->as('ik')->post($this->url('/ik/performans/donemler'), ['name' => '2027 Değerlendirme', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31', 'form_id' => $form->id])->assertRedirect();
-        $this->inA();
-        $cycle = HrmReviewCycle::where('name', '2027 Değerlendirme')->firstOrFail();
-        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/ac"))->assertRedirect();
-        $this->inA();
+        $cycle = HrmReviewCycle::where('name', '2027 '.$type)->firstOrFail();
+        if ($open) {
+            $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/ac"))->assertRedirect();
+            $this->inA();
+        }
 
         return $cycle->fresh();
     }
 
-    private function scores(HrmReviewCycle $cycle, int $value = 4): array
+    private function review(HrmReviewCycle $cycle, string $type, HrmEmployee $subject): HrmReview
     {
-        return ['scores' => $cycle->form->items->mapWithKeys(fn ($i) => [$i->id => $value])->all(), 'comment' => 'Genel yorum'];
+        return HrmReview::where('cycle_id', $cycle->id)->where('type', $type)->where('employee_id', $subject->id)->firstOrFail();
     }
 
-    public function test_personel_hedefi_onaya_duser_yonetici_onaylar_ilerleme_tamamlar(): void
+    private function scores(HrmReviewCycle $cycle, string $type, int $value = 80): array
     {
-        $this->as('personel')->post($this->url('/ik/performans/hedefler'), ['scope_type' => 'employee', 'employee_id' => $this->pers->id, 'title' => '', 'target_value' => 10])->assertSessionHasErrors('title');
-        $this->as('personel')->post($this->url('/ik/performans/hedefler'), ['scope_type' => 'employee', 'employee_id' => $this->pers->id, 'title' => 'X', 'target_value' => 0])->assertSessionHasErrors('target_value');
-
-        $this->as('personel')->post($this->url('/ik/performans/hedefler'), ['scope_type' => 'employee', 'employee_id' => $this->pers->id, 'title' => 'Kurs bitir', 'target_value' => 10, 'unit' => 'ders'])->assertRedirect();
-        $this->inA();
-        $goal = HrmGoal::where('title', 'Kurs bitir')->firstOrFail();
-        $this->assertSame('pending', $goal->status);
-
-        $this->as('personel')->post($this->url("/ik/performans/hedefler/{$goal->id}/onayla"))->assertForbidden();
-        $this->as('ik')->post($this->url("/ik/performans/hedefler/{$goal->id}/onayla"))->assertRedirect();
-        $this->inA();
-        $this->assertSame('active', $goal->fresh()->status);
-
-        $this->as('personel')->post($this->url("/ik/performans/hedefler/{$goal->id}/ilerleme"), ['value' => 4, 'note' => 'başladım'])->assertRedirect();
-        $this->inA();
-        $this->assertSame(40, $goal->fresh()->progress());
-
-        $this->as('personel')->post($this->url("/ik/performans/hedefler/{$goal->id}/ilerleme"), ['value' => 10])->assertRedirect();
-        $this->inA();
-        $this->assertSame('completed', $goal->fresh()->status);
+        return ['scores' => $cycle->form()->first()->load('items')->itemsFor($type)->mapWithKeys(fn ($i) => [$i->id => $value])->all(), 'comment' => 'Genel yorum'];
     }
 
-    public function test_ik_baskasina_hedef_koyar_aktif_baslar_departman_hedefi_yalniz_yonetimde(): void
-    {
-        $this->as('ik')->post($this->url('/ik/performans/hedefler'), ['scope_type' => 'employee', 'employee_id' => $this->pers->id, 'title' => 'Müşteri sayısı', 'target_value' => 50])->assertRedirect();
-        $this->inA();
-        $this->assertSame('active', HrmGoal::where('title', 'Müşteri sayısı')->firstOrFail()->status);
+    // ── Performans göstergeleri ──
 
-        $this->as('personel')->post($this->url('/ik/performans/hedefler'), ['scope_type' => 'department', 'department_id' => 1, 'title' => 'Dep', 'target_value' => 5])->assertForbidden();
-        $this->as('personel')->post($this->url('/ik/performans/hedefler'), ['scope_type' => 'employee', 'employee_id' => $this->other->id, 'title' => 'Başkası', 'target_value' => 5])->assertSessionHasErrors('employee_id');
+    public function test_gostergeler_departmana_baglanir_oz_ve_yonetici_listeleri_ayridir(): void
+    {
+        $form = $this->indicators();
+
+        $this->assertSame('Medya ve Tasarım', $form->name);
+        $this->assertSame(['İş kalitesi', 'Takım çalışması'], $form->itemsFor('self')->pluck('title')->all());
+        $this->assertSame(['Sorumluluk alma', 'Gelişime açıklık'], $form->itemsFor('manager')->pluck('title')->all());
+
+        $page = $this->as('ik')->get($this->url('/ik/performans/gostergeler'))->assertOk();
+        $page->assertSee('Performans Göstergeleri')->assertSee('Anahtar Performans Göstergeleri')->assertSee('Düzenle')->assertSee('Pasif Yap')->assertSee('Sil')
+            ->assertDontSee('Madde Ekle')->assertDontSee('Her madde 1');
+        $page->assertDontSee('<option value="'.$this->medya->id.'"', false);    // göstergesi olan departman listede kalmaz
+        $page->assertSee('<option value="'.$this->yazilim->id.'"', false);
+
+        // Aynı departman için ikinci set ve boş set reddedilir
+        $this->as('ik')->post($this->url('/ik/performans/gostergeler'), ['department_id' => $this->medya->id, 'self_items' => 'X'])->assertSessionHasErrors('department_id');
+        $this->as('ik')->post($this->url('/ik/performans/gostergeler'), ['department_id' => $this->yazilim->id])->assertSessionHasErrors('self_items');
     }
 
-    public function test_ozellik_kapaliyken_hedefler_acilmaz_ve_modul_kapaliysa_404(): void
+    public function test_gosterge_duzenleme_silme_ve_pasif_yapma(): void
     {
+        $form = $this->indicators();
+
+        $this->as('ik')->get($this->url("/ik/performans/gostergeler/{$form->id}/duzenle"))->assertOk()->assertSee('İş kalitesi')->assertSee('Sorumluluk alma');
+        $this->as('ik')->put($this->url("/ik/performans/gostergeler/{$form->id}"), ['description' => 'Yeni açıklama', 'self_items' => "İş kalitesi\nİletişim", 'manager_items' => 'Sorumluluk alma'])->assertRedirect();
         $this->inA();
-        HrmSetting::firstOrFail()->update(['features' => ['performans.hedef' => false]]);
+        $form = $form->fresh()->load('items');
+        $this->assertSame('Yeni açıklama', $form->description);
+        $this->assertSame(['İş kalitesi', 'İletişim'], $form->itemsFor('self')->pluck('title')->all());
+        $this->assertSame(['Sorumluluk alma'], $form->itemsFor('manager')->pluck('title')->all());
+        $this->assertSame('Medya ve Tasarım', $form->name);
+
+        $this->as('ik')->put($this->url("/ik/performans/gostergeler/{$form->id}/durum"))->assertRedirect();
+        $this->inA();
+        $this->assertFalse($form->fresh()->is_active);
+
+        $this->as('ik')->delete($this->url("/ik/performans/gostergeler/{$form->id}"))->assertRedirect();
+        $this->inA();
+        $this->assertNull(HrmReviewForm::find($form->id));
+        $this->assertSame(0, HrmReviewFormItem::count());
+    }
+
+    public function test_donemde_kullanilan_gosterge_silinmez_puanlanmis_gosterge_arsivlenir(): void
+    {
+        $cycle = $this->cycle('self');
+        $form = $cycle->form;
+
+        $this->as('ik')->delete($this->url("/ik/performans/gostergeler/{$form->id}"))->assertSessionHasErrors('indicator');
+        $this->inA();
+        $this->assertNotNull(HrmReviewForm::find($form->id));
+
+        $self = $this->review($cycle, 'self', $this->pers);
+        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$self->id}"), $this->scores($cycle, 'self'))->assertRedirect();
+
+        // Puanlanmış gösterge listeden çıkarılınca silinmez, arşivlenir; geçmiş sonuç korunur
+        $this->as('ik')->put($this->url("/ik/performans/gostergeler/{$form->id}"), ['self_items' => 'Takım çalışması', 'manager_items' => "Sorumluluk alma\nGelişime açıklık"])->assertRedirect();
+        $this->inA();
+        $archived = HrmReviewFormItem::where('form_id', $form->id)->where('title', 'İş kalitesi')->firstOrFail();
+        $this->assertNotNull($archived->archived_at);
+        $this->assertSame(1, HrmReviewAnswer::where('item_id', $archived->id)->count());
+        $this->as('ik')->get($this->url("/ik/performans/sonuc/{$cycle->id}/{$this->pers->id}"))->assertOk()->assertSee('İş kalitesi');
+        $this->assertSame(['Takım çalışması'], $form->fresh()->load('items')->itemsFor('self')->pluck('title')->all());
+    }
+
+    public function test_gosterge_yonetimi_yalniz_yonetimde_ve_eski_adres_yonlenir(): void
+    {
+        $this->as('personel')->get($this->url('/ik/performans/gostergeler'))->assertForbidden();
+        $this->as('personel')->post($this->url('/ik/performans/gostergeler'), ['department_id' => $this->medya->id, 'self_items' => 'A'])->assertForbidden();
+        $this->as('ik')->get($this->url('/ik/performans/formlar'))->assertRedirect($this->url('/ik/performans/gostergeler'));
         $this->as('ik')->get($this->url('/ik/performans/hedefler'))->assertNotFound();
-
-        HrmSetting::firstOrFail()->update(['features' => [], 'modules' => ['personel' => true, 'performans' => false]]);
-        $this->as('ik')->get($this->url('/ik/performans'))->assertNotFound();
     }
 
-    public function test_donem_acilinca_oz_ve_yonetici_degerlendirmesi_atanir_gonderilen_degistirilemez(): void
+    // ── Dönemler ──
+
+    public function test_donem_olusturma_departman_ve_tur_kontrolu(): void
     {
-        $cycle = $this->openedCycle();
+        $form = $this->indicators('A', '');   // yönetici göstergesi yok
+
+        $this->as('ik')->get($this->url('/ik/performans/donemler'))->assertOk()->assertSee('Medya ve Tasarım (1 gösterge)')->assertSee('Departman')->assertDontSee('Sonuçları Kimler Görsün');
+        $this->as('ik')->post($this->url('/ik/performans/donemler'), ['name' => 'D', 'start_date' => '2027-01-01', 'end_date' => '2027-02-01', 'form_id' => $form->id, 'type' => 'manager'])->assertSessionHasErrors('type');
+        $this->as('ik')->post($this->url('/ik/performans/donemler'), ['name' => 'D', 'start_date' => '2027-01-01', 'end_date' => '2027-02-01', 'form_id' => $form->id, 'type' => 'peer'])->assertSessionHasErrors('type');
+        $this->as('ik')->post($this->url('/ik/performans/donemler'), ['name' => 'D', 'start_date' => '2027-01-01', 'end_date' => '2027-02-01', 'form_id' => $form->id, 'type' => 'self'])->assertRedirect();
+        $this->inA();
+        $c = HrmReviewCycle::firstOrFail();
+        $this->assertSame($this->medya->id, $c->department_id);
+        $this->assertSame('self', $c->type);
+        $this->assertSame('draft', $c->status);
+    }
+
+    public function test_oz_donemi_yalniz_secilen_departmana_oz_degerlendirme_atar_aktiflestireni_haric_tutar(): void
+    {
+        $cycle = $this->cycle('self');
+
         $this->assertSame('open', $cycle->status);
         $this->assertTrue(HrmReview::where('cycle_id', $cycle->id)->where('type', 'self')->where('employee_id', $this->pers->id)->where('reviewer_id', $this->pers->id)->exists());
-        $this->assertTrue(HrmReview::where('cycle_id', $cycle->id)->where('type', 'manager')->where('employee_id', $this->pers->id)->where('reviewer_id', $this->mgr->id)->exists());
-
-        $self = HrmReview::where('cycle_id', $cycle->id)->where('type', 'self')->where('employee_id', $this->pers->id)->firstOrFail();
-        $this->as('personel')->get($this->url("/ik/performans/degerlendirmelerim/{$self->id}"))->assertOk();
-
-        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$self->id}"), ['scores' => []])->assertSessionHasErrors();
-        $first = $cycle->form->items->first();
-        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$self->id}"), ['scores' => [$first->id => 9]])->assertSessionHasErrors();
-
-        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$self->id}"), $this->scores($cycle->load('form.items'), 4))->assertRedirect();
-        $this->inA();
-        $this->assertSame('submitted', $self->fresh()->status);
-        $this->assertEquals(4.0, (float) $self->fresh()->score);
-
-        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$self->id}"), $this->scores($cycle->load('form.items'), 1))->assertSessionHasErrors('review');
-        $this->inA();
-        $this->assertEquals(4.0, (float) $self->fresh()->score);
+        $this->assertTrue(HrmReview::where('cycle_id', $cycle->id)->where('type', 'self')->where('employee_id', $this->mgr->id)->exists());
+        $this->assertFalse(HrmReview::where('cycle_id', $cycle->id)->where('employee_id', $this->other->id)->exists(), 'Başka departman dahil edilmemeli');
+        $this->assertFalse(HrmReview::where('cycle_id', $cycle->id)->where('employee_id', $this->ikEmp->id)->exists(), 'Aktifleştirene değerlendirme açılmamalı');
+        $this->assertFalse(HrmReview::where('cycle_id', $cycle->id)->where('type', 'manager')->exists(), 'Öz dönemde yönetici değerlendirmesi açılmamalı');
     }
 
-    public function test_baskasinin_degerlendirmesi_acilmaz_kapali_donemde_gonderilmez(): void
+    public function test_performans_donemi_yalniz_yonetici_degerlendirmesi_atar(): void
     {
-        $cycle = $this->openedCycle();
-        $mgrReview = HrmReview::where('cycle_id', $cycle->id)->where('type', 'manager')->where('employee_id', $this->pers->id)->firstOrFail();
+        $cycle = $this->cycle('manager');
 
-        $this->as('personel')->get($this->url("/ik/performans/degerlendirmelerim/{$mgrReview->id}"))->assertNotFound();
+        $this->assertTrue(HrmReview::where('cycle_id', $cycle->id)->where('type', 'manager')->where('employee_id', $this->pers->id)->where('reviewer_id', $this->mgr->id)->exists());
+        $this->assertFalse(HrmReview::where('cycle_id', $cycle->id)->where('type', 'self')->exists());
+        $this->assertFalse(HrmReview::where('cycle_id', $cycle->id)->where('employee_id', $this->other->id)->exists());
+        $this->assertFalse(HrmReview::where('cycle_id', $cycle->id)->where('employee_id', $this->ikEmp->id)->exists());
+    }
+
+    public function test_donem_aktiflestirme_pasiflestirme_ve_silme(): void
+    {
+        $cycle = $this->cycle('self', false);
+        $page = $this->as('ik')->get($this->url('/ik/performans/donemler'))->assertOk();
+        $page->assertSee('Dönemi Aktifleştir')->assertDontSee('Dönemi Aç')->assertSee('Sil')->assertSee('Taslak');
+
+        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/ac"))->assertRedirect();
+        $this->inA();
+        $this->as('ik')->get($this->url('/ik/performans/donemler'))->assertSee('Dönemi Pasifleştir')->assertSee('Aktif');
+        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/ac"))->assertSessionHasErrors('cycle');
 
         $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/kapat"))->assertRedirect();
         $this->inA();
-        $self = HrmReview::where('cycle_id', $cycle->id)->where('type', 'self')->where('employee_id', $this->pers->id)->firstOrFail();
-        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$self->id}"), $this->scores($cycle->load('form.items')))->assertSessionHasErrors('review');
+        $this->assertSame('closed', $cycle->fresh()->status);
+        $this->as('ik')->get($this->url('/ik/performans/donemler'))->assertSee('Pasif')->assertSee('Dönemi Aktifleştir');
+
+        $count = HrmReview::where('cycle_id', $cycle->id)->count();
+        $this->assertGreaterThan(0, $count);
+        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/ac"))->assertRedirect();   // yeniden aktifleştirme çift kayıt açmaz
+        $this->inA();
+        $this->assertSame($count, HrmReview::where('cycle_id', $cycle->id)->count());
+
+        $this->as('personel')->delete($this->url("/ik/performans/donemler/{$cycle->id}"))->assertForbidden();
+        $this->as('ik')->delete($this->url("/ik/performans/donemler/{$cycle->id}"))->assertRedirect();
+        $this->inA();
+        $this->assertNull(HrmReviewCycle::find($cycle->id));
+        $this->assertSame(0, HrmReview::count());
+    }
+
+    // ── Değerlendirme doldurma ──
+
+    public function test_oz_ve_yonetici_formlari_farkli_gostergelerle_acilir(): void
+    {
+        $oz = $this->cycle('self');
+        $yon = $this->cycle('manager');
+
+        $selfPage = $this->as('personel')->get($this->url('/ik/performans/degerlendirmelerim/'.$this->review($oz, 'self', $this->pers)->id))->assertOk();
+        $selfPage->assertSee('Takım çalışması')->assertDontSee('Sorumluluk alma');
+
+        $mgrReview = $this->review($yon, 'manager', $this->pers);
+        $this->assertSame($this->mgr->id, $mgrReview->reviewer_id);
+    }
+
+    public function test_puan_0_100_arasinda_sayi_olarak_girilir_gonderilen_degistirilemez(): void
+    {
+        $cycle = $this->cycle('self');
+        $self = $this->review($cycle, 'self', $this->pers);
+        $url = $this->url("/ik/performans/degerlendirmelerim/{$self->id}");
+        $first = $cycle->form->items->first();
+
+        $page = $this->as('personel')->get($url)->assertOk();
+        $page->assertSee('type="number"', false)->assertSee('max="100"', false)->assertSee('placeholder="Değerlendirme"', false)
+            ->assertDontSee('Yorum (isteğe bağlı)')->assertDontSee('1 (çok zayıf)')->assertDontSee('type="radio"', false);
+
+        $this->as('personel')->post($url, ['scores' => []])->assertSessionHasErrors();
+        $this->as('personel')->post($url, ['scores' => [$first->id => 101]])->assertSessionHasErrors();
+        $this->as('personel')->post($url, ['scores' => [$first->id => -1]])->assertSessionHasErrors();
+        $this->as('personel')->post($url, ['scores' => [$first->id => 'abc']])->assertSessionHasErrors();
+
+        $items = $cycle->form->itemsFor('self');
+        $this->as('personel')->post($url, ['scores' => [$items[0]->id => 0, $items[1]->id => 100], 'comments' => [$items[0]->id => 'Zayıf yön'], 'comment' => 'Genel'])->assertRedirect();
+        $this->inA();
+        $this->assertSame('submitted', $self->fresh()->status);
+        $this->assertEquals(50.0, (float) $self->fresh()->score);
+        $this->assertSame(0, (int) HrmReviewAnswer::where('review_id', $self->id)->where('item_id', $items[0]->id)->value('score'));
+
+        $this->as('personel')->post($url, $this->scores($cycle, 'self', 10))->assertSessionHasErrors('review');
+        $this->inA();
+        $this->assertEquals(50.0, (float) $self->fresh()->score);
+    }
+
+    public function test_baskasinin_degerlendirmesi_acilmaz_ve_gonderilemez(): void
+    {
+        $cycle = $this->cycle('manager');
+        $mgrReview = $this->review($cycle, 'manager', $this->pers);
+
+        $this->as('personel')->get($this->url("/ik/performans/degerlendirmelerim/{$mgrReview->id}"))->assertNotFound();
+        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$mgrReview->id}"), $this->scores($cycle, 'manager'))->assertNotFound();
+        $this->as('personel')->get($this->url('/ik/performans/degerlendirmelerim'))->assertOk()->assertDontSee('Yönetici değerlendirmesi');
+
+        $this->inA();
+        $this->assertSame('pending', $mgrReview->fresh()->status);
+    }
+
+    public function test_pasif_donemde_degerlendirme_gonderilmez(): void
+    {
+        $cycle = $this->cycle('self');
+        $self = $this->review($cycle, 'self', $this->pers);
+
+        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/kapat"))->assertRedirect();
+        $this->inA();
+        $this->as('personel')->post($this->url("/ik/performans/degerlendirmelerim/{$self->id}"), $this->scores($cycle, 'self'))->assertSessionHasErrors('review');
         $this->inA();
         $this->assertSame('pending', $self->fresh()->status);
     }
 
-    public function test_donem_ve_form_yonetimi_yalniz_yonetimde(): void
+    public function test_degerlendirmelerim_sayfasi_degerlendirilen_ve_tarih_sutunu_gosterir(): void
     {
-        $this->as('personel')->post($this->url('/ik/performans/formlar'), ['name' => 'X', 'items' => 'A'])->assertForbidden();
-        $this->as('personel')->get($this->url('/ik/performans/formlar'))->assertForbidden();
-        $this->as('personel')->post($this->url('/ik/performans/donemler'), ['name' => 'X', 'start_date' => '2027-01-01', 'end_date' => '2027-02-01', 'form_id' => 1])->assertForbidden();
-        $this->as('personel')->put($this->url('/ik/performans/gorunurluk'), ['visibility' => 'employee'])->assertForbidden();
-        $this->as('ik')->put($this->url('/ik/performans/gorunurluk'), ['visibility' => 'employee'])->assertForbidden();
+        $cycle = $this->cycle('self');
 
-        $this->as('sahip')->put($this->url('/ik/performans/gorunurluk'), ['visibility' => 'x'])->assertSessionHasErrors('visibility');
-        $this->as('sahip')->put($this->url('/ik/performans/gorunurluk'), ['visibility' => 'employee'])->assertRedirect();
-        $this->inA();
-        $this->assertSame('employee', HrmSetting::firstOrFail()->review_results_visibility);
+        $this->as('personel')->get($this->url('/ik/performans/degerlendirmelerim'))->assertOk()->assertSee('Değerlendirilen')->assertDontSee('Kimi değerlendiriyorsunuz')->assertSee('Tarih')
+            ->assertSee($this->review($cycle, 'self', $this->pers)->created_at->timezone('Europe/Istanbul')->format('d.m.Y'))->assertSee('Kendiniz');
     }
 
-    public function test_sonuc_gorunurlugu_ayara_ve_donem_durumuna_baglidir(): void
+    // ── Raporlar ve yetki ──
+
+    public function test_kullanici_hesabi_rapor_sonuc_donem_ve_gosterge_sayfalarini_goremez(): void
     {
-        $cycle = $this->openedCycle();
-        $url = $this->url("/ik/performans/sonuc/{$cycle->id}/{$this->pers->id}");
+        $cycle = $this->cycle('manager');
 
-        $this->as('ik')->get($url)->assertOk();
-
-        // Varsayılan "manager": çalışan kendi sonucunu göremez.
-        $this->as('personel')->get($url)->assertNotFound();
-
-        $this->inA();
-        HrmSetting::firstOrFail()->update(['review_results_visibility' => 'employee']);
-        // Dönem açıkken hâlâ kapalı.
-        $this->as('personel')->get($url)->assertNotFound();
-
-        $this->inA();
-        $cycle->update(['status' => 'closed']);
-        $this->as('personel')->get($url)->assertOk();
-        // Başkasının sonucu yine görünmez.
-        $this->as('personel')->get($this->url("/ik/performans/sonuc/{$cycle->id}/{$this->other->id}"))->assertNotFound();
-
-        $this->inA();
-        HrmSetting::firstOrFail()->update(['review_results_visibility' => 'hr']);
-        $this->as('personel')->get($url)->assertNotFound();
-        $this->as('ik')->get($url)->assertOk();
+        foreach (['/ik/performans/rapor', "/ik/performans/rapor?donem={$cycle->id}", "/ik/performans/sonuc/{$cycle->id}/{$this->pers->id}"] as $path) {
+            $this->as('personel')->get($this->url($path))->assertNotFound();
+        }
+        $this->as('personel')->get($this->url("/ik/performans/rapor/disa-aktar?donem={$cycle->id}"))->assertForbidden();
+        $this->as('personel')->get($this->url('/ik/performans/donemler'))->assertForbidden();
+        $this->as('personel')->get($this->url('/ik/performans/degerlendirmelerim'))->assertOk()->assertDontSee('>Raporlar<', false)->assertDontSee('>Dönemler<', false)->assertDontSee('Performans Göstergeleri');
     }
 
-    public function test_360_tek_yanit_gizlenir_yonetim_gorur_ve_degerlendiren_adi_calisana_gosterilmez(): void
+    public function test_yonetici_raporu_sonuc_ve_csv_gorur_hedef_ekip_arkadasi_ast_yok(): void
     {
-        $cycle = $this->openedCycle();
+        $cycle = $this->cycle('manager');
         $this->inA();
-        $cycle->update(['status' => 'closed']);
-        HrmSetting::firstOrFail()->update(['review_results_visibility' => 'employee']);
-        $review = HrmReview::create(['cycle_id' => $cycle->id, 'employee_id' => $this->pers->id, 'reviewer_id' => $this->other->id, 'type' => 'peer', 'status' => 'submitted', 'score' => 5, 'comment' => 'gizli-ekip-yorumu', 'submitted_at' => now()]);
-        foreach ($cycle->load('form.items')->form->items as $item) {
-            $review->answers()->create(['item_id' => $item->id, 'score' => 5]);
+        $this->pers->update(['first_name' => '=Pınar']);
+        $review = $this->review($cycle, 'manager', $this->pers);
+        // Yönetici değerlendirmesini doğrudan kaydet (değerlendiren Mert)
+        $review->update(['status' => 'submitted', 'submitted_at' => now(), 'score' => 70, 'comment' => 'Yönetici yorumu']);
+        foreach ($cycle->form->itemsFor('manager') as $item) {
+            $review->answers()->create(['item_id' => $item->id, 'score' => 70]);
         }
 
-        $url = $this->url("/ik/performans/sonuc/{$cycle->id}/{$this->pers->id}");
-        $this->as('personel')->get($url)->assertOk()->assertSee('Gizlilik için en az 2 yanıt gerekir')->assertDontSee('gizli-ekip-yorumu')->assertDontSee('Oya Diğer');
-        $this->as('ik')->get($url)->assertOk()->assertSee('gizli-ekip-yorumu')->assertSee('Oya Diğer');
+        $page = $this->as('ik')->get($this->url("/ik/performans/rapor?donem={$cycle->id}"))->assertOk();
+        $page->assertSee('Departman Bazlı')->assertSee('Personel Sonuçları')->assertSee('CSV İndir')->assertSee('70')
+            ->assertDontSee('Ekip arkadaşı')->assertDontSee('Hedef gerçekleşme')->assertDontSee('ortalamalarının ortalamasıdır');
+        $this->as('ik')->get($this->url('/ik/performans/degerlendirmelerim'))->assertSee('>Raporlar<', false)->assertDontSee('Rapor ve Sonuçlar');
 
-        // İkinci yanıtla ortalama çalışana da görünür.
-        $this->inA();
-        HrmReview::create(['cycle_id' => $cycle->id, 'employee_id' => $this->pers->id, 'reviewer_id' => $this->mgr->id, 'type' => 'peer', 'status' => 'submitted', 'score' => 3, 'submitted_at' => now()]);
-        $this->as('personel')->get($url)->assertOk()->assertDontSee('Gizlilik için en az 2 yanıt gerekir');
+        $this->as('ik')->get($this->url("/ik/performans/sonuc/{$cycle->id}/{$this->pers->id}"))->assertOk()->assertSee('Yönetici yorumu')->assertSee('Sorumluluk alma')->assertDontSee('Ekip arkadaşı')->assertDontSee('Dönem Hedefleri');
+
+        $csv = $this->as('ik')->get($this->url("/ik/performans/rapor/disa-aktar?donem={$cycle->id}"))->assertOk()->streamedContent();
+        $this->assertStringContainsString("'=Pınar", $csv);
+        $this->assertStringContainsString('Genel puan', $csv);
+        $this->assertStringNotContainsString('Ekip arkadaşı', $csv);
+        $this->assertStringNotContainsString('Hedef gerçekleşme', $csv);
     }
 
-    public function test_360_atama_ozellik_ve_kurallar(): void
+    public function test_donem_yokken_rapor_sekmesi_404_vermez_bos_durum_gosterir(): void
     {
-        $cycle = $this->openedCycle();
-        $payload = ['employee_id' => $this->pers->id, 'reviewer_id' => $this->other->id, 'type' => 'peer'];
-
-        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/atama"), $payload)->assertRedirect();
-        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/atama"), $payload)->assertSessionHasErrors('reviewer_id');
-        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/atama"), ['employee_id' => $this->pers->id, 'reviewer_id' => $this->pers->id, 'type' => 'peer'])->assertSessionHasErrors('reviewer_id');
-        $this->as('personel')->post($this->url("/ik/performans/donemler/{$cycle->id}/atama"), $payload)->assertForbidden();
-
         $this->inA();
-        HrmSetting::firstOrFail()->update(['features' => ['performans.derece_360' => false]]);
-        $this->as('ik')->post($this->url("/ik/performans/donemler/{$cycle->id}/atama"), ['employee_id' => $this->pers->id, 'reviewer_id' => $this->mgr->id, 'type' => 'subordinate'])->assertNotFound();
+        HrmReviewCycle::query()->delete();
+
+        $this->as('ik')->get($this->url('/ik/performans/rapor'))->assertOk()->assertSee('Henüz değerlendirme dönemi yok');
+        $this->as('personel')->get($this->url('/ik/performans/rapor'))->assertNotFound();
     }
+
+    public function test_genel_bakista_hedef_kutusu_yok_ve_kisayollar_yeni_adlarda(): void
+    {
+        $this->cycle('self');
+
+        $this->as('ik')->get($this->url('/ik/performans/genel-bakis'))->assertOk()->assertSee('Aktif Dönem')->assertSee('Performans Göstergeleri')->assertSee('Raporlar')
+            ->assertDontSee('Aktif Hedefim')->assertDontSee('Onay Bekleyen Hedef');
+    }
+
+    // ── Geri bildirim ──
 
     public function test_geri_bildirim_gorunurlugu_ve_tur_sinirlari(): void
     {
@@ -284,6 +415,7 @@ class PerformanceTest extends TestCase
         $this->as('ik')->post($this->url('/ik/performans/geri-bildirim'), ['employee_id' => $this->pers->id, 'kind' => 'meeting', 'body' => 'acik-gorusme-notu'])->assertRedirect();
 
         $this->as('personel')->get($this->url('/ik/performans/geri-bildirim'))->assertOk()->assertDontSee('gizli-ik-notu')->assertSee('acik-gorusme-notu');
+        $this->as('ik')->get($this->url('/ik/performans/geri-bildirim'))->assertOk()->assertSee('Kişi görebilsin')->assertSee('Yeni Kayıt');
 
         // Personel yalnızca "geri bildirim" türünde, yöneticisi için kayıt açabilir.
         $this->as('personel')->post($this->url('/ik/performans/geri-bildirim'), ['employee_id' => $this->pers->id, 'kind' => 'suggestion', 'body' => 'x'])->assertSessionHasErrors();
@@ -299,73 +431,35 @@ class PerformanceTest extends TestCase
         $this->assertNull(HrmFeedback::find($mine->id));
     }
 
-    public function test_rapor_ve_csv_disa_aktarma_yetkisi_ve_formul_korumasi(): void
+    // ── Firma izolasyonu ──
+
+    public function test_firma_izolasyonu_gosterge_donem_ve_sonuc_baska_firmaya_gorunmez(): void
     {
-        $cycle = $this->openedCycle();
-        $this->inA();
-        $this->pers->update(['first_name' => '=Pınar']);
+        $cycle = $this->cycle('manager');
+        $form = $cycle->form;
 
-        $this->as('ik')->get($this->url("/ik/performans/rapor?donem={$cycle->id}"))->assertOk()->assertSee('Departman Bazlı');
-        $this->as('personel')->get($this->url("/ik/performans/rapor/disa-aktar?donem={$cycle->id}"))->assertForbidden();
-
-        $csv = $this->as('ik')->get($this->url("/ik/performans/rapor/disa-aktar?donem={$cycle->id}"))->assertOk()->streamedContent();
-        $this->assertStringContainsString("'=Pınar", $csv);
-        $this->assertStringContainsString('Genel puan', $csv);
-    }
-
-    public function test_donem_yokken_rapor_sekmesi_404_vermez_bos_durum_gosterir(): void
-    {
-        $this->inA();
-        HrmReviewCycle::query()->delete();
-
-        $this->as('ik')->get($this->url('/ik/performans/rapor'))->assertOk()->assertSee('Henüz değerlendirme dönemi yok');
-        $this->as('personel')->get($this->url('/ik/performans/rapor'))->assertOk()->assertSee('Henüz değerlendirme dönemi yok');
-    }
-
-    public function test_calisan_raporda_yalniz_kendini_gorur(): void
-    {
-        $cycle = $this->openedCycle();
-        $this->inA();
-        $cycle->update(['status' => 'closed']);
-        HrmSetting::firstOrFail()->update(['review_results_visibility' => 'employee']);
-
-        $this->as('personel')->get($this->url("/ik/performans/rapor?donem={$cycle->id}"))->assertOk()->assertSee('Pınar Personel')->assertDontSee('Oya Diğer');
-    }
-
-    public function test_firma_izolasyonu_hedef_donem_ve_sonuc_baska_firmaya_gorunmez(): void
-    {
-        $goal = $this->goal();
-        $cycle = $this->openedCycle();
-
-        $this->as('bsahip')->get($this->url("/ik/performans/hedefler/{$goal->id}", 'firmab'))->assertNotFound();
-        $this->as('bsahip')->post($this->url("/ik/performans/hedefler/{$goal->id}/iptal", 'firmab'))->assertNotFound();
         $this->as('bsahip')->get($this->url("/ik/performans/donemler/{$cycle->id}", 'firmab'))->assertNotFound();
         $this->as('bsahip')->post($this->url("/ik/performans/donemler/{$cycle->id}/kapat", 'firmab'))->assertNotFound();
+        $this->as('bsahip')->delete($this->url("/ik/performans/donemler/{$cycle->id}", 'firmab'))->assertNotFound();
         $this->as('bsahip')->get($this->url("/ik/performans/sonuc/{$cycle->id}/{$this->pers->id}", 'firmab'))->assertNotFound();
-        $this->as('bsahip')->get($this->url('/ik/performans/hedefler', 'firmab'))->assertOk()->assertDontSee('Satış hedefi');
+        $this->as('bsahip')->get($this->url("/ik/performans/gostergeler/{$form->id}/duzenle", 'firmab'))->assertNotFound();
+        $this->as('bsahip')->put($this->url("/ik/performans/gostergeler/{$form->id}", 'firmab'), ['self_items' => 'X'])->assertNotFound();
+        $this->as('bsahip')->delete($this->url("/ik/performans/gostergeler/{$form->id}", 'firmab'))->assertNotFound();
+        $this->as('bsahip')->post($this->url('/ik/performans/donemler', 'firmab'), ['name' => 'X', 'start_date' => '2027-01-01', 'end_date' => '2027-02-01', 'form_id' => $form->id, 'type' => 'self'])->assertSessionHasErrors('form_id');
 
         $this->inB();
-        $this->assertSame(0, HrmGoal::count());
         $this->assertSame(0, HrmReviewCycle::count());
         $this->assertSame(0, HrmReview::count());
+        $this->assertSame(0, HrmReviewForm::count());
 
         $this->inA();
-        $this->assertSame('active', $goal->fresh()->status);
         $this->assertSame('open', $cycle->fresh()->status);
+        $this->assertNotNull(HrmReviewForm::find($form->id));
     }
 
-    public function test_olmayan_kayitlar_404_ve_madde_ekleme(): void
+    public function test_olmayan_kayitlar_404(): void
     {
-        $this->as('ik')->get($this->url('/ik/performans/hedefler/99999'))->assertNotFound();
         $this->as('ik')->get($this->url('/ik/performans/donemler/99999'))->assertNotFound();
-
-        $this->as('ik')->post($this->url('/ik/performans/formlar'), ['name' => 'F1', 'items' => "A\nB\n\nA"])->assertRedirect();
-        $this->inA();
-        $form = HrmReviewForm::where('name', 'F1')->firstOrFail();
-        $before = HrmReviewFormItem::where('form_id', $form->id)->count();
-        $this->as('ik')->post($this->url("/ik/performans/formlar/{$form->id}/madde"), ['items' => 'C'])->assertRedirect();
-        $this->inA();
-        $this->assertSame($before + 1, HrmReviewFormItem::where('form_id', $form->id)->count());
-        $this->as('ik')->post($this->url('/ik/performans/formlar'), ['name' => 'F1', 'items' => 'Z'])->assertSessionHasErrors('name');
+        $this->as('ik')->get($this->url('/ik/performans/gostergeler/99999/duzenle'))->assertNotFound();
     }
 }

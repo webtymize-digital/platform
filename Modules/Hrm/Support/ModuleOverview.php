@@ -11,7 +11,6 @@ use Modules\Hrm\Models\HrmApplication;
 use Modules\Hrm\Models\HrmDocument;
 use Modules\Hrm\Models\HrmDocumentCategory;
 use Modules\Hrm\Models\HrmEmployeeBenefit;
-use Modules\Hrm\Models\HrmGoal;
 use Modules\Hrm\Models\HrmImport;
 use Modules\Hrm\Models\HrmInterview;
 use Modules\Hrm\Models\HrmJobPosting;
@@ -468,17 +467,20 @@ class ModuleOverview
     {
         $own = $this->scope->own();
         $manage = $this->access->can('performans.update') && ($this->access->isAdmin() || $this->access->scope() === 'all');
+        $lead = $this->access->isAdmin() || $this->access->scope() !== 'self';
         $evaluation = $this->settings->featureEnabled('performans', 'degerlendirme');
 
         if ($evaluation) {
-            $this->guard(function () use ($own, $manage) {
-                $cycles = HrmReviewCycle::where('status', 'open')->orderBy('end_date')->limit(4)->get();
-                $this->cards[] = $this->card('Açık Dönem', $cycles->count(), $cycles->isEmpty() ? 'Açık değerlendirme dönemi yok' : 'Devam eden değerlendirme', route('hrm.performans.cycles'), 'violet');
-                $this->sections[] = $this->section('Açık Değerlendirme Dönemleri', ['Dönemler', route('hrm.performans.cycles')],
-                    $cycles->map(fn ($c) => [$c->name, route('hrm.performans.cycles'), $c->end_date->format('d.m.Y').' tarihine kadar'])->all(), 'Açık değerlendirme dönemi yok.');
+            $this->guard(function () use ($own, $manage, $lead) {
+                if ($lead) {
+                    $cycles = HrmReviewCycle::where('status', 'open')->orderBy('end_date')->limit(4)->get();
+                    $this->cards[] = $this->card('Aktif Dönem', $cycles->count(), $cycles->isEmpty() ? 'Aktif değerlendirme dönemi yok' : 'Devam eden değerlendirme', route('hrm.performans.cycles'), 'violet');
+                    $this->sections[] = $this->section('Aktif Değerlendirme Dönemleri', ['Dönemler', route('hrm.performans.cycles')],
+                        $cycles->map(fn ($c) => [$c->name, route('hrm.performans.cycles'), $c->end_date->format('d.m.Y').' tarihine kadar'])->all(), 'Aktif değerlendirme dönemi yok.');
+                }
 
                 if ($own) {
-                    $pending = HrmReview::where('reviewer_id', $own->id)->where('status', 'pending')->whereIn('cycle_id', HrmReviewCycle::where('status', 'open')->select('id'))->count();
+                    $pending = HrmReview::where('reviewer_id', $own->id)->where('status', 'pending')->whereIn('type', array_keys(HrmReview::TYPES))->whereIn('cycle_id', HrmReviewCycle::where('status', 'open')->select('id'))->count();
                     $this->cards[] = $this->card('Bekleyen Değerlendirmem', $pending, 'Doldurmanız gereken form', route('hrm.performans.mine'), 'amber');
                     if ($pending > 0) {
                         $this->reminders[] = [$pending.' değerlendirme formu sizi bekliyor.', route('hrm.performans.mine')];
@@ -487,48 +489,28 @@ class ModuleOverview
 
                 if ($manage) {
                     $ids = HrmReviewCycle::where('status', 'open')->select('id');
-                    $total = HrmReview::whereIn('cycle_id', $ids)->count();
-                    $done = HrmReview::whereIn('cycle_id', $ids)->where('status', 'submitted')->count();
-                    $this->cards[] = $this->card('Tamamlanan Form', $total > 0 ? $done.' / '.$total : '—', 'Açık dönemlerde gönderilen', route('hrm.performans.report'), 'green');
+                    $total = HrmReview::whereIn('cycle_id', $ids)->whereIn('type', array_keys(HrmReview::TYPES))->count();
+                    $done = HrmReview::whereIn('cycle_id', $ids)->whereIn('type', array_keys(HrmReview::TYPES))->where('status', 'submitted')->count();
+                    $this->cards[] = $this->card('Tamamlanan Form', $total > 0 ? $done.' / '.$total : '—', 'Aktif dönemlerde gönderilen', route('hrm.performans.report'), 'green');
                 }
             });
         }
 
-        if ($this->settings->featureEnabled('performans', 'hedef')) {
-            $this->guard(function () use ($own) {
-                if ($own) {
-                    $this->cards[] = $this->card('Aktif Hedefim', HrmGoal::where('employee_id', $own->id)->where('status', 'active')->count(), 'Devam eden hedef', route('hrm.performans.goals.index'), 'blue');
-                }
-                if ($this->access->can('performans.approve')) {
-                    $query = HrmGoal::where('status', 'pending')->where(function ($q) {
-                        $q->whereIn('employee_id', $this->scope->query()->select('id'));
-                        if ($this->access->scope() === 'all') {
-                            $q->orWhere('scope_type', 'department');
-                        }
-                    });
-                    $count = (clone $query)->count();
-                    $this->cards[] = $this->card('Onay Bekleyen Hedef', $count, 'Karar bekleyen hedef', route('hrm.performans.goals.index'), 'rose');
-                    if ($count > 0) {
-                        $this->reminders[] = [$count.' hedef onayınızı bekliyor.', route('hrm.performans.goals.index')];
-                    }
-                }
-            });
-        }
-
-        $this->shortcuts[] = ['Hedefler', 'Bireysel ve departman hedefleri.', route('hrm.performans.goals.index')];
         if ($evaluation) {
             $this->shortcuts[] = ['Değerlendirmelerim', 'Doldurman gereken değerlendirmeler.', route('hrm.performans.mine')];
-            $this->shortcuts[] = ['Rapor ve Sonuçlar', 'Dönem sonuçları ve raporlar.', route('hrm.performans.report')];
-            $this->shortcuts[] = ['Dönemler', 'Değerlendirme dönemlerini yönet.', route('hrm.performans.cycles')];
+            if ($lead) {
+                $this->shortcuts[] = ['Raporlar', 'Dönem sonuçları ve performans raporları.', route('hrm.performans.report')];
+                $this->shortcuts[] = ['Dönemler', 'Değerlendirme dönemlerini yönet.', route('hrm.performans.cycles')];
+            }
             if ($manage) {
-                $this->shortcuts[] = ['Formlar', 'Değerlendirme formlarını düzenle.', route('hrm.performans.forms')];
+                $this->shortcuts[] = ['Performans Göstergeleri', 'Departman göstergelerini düzenle.', route('hrm.performans.indicators')];
             }
         }
         if ($this->settings->featureEnabled('performans', 'geri_bildirim')) {
             $this->shortcuts[] = ['Geri Bildirim', 'Geri bildirim ve bire bir görüşme notları.', route('hrm.performans.feedback.index')];
         }
 
-        return ['title' => 'Performans Yönetimi', 'intro' => 'Açık değerlendirme dönemleri, bekleyen formlar ve hedef onayları. Puan ve yorum bu sayfada gösterilmez.'];
+        return ['title' => 'Performans Yönetimi', 'intro' => 'Aktif değerlendirme dönemleri ve bekleyen formlar. Puan ve yorum bu sayfada gösterilmez.'];
     }
 
     // ── Belge Yönetimi ─────────────────────────────────────────────────────

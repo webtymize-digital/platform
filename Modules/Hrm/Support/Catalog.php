@@ -116,13 +116,11 @@ final class Catalog
             ],
             'performans' => [
                 'no' => 8, 'name' => 'Performans Yönetimi', 'ready' => true,
-                'desc' => 'Hedefler, değerlendirme dönemleri, geri bildirim ve 360 derece.',
+                'desc' => 'Performans göstergeleri, değerlendirme dönemleri, öz ve yönetici değerlendirmesi, geri bildirim.',
                 'depends' => ['personel'], 'actions' => $std_approve,
                 'features' => [
-                    'hedef' => 'Hedef yönetimi',
                     'degerlendirme' => 'Performans değerlendirme',
                     'geri_bildirim' => 'Geri bildirim',
-                    'derece_360' => '360 derece değerlendirme',
                 ],
             ],
             'egitim' => [

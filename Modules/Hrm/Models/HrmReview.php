@@ -7,12 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Bir kişinin bir dönemdeki değerlendirmesi: öz, yönetici, ekip arkadaşı ya da ast tarafından. */
+/** Bir kişinin bir dönemdeki değerlendirmesi: öz ya da yönetici tarafından. */
 class HrmReview extends Model
 {
     use BelongsToOrganization;
 
-    public const TYPES = ['self' => 'Öz değerlendirme', 'manager' => 'Yönetici değerlendirmesi', 'peer' => 'Ekip arkadaşı', 'subordinate' => 'Ast değerlendirmesi'];
+    public const TYPES = ['self' => 'Öz değerlendirme', 'manager' => 'Yönetici değerlendirmesi'];
 
     protected $table = 'hrm_reviews';
 

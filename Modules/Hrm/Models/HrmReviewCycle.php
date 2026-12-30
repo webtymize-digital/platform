@@ -12,7 +12,9 @@ class HrmReviewCycle extends Model
 {
     use BelongsToOrganization;
 
-    public const STATUS_LABELS = ['draft' => 'Taslak', 'open' => 'Açık', 'closed' => 'Kapandı'];
+    public const STATUS_LABELS = ['draft' => 'Taslak', 'open' => 'Aktif', 'closed' => 'Pasif'];
+
+    public const TYPE_LABELS = ['self' => 'Öz Değerlendirme', 'manager' => 'Performans Değerlendirmesi', 'both' => 'Öz + Performans'];
 
     protected $table = 'hrm_review_cycles';
 
@@ -26,6 +28,17 @@ class HrmReviewCycle extends Model
     public function form(): BelongsTo
     {
         return $this->belongsTo(HrmReviewForm::class, 'form_id');
+    }
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(HrmDepartment::class, 'department_id');
+    }
+
+    /** Bu dönemde atanan değerlendirme türleri. */
+    public function reviewTypes(): array
+    {
+        return $this->type === 'both' ? ['self', 'manager'] : [$this->type];
     }
 
     public function reviews(): HasMany

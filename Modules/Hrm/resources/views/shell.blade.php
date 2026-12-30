@@ -87,6 +87,9 @@
     view()->share('hrmDocTitle', $bandTitle);
 
     $sInitials = collect(preg_split('/\s+/u', trim((string) $authUser?->name)))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
+    // Profil resmi adresi kişiye ve dosyaya özel: tarayıcı başka kullanıcının resmini yeniden kullanamaz
+    $sOwnEmployee = $authUser ? app(\Modules\Hrm\Support\EmployeeAccess::class)->own() : null;
+    $sPhotoUrl = $sOwnEmployee && $sOwnEmployee->photo_file_id ? route('hrm.self_servis.photo', ['v' => $authUser->id.'-'.$sOwnEmployee->photo_file_id]) : null;
     $sBrand = 'Webtymize HRM';
     $sRouteName = (string) request()->route()?->getName();
     $sDetail = (bool) preg_match('/\.(show|edit|create|form)$/', $sRouteName);
@@ -189,6 +192,11 @@
     .shell-body input[type=date], .shell-body input[type=datetime-local], .shell-body input[type=time], .shell-body input[type=month] { cursor: pointer; }
     .shell-body input[type=date]::-webkit-calendar-picker-indicator, .shell-body input[type=datetime-local]::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
     .shell-body input[type=checkbox], .shell-body input[type=radio] { accent-color: var(--primary); width: 16px; height: 16px; }
+    /* Filtre satırı: seçim kutuları ile buton aynı yükseklik ve alt çizgide */
+    .shell-body form[style*="display: flex"][style*="align-items: end"] > label:not(.hrm-check) { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+    .shell-body form[style*="display: flex"][style*="align-items: end"] > label:not(.hrm-check) > br { display: none; }
+    .shell-body form[style*="display: flex"][style*="align-items: end"] > label > select, .shell-body form[style*="display: flex"][style*="align-items: end"] > label > input:not([type=checkbox]):not([type=radio]) { display: block; margin: 0; box-sizing: border-box; }
+    .shell-body form[style*="display: flex"][style*="align-items: end"] > button.btn, .shell-body form[style*="display: flex"][style*="align-items: end"] > a.btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; min-height: 40px; padding-top: 0; padding-bottom: 0; margin: 0; }
     /* Boş durum */
     .empty-state { text-align: center; padding: 34px 10px; color: var(--muted); }
     .form-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); column-gap: 22px; align-items: start; }
@@ -275,7 +283,7 @@
         </nav>
         @if ($authUser)
             <a href="{{ route('profile.edit') }}" class="shell-user" title="{{ $authUser->name }} · Profil ve Hesap">
-                <span class="u-av">{{ $sInitials }}<img src="{{ route('hrm.self_servis.photo') }}" alt="" onerror="this.remove()"></span>
+                <span class="u-av">{{ $sInitials }}@if ($sPhotoUrl)<img src="{{ $sPhotoUrl }}" alt="" onerror="this.remove()">@endif</span>
                 <span class="u-txt"><span class="u-name" style="display:block">{{ $authUser->name }}</span><span class="u-role" style="display:block">{{ $me ? $me->roleLabel() : 'Profil ve Hesap' }}</span></span>
             </a>
         @endif
@@ -293,7 +301,7 @@
                 <div class="band-right">
                     <a href="{{ route('notifications.index') }}" class="bell" title="Bildirimler">{!! $sSvg($sIcons['bell']) !!}@if ($unread)<span class="count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
                     <details class="avatar-menu" id="avatarMenu">
-                        <summary title="{{ $authUser->name }}"><span class="avatar">{{ $sInitials }}<img src="{{ route('hrm.self_servis.photo') }}" alt="" onerror="this.remove()"></span></summary>
+                        <summary title="{{ $authUser->name }}"><span class="avatar">{{ $sInitials }}@if ($sPhotoUrl)<img src="{{ $sPhotoUrl }}" alt="" onerror="this.remove()">@endif</span></summary>
                         <div class="avatar-panel">
                             <div class="who-name">{{ $authUser->name }}</div>
                             <div class="who-mail">{{ $authUser->email }}@if ($me) · {{ $me->roleLabel() }}@endif</div>

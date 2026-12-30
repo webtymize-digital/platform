@@ -315,7 +315,7 @@ class DashboardTest extends TestCase
         \Modules\Hrm\Models\HrmSalary::create(['employee_id' => $this->pers->id, 'effective_date' => today()->addDays(3)->toDateString(), 'gross' => 54321, 'status' => 'pending']);
         app(CurrentOrganization::class)->clear();
 
-        foreach (['ise-alim' => 'Açık İlan', 'performans' => 'Açık Dönem', 'belge' => 'Güncel Belge', 'ucret' => 'Onay Bekleyen', 'rapor' => 'Standart Raporlar', 'duyuru' => 'Okunmamış Duyuru', 'entegrasyon' => 'Önizleme Bekleyen'] as $path => $expect) {
+        foreach (['ise-alim' => 'Açık İlan', 'performans' => 'Aktif Dönem', 'belge' => 'Güncel Belge', 'ucret' => 'Onay Bekleyen', 'rapor' => 'Standart Raporlar', 'duyuru' => 'Okunmamış Duyuru', 'entegrasyon' => 'Önizleme Bekleyen'] as $path => $expect) {
             $this->as('sahip')->get($this->url("/ik/{$path}/genel-bakis"))->assertOk()->assertDontSee('Genel Bakış')->assertSee($expect);
         }
 
