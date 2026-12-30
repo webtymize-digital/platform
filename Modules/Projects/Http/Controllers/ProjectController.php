@@ -144,6 +144,7 @@ class ProjectController
         $project = $this->loadProject($project, 'manage');
         $name = $project->name;
         $this->audit->tenant('projects.project.deleted', "Proje silindi: {$name}", $project);
+        app(\Modules\Projects\Support\TaskFiles::class)->purge($project->tasks()->pluck('id')->all());
         $project->delete();
 
         return redirect()->route('projects.projects.index')->with('status', "“{$name}” projesi ve tüm görevleri silindi.");

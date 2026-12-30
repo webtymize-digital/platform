@@ -77,6 +77,7 @@ Route::prefix('gorev/{task}')->whereNumber('task')->group(function () {
     Route::post('/tasi', [TaskController::class, 'move'])->name('tasks.move');
     Route::post('/alt-gorev', [TaskController::class, 'storeSubtask'])->name('subtasks.store');
     Route::post('/yorum', [TaskController::class, 'storeComment'])->name('comments.store');
+    Route::post('/dosya', [TaskController::class, 'storeFile'])->name('files.store');
 });
 Route::post('/alt-gorev/{subtask}/degistir', [TaskController::class, 'toggleSubtask'])->whereNumber('subtask')->name('subtasks.toggle');
 Route::delete('/alt-gorev/{subtask}', [TaskController::class, 'destroySubtask'])->whereNumber('subtask')->name('subtasks.destroy');
@@ -85,6 +86,8 @@ Route::delete('/yorum/{comment}', [TaskController::class, 'destroyComment'])->wh
 // Kanboard aktarımı (yalnızca sistem yöneticisi)
 Route::prefix('kanboard-aktarimi')->name('import.')->group(function () {
     Route::get('/', [ImportController::class, 'index'])->name('index');
+    Route::get('/ekler', [ImportController::class, 'filesForm'])->name('files');
+    Route::post('/ekler', [ImportController::class, 'filesRun'])->name('files.run');
     Route::post('/', [ImportController::class, 'upload'])->name('upload');
     Route::get('/{token}', [ImportController::class, 'preview'])->name('preview');
     Route::post('/{token}/aktar', [ImportController::class, 'run'])->name('run');

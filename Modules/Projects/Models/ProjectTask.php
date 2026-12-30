@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 /** Görev: sütun içinde sıralı kart; sorumlu, katılımcılar, alt görevler, yorumlar ve işlem geçmişi taşır. */
 class ProjectTask extends Model
@@ -56,6 +57,12 @@ class ProjectTask extends Model
     public function comments(): HasMany
     {
         return $this->hasMany(ProjectComment::class, 'task_id')->orderBy('id');
+    }
+
+    /** Göreve eklenen dosyalar (ortak dosya servisi). */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(\App\Core\Files\Models\StoredFile::class, 'owner');
     }
 
     public function activities(): HasMany

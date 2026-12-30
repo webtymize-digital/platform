@@ -8,13 +8,14 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Modules\Projects\Support\AttachmentImporter;
 use Modules\Projects\Support\KanboardImporter;
 use Modules\Projects\Support\ProjectsAccess;
 
 /** Kanboard aktarımı: dosyayı yükle → önizle (kişi eşleşmesi, sayılar, uyarılar) → onayla → rapor. Yalnızca sistem yöneticisi. */
 class ImportController
 {
-    public function __construct(private ProjectsAccess $access, private KanboardImporter $importer, private CurrentOrganization $current, private AuditLogger $audit) {}
+    public function __construct(private ProjectsAccess $access, private KanboardImporter $importer, private CurrentOrganization $current, private AuditLogger $audit, private AttachmentImporter $attachments) {}
 
     public function index(): View
     {
@@ -39,6 +40,38 @@ class ImportController
         Storage::disk('local')->put($this->path($token), $json);
 
         return redirect()->route('projects.import.preview', $token);
+    }
+
+    public function filesForm(): View
+    {
+        $this->authorizeAdmin();
+
+        return view('projects::import.files', ['report' => null]);
+    }
+
+    /** Kanboard ek dosyaları: aktarım JSON'u + data/files zip'i. Aynı zip tekrar yüklenirse çift kayıt olmaz. */
+    public function filesRun(Request $request): View|RedirectResponse
+    {
+        $this->authorizeAdmin();
+        $request->validate([
+            'json' => ['required', 'file', 'max:20480'],
+            'zip' => ['required', 'file', 'mimes:zip', 'max:102400'],
+        ], [
+            'json.required' => 'Aktarım dosyasını (kanboard-aktarim.json) seçin.', 'zip.required' => 'Ek dosyaların zip dosyasını seçin.',
+            'zip.mimes' => 'Ek dosyalar zip olarak yüklenmeli.', 'zip.max' => 'Zip en fazla 100 MB olabilir. Betikle parçalara bölüp tek tek yükleyin.',
+        ]);
+
+        try {
+            $data = $this->importer->parse((string) file_get_contents($request->file('json')->getRealPath()));
+            @set_time_limit(300);
+            $report = $this->attachments->run($data, $request->file('zip')->getRealPath());
+        } catch (\InvalidArgumentException|\RuntimeException $e) {
+            return back()->withErrors(['zip' => $e->getMessage()]);
+        }
+
+        $this->audit->tenant('projects.kanboard.files_imported', 'Kanboard ek dosyaları aktarıldı', null, array_diff_key($report, ['problems' => 1]));
+
+        return view('projects::import.files', ['report' => $report]);
     }
 
     public function preview(string $token): View

@@ -18,6 +18,7 @@ use Modules\Projects\Models\ProjectTask;
 use Modules\Projects\Support\AutomationRunner;
 use Modules\Projects\Support\BoardService;
 use Modules\Projects\Support\Notifier;
+use Modules\Projects\Support\TaskFiles;
 
 /** Görevler: ekleme, sağ yan panel, düzenleme, taşıma, alt görev ve yorumlar. */
 class TaskController
@@ -144,6 +145,7 @@ class TaskController
         ProjectActivity::log($task->project_id, null, 'task.deleted', "“{$task->title}” görevini sildi");
         $boardId = $task->board_id;
         $projectId = $task->project_id;
+        app(TaskFiles::class)->purge([$task->id]);
         $task->delete();
 
         return redirect()->route('projects.boards.show', [$projectId, $boardId])->with('status', 'Görev silindi.');
@@ -188,6 +190,21 @@ class TaskController
         return $this->respond($request, $task);
     }
 
+    /** Göreve dosya ekler (tür, boyut ve depolama kuralları ortak dosya servisinde denetlenir). */
+    public function storeFile(Request $request, int $task): View|RedirectResponse
+    {
+        $task = $this->loadTask($task, 'work');
+        $request->validate(['dosya' => ['required', 'file']], ['dosya.required' => 'Bir dosya seçin.', 'dosya.file' => 'Dosya yüklenemedi.']);
+        try {
+            $stored = app(\App\Core\Files\FileStorage::class)->store($request->file('dosya'), $task);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return $this->respond($request, $task, (string) collect($e->errors())->flatten()->first());
+        }
+        ProjectActivity::log($task->project_id, $task, 'file.added', 'Dosya ekledi: '.$stored->original_name);
+
+        return $this->respond($request, $task);
+    }
+
     public function destroyComment(Request $request, int $comment): View|RedirectResponse
     {
         $c = ProjectComment::findOrFail($comment);
@@ -218,7 +235,9 @@ class TaskController
 
     private function panel(ProjectTask $task, ?string $error = null): View
     {
-        $task->load(['assignee.user', 'subtasks', 'comments.author.user', 'column', 'project']);
+        $task->load(['assignee.user', 'subtasks', 'comments.author.user', 'column', 'project', 'files']);
+        $gate = \Illuminate\Support\Facades\Gate::forUser(auth('web')->user());
+        $deletable = $task->files->mapWithKeys(fn ($f) => [$f->id => $gate->allows('files.delete', [$f])]);
         $project = $task->project;
         $access = $this->access();
 
@@ -232,6 +251,7 @@ class TaskController
             'canManage' => $access->canManage($project),
             'myId' => $access->membershipId(),
             'panelError' => $error,
+            'deletableFiles' => $deletable,
         ]);
     }
 }

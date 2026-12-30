@@ -32,7 +32,26 @@
 
 @if ($task->labels)<div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;">@foreach ($task->labels as $l)<span class="pj-pill">{{ $l }}</span>@endforeach</div>@endif
 @if ($task->legacy_assignee)<p class="muted" style="font-size:13px;margin:10px 0 0;">Kanboard'da atanan: {{ $task->legacy_assignee }} (bu firmada eşleşen hesabı yok)</p>@endif
-@if ($task->legacy_files)<details style="margin-top:10px;"><summary class="muted" style="cursor:pointer;font-size:13px;">Eski ekler ({{ count($task->legacy_files) }}) · Kanboard'da kaldı</summary><ul style="font-size:13px;">@foreach ($task->legacy_files as $f)<li>{{ $f }}</li>@endforeach</ul></details>@endif
+@if ($task->legacy_files)<details style="margin-top:10px;"><summary class="muted" style="cursor:pointer;font-size:13px;">Aktarılmamış eski ekler ({{ count($task->legacy_files) }}) · Kanboard'da kaldı</summary><ul style="font-size:13px;">@foreach ($task->legacy_files as $f)<li>{{ $f }}</li>@endforeach</ul></details>@endif
+
+<h3 style="margin:24px 0 8px;">Ekler @if ($task->files->count())<span class="muted" style="font-weight:400;font-size:13px;">· {{ $task->files->count() }}</span>@endif</h3>
+@forelse ($task->files->sortByDesc('id') as $f)
+    <div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #f0f0f5;">
+        <a href="{{ route('files.download', $f->id) }}" style="flex:1;word-break:break-all;">{{ $f->original_name }}</a>
+        <span class="muted" style="font-size:12px;white-space:nowrap;">{{ $f->humanSize() }}</span>
+        @if ($deletableFiles[$f->id] ?? false)
+            <form method="POST" action="{{ route('files.destroy', $f->id) }}" data-full="1" data-confirm="Dosya silinsin mi?" style="margin:0;">@csrf @method('DELETE')<button class="btn danger small" type="submit">Sil</button></form>
+        @endif
+    </div>
+@empty
+    <p class="muted" style="margin:0 0 6px;">Henüz ek yok.</p>
+@endforelse
+@if ($canWork)
+    <form method="POST" action="{{ route('projects.files.store', $task->id) }}" enctype="multipart/form-data" class="pj-inline" style="margin-top:8px;">@csrf
+        <input type="file" name="dosya" required style="flex:1;max-width:100%;"><button class="btn small" type="submit">Yükle</button>
+    </form>
+    <div class="muted" style="font-size:12px;margin-top:4px;">En fazla 10 MB · pdf, resim, ofis dosyaları, txt, csv, zip</div>
+@endif
 
 <h3 style="margin:24px 0 8px;">Alt Görevler @if ($task->subtasks->count())<span class="muted" style="font-weight:400;font-size:13px;">· %{{ $task->progress() }}</span>@endif</h3>
 @if ($task->subtasks->count())<div class="kb-bar" style="height:6px;margin:0 0 10px;"><i style="width: {{ $task->progress() }}%"></i></div>@endif

@@ -15,7 +15,7 @@
         <ul class="muted" style="font-size:14px;line-height:1.7;">
             <li>Projeler, sütunlar, görevler, alt görevler, yorumlar, etiketler ve tarihler aktarılır.</li>
             <li>Kişiler e-posta adresine göre eşleşir. Eşleşmeyen kişilerin adı yorum ve görevde metin olarak saklanır.</li>
-            <li>Ek dosyaların içeriği aktarılmaz; dosya adları görevde "Eski ekler" olarak görünür.</li>
+            <li>Ek dosyalar ayrı bir adımda aktarılır (aşağıdaki bağlantı). O zamana kadar dosya adları görevde "Aktarılmamış eski ekler" olarak görünür.</li>
             <li>Aynı dosyayı tekrar yüklerseniz kayıtlar çiftlenmez, yalnızca eksikler eklenir.</li>
         </ul>
         <form method="POST" action="{{ route('projects.import.upload') }}" enctype="multipart/form-data">
@@ -23,5 +23,6 @@
             <input type="file" name="file" accept=".json,application/json" required>
             <button class="btn accent" type="submit">Yükle ve Önizle</button>
         </form>
+        <p style="margin-top:18px;"><a href="{{ route('projects.import.files') }}">Kanboard ek dosyalarını aktar →</a></p>
     </div>
 @endsection
