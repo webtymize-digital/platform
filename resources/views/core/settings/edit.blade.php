@@ -4,7 +4,7 @@
 
 @section('content')
     {{-- Kendi ürün adresimizde (hrm.<alan adı>) logo ve üst çubuk sabittir; bu iki alan yalnızca müşteri firmalar içindir --}}
-    @php($ownHost = request()->attributes->get('product_host') === 'hrm')
+    @php($ownHost = in_array(request()->attributes->get('product_host'), ['hrm', 'projects'], true))
     <div class="head"><h1>Ayarlar</h1></div>
 
     @if ($errors->any())

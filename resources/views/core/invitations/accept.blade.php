@@ -9,8 +9,8 @@
     <div class="card" style="max-width: 440px; margin: 40px auto;">
         <h1>Daveti Kabul Et</h1>
         <p style="margin-bottom: 20px;">
-            @if (request()->attributes->get('product_host') === 'hrm')
-                <strong>Webtymize HRM</strong>'e <strong>{{ $invitation->roleLabel() }}</strong> olarak davet edildiniz.
+            @if (in_array(request()->attributes->get('product_host'), ['hrm', 'projects'], true))
+                <strong>{{ config('platform.product_names')[request()->attributes->get('product_host')] }}</strong>'e <strong>{{ $invitation->roleLabel() }}</strong> olarak davet edildiniz.
             @else
                 <strong>{{ $organization->name }}</strong> çalışma alanına <strong>{{ $invitation->roleLabel() }}</strong> olarak davet edildiniz.
             @endif

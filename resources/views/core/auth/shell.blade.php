@@ -6,6 +6,8 @@
     $shellMode = $shellOrg?->brandDisplay() ?? 'text';
     $shellName = $shellOrg?->brandText() ?? 'Webtymize';
     $productHost = request()->attributes->get('product_host');
+    $isProductHost = in_array($productHost, ['hrm', 'projects'], true);
+    $productName = (string) (config('platform.product_names')[$productHost] ?? '');
     $icons = [
         'calendar' => '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
         'file' => '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
@@ -21,6 +23,14 @@
             ['calendar', 'İzin ve Devamsızlık', 'İzin taleplerinizi oluşturun ve kalan izin günlerinizi görüntüleyin.'],
             ['file', 'Bilgiler ve Belgeler', 'Kişisel bilgilerinizi ve belgelerinizi güvenle yönetin.'],
             ['bell', 'Duyurular ve Bildirimler', 'Güncel duyuruları ve onay bildirimlerini anında takip edin.'],
+        ];
+    } elseif ($productHost === 'projects') {
+        $shellTitle = 'Proje Yönetimi';
+        $shellSub = 'Projelerinizi, görevlerinizi ve ekip çalışmanızı tek yerden yönetin.';
+        $shellCards = [
+            ['grid', 'Kanban Panoları', 'Görevleri sürükleyip bırakarak iş akışınızı görsel olarak takip edin.'],
+            ['user', 'Ekip ve Görevler', 'Görevleri ekip üyelerine atayın, yorum ve alt görevlerle ilerleyin.'],
+            ['bell', 'Bildirimler', 'Atanan görevleri ve gelişmeleri anında takip edin.'],
         ];
     } else {
         $shellTitle = 'Çalışma Alanı';
@@ -99,12 +109,12 @@
     <div class="auth">
         <aside class="auth-side">
             <div class="logo-tile">
-                @if ($productHost === 'hrm')<img src="{{ asset('img/webtymize-digital-w.png') }}" alt="Webtymize" style="max-width: 72%; max-height: 72%;">
+                @if ($isProductHost)<img src="{{ asset('img/webtymize-digital-w.png') }}" alt="Webtymize" style="max-width: 72%; max-height: 72%;">
                 @elseif ($shellLogo && $shellMode !== 'text')<img src="{{ $shellLogo }}" alt="{{ $shellMode === 'logo' ? $shellName : '' }}">@else<span>{{ mb_strtoupper(mb_substr($shellName, 0, 1)) }}</span>@endif
             </div>
                 <div>
-                @if ($productHost === 'hrm')
-                    <h2>Webtymize HRM</h2>
+                @if ($isProductHost)
+                    <h2>{{ $productName }}</h2>
                 @else
                     <h2>@if ($shellMode !== 'logo'){{ $shellName }}<br>@endif{{ $shellTitle }}</h2>
                 @endif
@@ -126,8 +136,8 @@
             </div>
             <div class="box">@yield('content')</div>
             <div class="auth-foot">
-                @if ($productHost === 'hrm')
-                    Webtymize HRM {{ \Modules\Hrm\Support\Catalog::VERSION }}<br>Tüm hakları saklıdır. © {{ date('Y') }} | Webtymize Digital
+                @if ($isProductHost)
+                    {{ $productName }} {{ $productHost === 'projects' ? \Modules\Projects\Support\Info::VERSION : \Modules\Hrm\Support\Catalog::VERSION }}<br>Tüm hakları saklıdır. © {{ date('Y') }} | Webtymize Digital
                 @else
                     © {{ date('Y') }} Webtymize. Tüm hakları saklıdır.
                 @endif

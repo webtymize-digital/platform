@@ -11,12 +11,15 @@
     $logoUrl = $org?->logoPath() ? route('branding.logo', ['v' => $org->theme['logo_version'] ?? '1']) : null;
     $brandMode = $org?->brandDisplay() ?? 'text';
     // Şirketin kendi ürün adresi (hrm.<alan adı>): üst çalışma alanı menüsü yerine sol menülü ürün düzeni
-    $productShell = request()->attributes->get('product_host') === 'hrm';
+    $productHostKey = request()->attributes->get('product_host');
+    $shellView = ['hrm' => 'hrm::shell', 'projects' => 'projects::shell'][$productHostKey] ?? null;
+    $productShell = $shellView !== null;
+    $productName = (string) (config('platform.product_names')[$productHostKey] ?? 'Webtymize');
     // Ürün adresinde sol menü + bant önce çizilir ki tarayıcı sekmesi başlığı seçili modülden üretilebilsin
     $shellHtml = $productShell
-        ? view('hrm::shell', compact('canMembers', 'authUser', 'unread', 'me', 'org', 'logoUrl', 'brandMode'))->render()
+        ? view($shellView, compact('canMembers', 'authUser', 'unread', 'me', 'org', 'logoUrl', 'brandMode'))->render()
         : null;
-    $docTitle = $productShell ? (app('view')->shared('hrmDocTitle') ?: 'Webtymize HRM').' | Webtymize HRM' : null;
+    $docTitle = $productShell ? (app('view')->shared('hrmDocTitle') ?: $productName).' | '.$productName : null;
 @endphp
 <!DOCTYPE html>
 <html lang="tr">

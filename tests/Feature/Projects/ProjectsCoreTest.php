@@ -1,0 +1,288 @@
+<?php
+
+namespace Tests\Feature\Projects;
+
+use App\Core\Authentication\Http\LoginController;
+use App\Core\Memberships\Models\Membership;
+use App\Core\Organizations\Models\Organization;
+use App\Core\Permissions\Models\ProductAccess;
+use App\Core\Subscriptions\Models\Subscription;
+use App\Core\Subscriptions\Models\SubscriptionItem;
+use App\Core\Tenancy\CurrentOrganization;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Modules\Projects\Models\Project;
+use Modules\Projects\Models\ProjectActivity;
+use Modules\Projects\Models\ProjectBoard;
+use Modules\Projects\Models\ProjectColumn;
+use Modules\Projects\Models\ProjectComment;
+use Modules\Projects\Models\ProjectMember;
+use Modules\Projects\Models\ProjectSubtask;
+use Modules\Projects\Models\ProjectTask;
+use Tests\TestCase;
+
+/** Projects çekirdeği: proje, üyelik yetkisi, pano, sütun, görev, alt görev, yorum ve A/B firma izolasyonu. */
+class ProjectsCoreTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Organization $a;
+    private Organization $b;
+    private array $u = [];
+    private array $m = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->a = Organization::create(['name' => 'Firma A', 'subdomain' => 'firmaa', 'user_capacity' => 20]);
+        $this->b = Organization::create(['name' => 'Firma B', 'subdomain' => 'firmab', 'user_capacity' => 20]);
+
+        foreach ([$this->a, $this->b] as $org) {
+            app(CurrentOrganization::class)->clear();
+            $subscription = Subscription::create(['organization_id' => $org->id]);
+            SubscriptionItem::create(['organization_id' => $org->id, 'subscription_id' => $subscription->id, 'product_key' => 'projects', 'starts_at' => now()->subDay()->toDateString()]);
+        }
+        app(CurrentOrganization::class)->clear();
+
+        foreach ([
+            'sahip' => [$this->a, 'owner', 'manager'],
+            'yonetici' => [$this->a, 'member', 'staff'],
+            'uye' => [$this->a, 'member', 'staff'],
+            'gorur' => [$this->a, 'member', 'viewer'],
+            'disarida' => [$this->a, 'member', 'staff'],
+            'bsahip' => [$this->b, 'owner', 'manager'],
+        ] as $key => [$org, $role, $productRole]) {
+            $this->u[$key] = User::create(['name' => ucfirst($key).' Kişi', 'email' => $key.'@test.com', 'password' => 'x']);
+            $this->m[$key] = Membership::create(['organization_id' => $org->id, 'user_id' => $this->u[$key]->id, 'role' => $role])->fresh();
+            ProductAccess::create(['organization_id' => $org->id, 'membership_id' => $this->m[$key]->id, 'product_key' => 'projects', 'role' => $productRole]);
+        }
+    }
+
+    private function url(string $path, string $sub = 'firmaa'): string
+    {
+        return "http://{$sub}.".config('platform.domain').$path;
+    }
+
+    private function as(string $key)
+    {
+        return $this->actingAs($this->u[$key], 'web')->withSession([LoginController::SESSION_KEY => $this->m[$key]->organization_id]);
+    }
+
+    private function inA(): void
+    {
+        app(CurrentOrganization::class)->clear();
+        app(CurrentOrganization::class)->set($this->a);
+    }
+
+    /** Firma A'da yönetici kullanıcısı proje yöneticisi olan bir proje + üye + görüntüleyici kurar. */
+    private function makeProject(): Project
+    {
+        $this->as('yonetici')->post($this->url('/projeler/p'), [
+            'name' => 'Web Sitesi', 'status' => 'active', 'priority' => 'high', 'color' => '#2F2A6B',
+        ])->assertRedirect();
+        $this->inA();
+        $project = Project::where('name', 'Web Sitesi')->firstOrFail();
+        ProjectMember::create(['project_id' => $project->id, 'membership_id' => $this->m['uye']->id, 'role' => 'member']);
+        ProjectMember::create(['project_id' => $project->id, 'membership_id' => $this->m['gorur']->id, 'role' => 'viewer']);
+
+        return $project;
+    }
+
+    public function test_proje_olusur_varsayilan_pano_ve_sutunlar_gelir(): void
+    {
+        $project = $this->makeProject();
+
+        $this->assertSame($this->m['yonetici']->id, $project->manager_membership_id);
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+        $this->assertTrue($board->is_default);
+        $this->assertSame(['Yapılacak', 'Devam Ediyor', 'İncelemede', 'Tamamlandı'], $board->columns()->pluck('name')->all());
+        $this->assertTrue(ProjectColumn::where('board_id', $board->id)->where('name', 'Tamamlandı')->value('is_done'));
+        $this->assertTrue(ProjectActivity::where('project_id', $project->id)->where('event', 'project.created')->exists());
+    }
+
+    public function test_projeye_uye_olmayan_kullanici_projeyi_goremez_ama_sahip_gorur(): void
+    {
+        $project = $this->makeProject();
+
+        $this->as('disarida')->get($this->url('/projeler/p/'.$project->id))->assertNotFound();
+        $this->as('disarida')->get($this->url('/projeler/p'))->assertOk()->assertDontSee('Web Sitesi');
+        $this->as('uye')->get($this->url('/projeler/p'))->assertOk()->assertSee('Web Sitesi');
+        $this->as('sahip')->get($this->url('/projeler/p/'.$project->id))->assertOk()->assertSee('Web Sitesi');
+    }
+
+    public function test_gorur_ve_uye_proje_ayarini_degistiremez(): void
+    {
+        $project = $this->makeProject();
+        $payload = ['name' => 'Yeni Ad', 'status' => 'active', 'priority' => 'normal', 'color' => '#2F2A6B'];
+
+        $this->as('uye')->put($this->url('/projeler/p/'.$project->id), $payload)->assertForbidden();
+        $this->as('gorur')->put($this->url('/projeler/p/'.$project->id), $payload)->assertForbidden();
+        $this->as('uye')->delete($this->url('/projeler/p/'.$project->id))->assertForbidden();
+        $this->as('yonetici')->put($this->url('/projeler/p/'.$project->id), $payload)->assertRedirect();
+        $this->inA();
+        $this->assertSame('Yeni Ad', $project->fresh()->name);
+    }
+
+    public function test_gorur_proje_olusturamaz_ve_gorev_ekleyemez(): void
+    {
+        $this->as('gorur')->post($this->url('/projeler/p'), ['name' => 'X', 'status' => 'active', 'priority' => 'low', 'color' => '#2F2A6B'])->assertForbidden();
+
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $col = $board->columns()->first();
+        $this->as('gorur')->post($this->url('/projeler/pano/'.$board->id.'/gorev'), ['title' => 'Deneme', 'column_id' => $col->id])->assertForbidden();
+        $this->as('uye')->post($this->url('/projeler/pano/'.$board->id.'/gorev'), ['title' => 'Deneme', 'column_id' => $col->id])->assertRedirect();
+        $this->inA();
+        $this->assertSame(1, ProjectTask::where('project_id', $project->id)->count());
+    }
+
+    public function test_gorev_tasinir_tamamlandi_sutunu_gorevi_bitirir_ve_gecmis_yazilir(): void
+    {
+        $project = $this->makeProject();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $todo = $board->columns()->where('name', 'Yapılacak')->first();
+        $done = $board->columns()->where('is_done', true)->first();
+        $task = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $todo->id, 'title' => 'İş', 'priority' => 'normal', 'position' => 1]);
+
+        $this->as('uye')->postJson($this->url('/projeler/gorev/'.$task->id.'/tasi'), ['column_id' => $done->id])->assertOk()->assertJson(['ok' => true]);
+        $this->inA();
+        $task->refresh();
+        $this->assertSame($done->id, $task->column_id);
+        $this->assertNotNull($task->completed_at);
+
+        $this->as('uye')->postJson($this->url('/projeler/gorev/'.$task->id.'/tasi'), ['column_id' => $todo->id])->assertOk();
+        $this->inA();
+        $this->assertNull($task->fresh()->completed_at);
+        $this->assertTrue(ProjectActivity::where('task_id', $task->id)->where('event', 'task.moved')->exists());
+    }
+
+    public function test_sutun_sinirina_ulasinca_tasima_reddedilir(): void
+    {
+        $project = $this->makeProject();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $todo = $board->columns()->where('name', 'Yapılacak')->first();
+        $doing = $board->columns()->where('name', 'Devam Ediyor')->first();
+        $doing->update(['wip_limit' => 1]);
+        $a = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $doing->id, 'title' => 'A', 'priority' => 'normal', 'position' => 1]);
+        $b = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $todo->id, 'title' => 'B', 'priority' => 'normal', 'position' => 1]);
+
+        $this->as('uye')->postJson($this->url('/projeler/gorev/'.$b->id.'/tasi'), ['column_id' => $doing->id])->assertStatus(422);
+        $this->inA();
+        $this->assertSame($todo->id, $b->fresh()->column_id);
+    }
+
+    public function test_sirali_tasima_gorevi_hedefin_onune_koyar(): void
+    {
+        $project = $this->makeProject();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $todo = $board->columns()->first();
+        $t = [];
+        foreach (['A', 'B', 'C'] as $i => $title) {
+            $t[$title] = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $todo->id, 'title' => $title, 'priority' => 'normal', 'position' => $i + 1]);
+        }
+
+        $this->as('uye')->postJson($this->url('/projeler/gorev/'.$t['C']->id.'/tasi'), ['column_id' => $todo->id, 'before_id' => $t['A']->id])->assertOk();
+        $this->inA();
+        $this->assertSame(['C', 'A', 'B'], ProjectTask::where('column_id', $todo->id)->orderBy('position')->pluck('title')->all());
+    }
+
+    public function test_sutun_silinince_gorevler_hedef_sutuna_tasinir_kaybolmaz(): void
+    {
+        $project = $this->makeProject();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $todo = $board->columns()->where('name', 'Yapılacak')->first();
+        $review = $board->columns()->where('name', 'İncelemede')->first();
+        ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $review->id, 'title' => 'İncele', 'priority' => 'normal', 'position' => 1]);
+
+        $this->as('yonetici')->delete($this->url('/projeler/sutun/'.$review->id))->assertStatus(302);   // hedef seçilmedi → doğrulama hatası
+        $this->inA();
+        $this->assertNotNull(ProjectColumn::find($review->id));
+
+        $this->as('yonetici')->delete($this->url('/projeler/sutun/'.$review->id), ['move_to' => $todo->id])->assertRedirect();
+        $this->inA();
+        $this->assertNull(ProjectColumn::find($review->id));
+        $this->assertSame($todo->id, ProjectTask::where('title', 'İncele')->value('column_id'));
+    }
+
+    public function test_alt_gorev_ilerleme_ve_yorum(): void
+    {
+        $project = $this->makeProject();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $task = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $board->columns()->first()->id, 'title' => 'İş', 'priority' => 'normal', 'position' => 1]);
+
+        $this->as('uye')->post($this->url('/projeler/gorev/'.$task->id.'/alt-gorev'), ['title' => 'Bir'])->assertRedirect();
+        $this->as('uye')->post($this->url('/projeler/gorev/'.$task->id.'/alt-gorev'), ['title' => 'İki'])->assertRedirect();
+        $this->inA();
+        $sub = ProjectSubtask::where('task_id', $task->id)->orderBy('id')->first();
+        $this->as('uye')->post($this->url('/projeler/alt-gorev/'.$sub->id.'/degistir'))->assertRedirect();
+        $this->inA();
+        $this->assertSame(50, $task->fresh()->progress());
+
+        $this->as('uye')->post($this->url('/projeler/gorev/'.$task->id.'/yorum'), ['body' => 'Merhaba'])->assertRedirect();
+        $this->inA();
+        $comment = ProjectComment::where('task_id', $task->id)->firstOrFail();
+        // Başkasının yorumunu üye silemez, kendi yorumunu silebilir
+        $this->as('gorur')->delete($this->url('/projeler/yorum/'.$comment->id))->assertForbidden();
+        $this->as('uye')->delete($this->url('/projeler/yorum/'.$comment->id))->assertRedirect();
+    }
+
+    public function test_gorev_paneli_ajax_ile_acilir_sorumlu_proje_uyesi_olmali(): void
+    {
+        $project = $this->makeProject();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $col = $board->columns()->first();
+        $task = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $col->id, 'title' => 'Panel işi', 'priority' => 'normal', 'position' => 1]);
+
+        $this->as('uye')->get($this->url('/projeler/gorev/'.$task->id), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee('Panel işi')->assertSee('Alt Görevler');
+        $this->as('uye')->get($this->url('/projeler/gorev/'.$task->id))->assertRedirect();
+
+        $payload = ['title' => 'Panel işi', 'priority' => 'normal', 'column_id' => $col->id];
+        $this->as('uye')->put($this->url('/projeler/gorev/'.$task->id), $payload + ['assignee_membership_id' => $this->m['disarida']->id])->assertStatus(422);
+        $this->as('uye')->put($this->url('/projeler/gorev/'.$task->id), $payload + ['assignee_membership_id' => $this->m['uye']->id])->assertRedirect();
+        $this->inA();
+        $this->assertSame($this->m['uye']->id, $task->fresh()->assignee_membership_id);
+    }
+
+    public function test_son_proje_yoneticisi_cikarilamaz(): void
+    {
+        $project = $this->makeProject();
+        $row = ProjectMember::where('project_id', $project->id)->where('role', 'manager')->firstOrFail();
+
+        $this->as('yonetici')->delete($this->url('/projeler/p/'.$project->id.'/uyeler/'.$row->id))->assertStatus(422);
+        $this->as('yonetici')->put($this->url('/projeler/p/'.$project->id.'/uyeler/'.$row->id), ['role' => 'member'])->assertStatus(422);
+    }
+
+    public function test_firma_izolasyonu_b_firmasi_a_nin_kayitlarini_goremez(): void
+    {
+        $project = $this->makeProject();
+        $board = ProjectBoard::where('project_id', $project->id)->first();
+        $task = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $board->columns()->first()->id, 'title' => 'Gizli', 'priority' => 'normal', 'position' => 1]);
+
+        $this->as('bsahip')->get($this->url('/projeler/p/'.$project->id, 'firmab'))->assertNotFound();
+        $this->as('bsahip')->get($this->url('/projeler/p/'.$project->id.'/pano/'.$board->id, 'firmab'))->assertNotFound();
+        $this->as('bsahip')->get($this->url('/projeler/gorev/'.$task->id, 'firmab'), ['X-Requested-With' => 'XMLHttpRequest'])->assertNotFound();
+        $this->as('bsahip')->postJson($this->url('/projeler/gorev/'.$task->id.'/tasi', 'firmab'), ['column_id' => 1])->assertNotFound();
+        $this->as('bsahip')->get($this->url('/projeler/p', 'firmab'))->assertOk()->assertDontSee('Web Sitesi');
+
+        app(CurrentOrganization::class)->clear();
+        app(CurrentOrganization::class)->set($this->b);
+        $this->assertSame(0, Project::count());
+        $this->assertSame(0, ProjectTask::count());
+    }
+
+    public function test_proje_arsivlenir_geri_alinir_ve_silinir(): void
+    {
+        $project = $this->makeProject();
+
+        $this->as('yonetici')->post($this->url('/projeler/p/'.$project->id.'/arsivle'))->assertRedirect();
+        $this->as('yonetici')->get($this->url('/projeler/p'))->assertDontSee('Web Sitesi');
+        $this->as('yonetici')->get($this->url('/projeler/p?arsiv=1'))->assertSee('Web Sitesi');
+        $this->as('yonetici')->post($this->url('/projeler/p/'.$project->id.'/geri-al'))->assertRedirect();
+        $this->as('yonetici')->delete($this->url('/projeler/p/'.$project->id))->assertRedirect();
+        $this->inA();
+        $this->assertNull(Project::find($project->id));
+        $this->assertSame(0, ProjectBoard::where('project_id', $project->id)->count());
+    }
+}

@@ -15,18 +15,20 @@ return [
     'product_hosts' => [
         'hrm' => 'hrm',
         'crm' => 'crm',
+        'projects' => 'projects',
         'kb' => 'projects',
     ],
 
     // Ürün adreslerinde e-postalarda ve ekranlarda görünen ürün adı
     'product_names' => [
         'hrm' => 'Webtymize HRM',
+        'projects' => 'Webtymize Projects',
     ],
 
     // Firmaların alamayacağı alt alan adları (şirketin kendi servisleri ve teknik adresler)
     'reserved_subdomains' => [
         'www', 'panel', 'api', 'admin', 'app', 'mail', 'smtp', 'ftp', 'cdn', 'static', 'assets',
-        'interview', 'portal', 'pass', 'academy', 'hrm', 'crm', 'sign', 'cool', 'kb', 'destek',
+        'interview', 'portal', 'pass', 'academy', 'hrm', 'projects', 'crm', 'sign', 'cool', 'kb', 'destek',
         'blog', 'docs', 'status', 'test', 'demo', 'staging', 'dev',
     ],
 

@@ -1,0 +1,211 @@
+<?php
+
+namespace Modules\Projects\Http\Controllers;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Modules\Projects\Http\Controllers\Concerns\LoadsProjects;
+use Modules\Projects\Models\ProjectActivity;
+use Modules\Projects\Models\ProjectBoard;
+use Modules\Projects\Models\ProjectColumn;
+use Modules\Projects\Models\ProjectComment;
+use Modules\Projects\Models\Project;
+use Modules\Projects\Models\ProjectSubtask;
+use Modules\Projects\Models\ProjectTask;
+use Modules\Projects\Support\BoardService;
+
+/** Görevler: ekleme, sağ yan panel, düzenleme, taşıma, alt görev ve yorumlar. */
+class TaskController
+{
+    use LoadsProjects;
+
+    public function __construct(private BoardService $service) {}
+
+    public function store(Request $request, int $board): RedirectResponse|JsonResponse
+    {
+        $board = $this->loadBoard($board, 'work');
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'column_id' => ['required', 'integer'],
+        ]);
+        $column = ProjectColumn::where('board_id', $board->id)->findOrFail((int) $data['column_id']);
+        if ($column->wip_limit !== null && ProjectTask::where('column_id', $column->id)->whereNull('archived_at')->count() >= $column->wip_limit) {
+            return back()->withErrors(['title' => "“{$column->name}” sütununun sınırı ({$column->wip_limit}) dolu."]);
+        }
+        $task = ProjectTask::create([
+            'project_id' => $board->project_id, 'board_id' => $board->id, 'column_id' => $column->id,
+            'title' => $data['title'], 'priority' => 'normal',
+            'position' => $this->service->nextTaskPosition($column->id),
+            'completed_at' => $column->is_done ? now() : null,
+            'created_by_membership_id' => $this->access()->membershipId(),
+        ]);
+        ProjectActivity::log($task->project_id, $task, 'task.created', "“{$task->title}” görevini oluşturdu");
+
+        return redirect()->route('projects.boards.show', [$board->project_id, $board->id]);
+    }
+
+    /** Yan panel: ajax ise yalnızca panel parçası, değilse panoyu görevi açık halde gösterir. */
+    public function show(Request $request, int $task): View|RedirectResponse
+    {
+        $task = $this->loadTask($task);
+        if (! $request->ajax()) {
+            return redirect()->route('projects.boards.show', [$task->project_id, $task->board_id, 'gorev' => $task->id]);
+        }
+
+        return $this->panel($task);
+    }
+
+    public function update(Request $request, int $task): View|RedirectResponse
+    {
+        $task = $this->loadTask($task, 'work');
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'description' => ['nullable', 'string', 'max:20000'],
+            'priority' => ['required', Rule::in(array_keys(Project::PRIORITY_LABELS))],
+            'assignee_membership_id' => ['nullable', 'integer'],
+            'start_date' => ['nullable', 'date'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'estimate_hours' => ['nullable', 'numeric', 'min:0', 'max:9999'],
+            'column_id' => ['nullable', 'integer'],
+        ]);
+
+        $assignee = $data['assignee_membership_id'] ?? null;
+        if ($assignee) {
+            abort_unless(\Modules\Projects\Models\ProjectMember::where('project_id', $task->project_id)->where('membership_id', (int) $assignee)->exists(), 422, 'Sorumlu proje üyesi olmalı.');
+        }
+        $before = $task->only(['title', 'priority', 'assignee_membership_id', 'due_date']);
+        $task->fill([
+            'title' => $data['title'], 'description' => $data['description'] ?? null, 'priority' => $data['priority'],
+            'assignee_membership_id' => $assignee ?: null,
+            'start_date' => $data['start_date'] ?? null, 'due_date' => $data['due_date'] ?? null,
+            'estimate_minutes' => isset($data['estimate_hours']) ? (int) round($data['estimate_hours'] * 60) : null,
+        ])->save();
+
+        $moved = null;
+        if (! empty($data['column_id']) && (int) $data['column_id'] !== $task->column_id) {
+            $to = ProjectColumn::where('board_id', $task->board_id)->findOrFail((int) $data['column_id']);
+            $moved = $this->service->move($task, $to);
+            if ($moved === null) {
+                ProjectActivity::log($task->project_id, $task, 'task.moved', "Görevi “{$to->name}” sütununa taşıdı");
+            }
+        }
+        if ($before['priority'] !== $task->priority) {
+            ProjectActivity::log($task->project_id, $task, 'task.priority', 'Önceliği “'.(Project::PRIORITY_LABELS[$task->priority] ?? '').'” yaptı');
+        }
+        if ((int) $before['assignee_membership_id'] !== (int) $task->assignee_membership_id) {
+            ProjectActivity::log($task->project_id, $task, 'task.assigned', $task->assignee ? 'Görevi '.$task->assignee->user->name.' kişisine atadı' : 'Görev atamasını kaldırdı');
+        }
+        ProjectActivity::log($task->project_id, $task, 'task.updated', 'Görevi güncelledi');
+
+        return $this->respond($request, $task->fresh(), $moved);
+    }
+
+    /** Sürükle-bırak: görevi başka sütuna ya da aynı sütunda başka sıraya taşır. */
+    public function move(Request $request, int $task): JsonResponse
+    {
+        $task = $this->loadTask($task, 'work');
+        $data = $request->validate(['column_id' => ['required', 'integer'], 'before_id' => ['nullable', 'integer']]);
+        $to = ProjectColumn::where('board_id', $task->board_id)->findOrFail((int) $data['column_id']);
+        $from = $task->column_id;
+        $error = $this->service->move($task, $to, $data['before_id'] ?? null);
+        if ($error !== null) {
+            return response()->json(['ok' => false, 'message' => $error], 422);
+        }
+        if ($from !== $to->id) {
+            ProjectActivity::log($task->project_id, $task, 'task.moved', "Görevi “{$to->name}” sütununa taşıdı");
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    public function destroy(int $task): RedirectResponse
+    {
+        $task = $this->loadTask($task, 'work');
+        ProjectActivity::log($task->project_id, null, 'task.deleted', "“{$task->title}” görevini sildi");
+        $boardId = $task->board_id;
+        $projectId = $task->project_id;
+        $task->delete();
+
+        return redirect()->route('projects.boards.show', [$projectId, $boardId])->with('status', 'Görev silindi.');
+    }
+
+    public function storeSubtask(Request $request, int $task): View|RedirectResponse
+    {
+        $task = $this->loadTask($task, 'work');
+        $data = $request->validate(['title' => ['required', 'string', 'max:200']]);
+        ProjectSubtask::create(['task_id' => $task->id, 'title' => $data['title'], 'position' => (int) $task->subtasks()->max('position') + 1]);
+
+        return $this->respond($request, $task);
+    }
+
+    public function toggleSubtask(Request $request, int $subtask): View|RedirectResponse
+    {
+        $sub = ProjectSubtask::findOrFail($subtask);
+        $task = $this->loadTask($sub->task_id, 'work');
+        $sub->update(['done_at' => $sub->done_at ? null : now()]);
+        ProjectActivity::log($task->project_id, $task, 'subtask.toggled', ($sub->done_at ? 'Alt görevi tamamladı: ' : 'Alt görevi yeniden açtı: ').$sub->title);
+
+        return $this->respond($request, $task);
+    }
+
+    public function destroySubtask(Request $request, int $subtask): View|RedirectResponse
+    {
+        $sub = ProjectSubtask::findOrFail($subtask);
+        $task = $this->loadTask($sub->task_id, 'work');
+        $sub->delete();
+
+        return $this->respond($request, $task);
+    }
+
+    public function storeComment(Request $request, int $task): View|RedirectResponse
+    {
+        $task = $this->loadTask($task, 'work');
+        $data = $request->validate(['body' => ['required', 'string', 'max:5000']]);
+        ProjectComment::create(['task_id' => $task->id, 'membership_id' => $this->access()->membershipId(), 'body' => $data['body']]);
+        ProjectActivity::log($task->project_id, $task, 'comment.added', 'Yorum ekledi');
+
+        return $this->respond($request, $task);
+    }
+
+    public function destroyComment(Request $request, int $comment): View|RedirectResponse
+    {
+        $c = ProjectComment::findOrFail($comment);
+        $task = $this->loadTask($c->task_id, 'work');
+        // Yorumu yalnızca yazarı ya da proje yöneticisi siler
+        abort_unless($c->membership_id === $this->access()->membershipId() || $this->access()->canManage($task->project), 403);
+        $c->delete();
+
+        return $this->respond($request, $task);
+    }
+
+    private function respond(Request $request, ProjectTask $task, ?string $error = null): View|RedirectResponse
+    {
+        if ($request->ajax()) {
+            return $this->panel($task, $error);
+        }
+
+        return redirect()->route('projects.boards.show', [$task->project_id, $task->board_id, 'gorev' => $task->id])->with($error ? 'error' : 'status', $error ?? 'Kaydedildi.');
+    }
+
+    private function panel(ProjectTask $task, ?string $error = null): View
+    {
+        $task->load(['assignee.user', 'subtasks', 'comments.author.user', 'column', 'project']);
+        $project = $task->project;
+        $access = $this->access();
+
+        return view('projects::tasks.panel', [
+            'task' => $task,
+            'project' => $project,
+            'columns' => ProjectColumn::where('board_id', $task->board_id)->where('is_active', true)->orderBy('position')->get(),
+            'members' => \Modules\Projects\Models\ProjectMember::where('project_id', $project->id)->with('membership.user')->get(),
+            'activities' => $task->activities()->limit(30)->get(),
+            'canWork' => $access->canWork($project),
+            'canManage' => $access->canManage($project),
+            'myId' => $access->membershipId(),
+            'panelError' => $error,
+        ]);
+    }
+}
