@@ -64,7 +64,7 @@
         </div>
     @else
         <div class="cal-grid {{ $mode === 'hafta' ? 'cal-week' : '' }}">
-            @foreach ($days as $d)<div class="cal-head">{{ mb_substr($d, 0, 3) }}</div>@endforeach
+            @foreach (['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'] as $d)<div class="cal-head">{{ $d }}</div>@endforeach
             @for ($cursor = $from->copy(); $cursor->lte($to); $cursor->addDay())
                 @php $list = $tasksByDay[$cursor->toDateString()] ?? collect(); $limit = $mode === 'hafta' ? 50 : 4; @endphp
                 <div class="cal-cell {{ $mode === 'ay' && $cursor->month !== $date->month ? 'other' : '' }} {{ $cursor->isToday() ? 'today' : '' }}">
