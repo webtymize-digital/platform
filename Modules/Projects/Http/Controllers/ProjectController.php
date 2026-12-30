@@ -159,8 +159,11 @@ class ProjectController
         $target = $this->access()->assignableMemberships()->firstWhere('id', (int) $data['membership_id']);
         abort_if($target === null, 422, 'Bu kullanıcının Projects erişimi yok.');
 
-        ProjectMember::updateOrCreate(['project_id' => $project->id, 'membership_id' => $target->id], ['role' => $data['role']]);
+        $member = ProjectMember::updateOrCreate(['project_id' => $project->id, 'membership_id' => $target->id], ['role' => $data['role']]);
         ProjectActivity::log($project, null, 'member.added', "{$target->user->name} projeye eklendi");
+        if ($member->wasRecentlyCreated) {
+            app(\Modules\Projects\Support\Notifier::class)->addedToProject($project, $target->id, $this->access()->membershipId());
+        }
 
         return back()->with('status', 'Üye eklendi.');
     }

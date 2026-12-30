@@ -5,6 +5,7 @@ namespace Modules\Projects\Http\Controllers;
 use Illuminate\View\View;
 use Modules\Projects\Models\ProjectActivity;
 use Modules\Projects\Models\ProjectTask;
+use Modules\Projects\Models\ProjectUserPreference;
 use Modules\Projects\Support\Info;
 use Modules\Projects\Support\ProjectsAccess;
 
@@ -23,7 +24,19 @@ class HomeController
             ->where('assignee_membership_id', $mid)->whereIn('project_id', $projectIds)
             ->orderByRaw('due_date is null')->orderBy('due_date')->limit(8)->get();
 
+        $prefs = ProjectUserPreference::forMembership((int) $mid);
+        $soon = ProjectTask::with(['project:id,name,color', 'column:id,name'])
+            ->whereNull('archived_at')->whereNull('completed_at')->whereIn('project_id', $projectIds)
+            ->whereBetween('due_date', [today()->toDateString(), today()->addDays(7)->toDateString()])
+            ->orderBy('due_date')->limit(8)->get();
+        $progress = $this->access->visibleProjects()
+            ->withCount([
+                'tasks as total_count' => fn ($q) => $q->whereNull('archived_at'),
+                'tasks as done_count' => fn ($q) => $q->whereNull('archived_at')->whereNotNull('completed_at'),
+            ])->orderByDesc('id')->limit(8)->get();
+
         return view('projects::home', [
+            'prefs' => $prefs, 'soon' => $soon, 'progress' => $progress,
             'projects' => $this->access->visibleProjects()->latest('id')->limit(6)->get(),
             'mine' => $mine,
             'stats' => [

@@ -16,13 +16,14 @@ use Modules\Projects\Models\Project;
 use Modules\Projects\Models\ProjectSubtask;
 use Modules\Projects\Models\ProjectTask;
 use Modules\Projects\Support\BoardService;
+use Modules\Projects\Support\Notifier;
 
 /** Görevler: ekleme, sağ yan panel, düzenleme, taşıma, alt görev ve yorumlar. */
 class TaskController
 {
     use LoadsProjects;
 
-    public function __construct(private BoardService $service) {}
+    public function __construct(private BoardService $service, private Notifier $notifier) {}
 
     public function store(Request $request, int $board): RedirectResponse|JsonResponse
     {
@@ -98,6 +99,13 @@ class TaskController
         if ((int) $before['assignee_membership_id'] !== (int) $task->assignee_membership_id) {
             ProjectActivity::log($task->project_id, $task, 'task.assigned', $task->assignee ? 'Görevi '.$task->assignee->user->name.' kişisine atadı' : 'Görev atamasını kaldırdı');
         }
+        if ((string) $before['due_date'] !== (string) $task->due_date) {
+            // Teslim tarihi değiştiyse hatırlatmalar yeniden gönderilebilsin
+            $task->update(['due_reminded_at' => null, 'overdue_reminded_at' => null]);
+        }
+        if ((int) $before['assignee_membership_id'] !== (int) $task->assignee_membership_id) {
+            $this->notifier->assigned($task, $this->access()->membershipId());
+        }
         ProjectActivity::log($task->project_id, $task, 'task.updated', 'Görevi güncelledi');
 
         return $this->respond($request, $task->fresh(), $moved);
@@ -166,6 +174,7 @@ class TaskController
         $data = $request->validate(['body' => ['required', 'string', 'max:5000']]);
         ProjectComment::create(['task_id' => $task->id, 'membership_id' => $this->access()->membershipId(), 'body' => $data['body']]);
         ProjectActivity::log($task->project_id, $task, 'comment.added', 'Yorum ekledi');
+        $this->notifier->commented($task, $this->access()->membershipId(), (string) auth('web')->user()?->name);
 
         return $this->respond($request, $task);
     }

@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Projects\Http\Controllers\BoardController;
+use Modules\Projects\Http\Controllers\CalendarController;
+use Modules\Projects\Http\Controllers\PreferenceController;
 use Modules\Projects\Http\Controllers\HomeController;
 use Modules\Projects\Http\Controllers\ImportController;
 use Modules\Projects\Http\Controllers\ProjectController;
@@ -16,6 +18,10 @@ use Modules\Projects\Http\Controllers\TaskController;
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/hakkinda', [HomeController::class, 'about'])->name('about');
 Route::get('/gorevlerim', [HomeController::class, 'mine'])->name('mine');
+Route::get('/takvim', [CalendarController::class, 'index'])->name('calendar');
+Route::get('/bildirim-tercihleri', [PreferenceController::class, 'edit'])->name('preferences.edit');
+Route::put('/bildirim-tercihleri', [PreferenceController::class, 'update'])->name('preferences.update');
+Route::put('/ana-sayfa-kartlari', [PreferenceController::class, 'updateCards'])->name('preferences.cards');
 
 Route::prefix('p')->group(function () {
     Route::get('/', [ProjectController::class, 'index'])->name('projects.index');

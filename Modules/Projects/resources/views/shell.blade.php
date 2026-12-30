@@ -26,6 +26,7 @@
         'projeler' => '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
         'gorevlerim' => '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
         'aktarim' => '<path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/>',
+        'takvim' => '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
         'pano' => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
     ];
 
@@ -36,6 +37,7 @@
         $sItem('Ana Sayfa', route('projects.home'), 'home', request()->routeIs('projects.home')),
         $sItem('Projeler', route('projects.projects.index'), 'projeler', request()->routeIs('projects.projects.*') || request()->routeIs('projects.boards.*') || request()->routeIs('projects.tasks.*')),
         $sItem('Görevlerim', route('projects.mine'), 'gorevlerim', request()->routeIs('projects.mine')),
+        $sItem('Takvim', route('projects.calendar'), 'takvim', request()->routeIs('projects.calendar')),
     ];
     if ($sAccess->isAdmin()) {
         $sMenu['Yönetim'][] = $sItem('Kanboard Aktarımı', route('projects.import.index'), 'aktarim', request()->routeIs('projects.import.*'));
@@ -45,6 +47,7 @@
         $sMenu['Yönetim'][] = $sItem('Ayarlar', route('settings.edit'), 'ayarlar', request()->routeIs('settings.*'));
         $sMenu['Yönetim'][] = $sItem('İşlem Kayıtları', route('audit.index'), 'kayitlar', request()->routeIs('audit.*'));
     }
+    $sMenu['Ürün'][] = $sItem('Bildirim Tercihleri', route('projects.preferences.edit'), 'bell', request()->routeIs('projects.preferences.*'));
     $sMenu['Ürün'][] = $sItem('Hakkında', route('projects.about'), 'hakkinda', request()->routeIs('projects.about'));
 
     $bandTitle = null;
