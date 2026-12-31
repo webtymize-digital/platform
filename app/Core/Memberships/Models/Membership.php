@@ -44,6 +44,24 @@ class Membership extends Model
         return $this->status === self::STATUS_ACTIVE;
     }
 
+    /**
+     * Ürün panellerinde (hrm., projects.) gösterilen rol: Yönetici ya da Kullanıcı. "Sahip" ve "Üye" panelde görünmez.
+     * Ürün adresi dışında firma rolü gösterilir.
+     */
+    public function panelRoleLabel(?string $host = null): string
+    {
+        $host ??= request()->attributes->get('product_host');
+        if (! $host) {
+            return $this->roleLabel();
+        }
+        if (in_array($this->role, [self::ROLE_OWNER, self::ROLE_ADMIN], true)) {
+            return 'Yönetici';
+        }
+        $role = ProductAccess::where('membership_id', $this->id)->where('product_key', $host)->value('role');
+
+        return $role === ProductAccess::ROLE_MANAGER ? 'Yönetici' : 'Kullanıcı';
+    }
+
     public function roleLabel(): string
     {
         return self::ROLE_LABELS[$this->role] ?? $this->role;

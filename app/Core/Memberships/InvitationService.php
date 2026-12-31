@@ -33,6 +33,9 @@ class InvitationService
         }
 
         $invitation->role = $role;
+        if (array_key_exists('product_access', $invitedBy)) {
+            $invitation->product_access = $invitedBy['product_access'];
+        }
 
         return $this->send($organization, $invitation, $productHost);
     }

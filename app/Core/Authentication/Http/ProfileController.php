@@ -3,6 +3,7 @@
 namespace App\Core\Authentication\Http;
 
 use App\Core\Audit\AuditLogger;
+use App\Core\Authentication\Avatars;
 use App\Core\Tenancy\CurrentOrganization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,26 @@ class ProfileController
         }
 
         return back()->with('status', 'Bilgileriniz kaydedildi.');
+    }
+
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+        $request->validate(['avatar' => ['required', 'file', 'max:4096']], [
+            'avatar.required' => 'Bir resim seçin.', 'avatar.max' => 'Resim en fazla 4 MB olabilir.',
+        ], ['avatar' => 'profil resmi']);
+
+        Avatars::store($request->user('web'), $request->file('avatar'));
+        $this->audit->tenant('profile.avatar_changed', 'Profil resmini değiştirdi', $request->user('web'));
+
+        return back()->with('status', 'Profil resminiz güncellendi.');
+    }
+
+    public function removeAvatar(Request $request): RedirectResponse
+    {
+        Avatars::delete($request->user('web'));
+        $this->audit->tenant('profile.avatar_removed', 'Profil resmini kaldırdı', $request->user('web'));
+
+        return back()->with('status', 'Profil resminiz kaldırıldı.');
     }
 
     public function updatePassword(Request $request): RedirectResponse

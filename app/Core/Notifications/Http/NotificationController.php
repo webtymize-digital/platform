@@ -12,7 +12,7 @@ class NotificationController
 {
     public function index(Request $request): View
     {
-        $notifications = WorkspaceNotification::forUser($request->user('web'))
+        $notifications = WorkspaceNotification::forUser($request->user('web'))->forProductHost($request->attributes->get('product_host'))
             ->latest()
             ->paginate(30);
 
@@ -21,7 +21,7 @@ class NotificationController
 
     public function open(Request $request, string $notification): RedirectResponse
     {
-        $item = WorkspaceNotification::forUser($request->user('web'))->findOrFail($notification);
+        $item = WorkspaceNotification::forUser($request->user('web'))->forProductHost($request->attributes->get('product_host'))->findOrFail($notification);
         $item->markAsRead();
 
         return redirect($item->safePath());
@@ -29,7 +29,7 @@ class NotificationController
 
     public function markAllRead(Request $request): RedirectResponse
     {
-        WorkspaceNotification::forUser($request->user('web'))->whereNull('read_at')->update(['read_at' => now()]);
+        WorkspaceNotification::forUser($request->user('web'))->forProductHost($request->attributes->get('product_host'))->whereNull('read_at')->update(['read_at' => now()]);
 
         return back()->with('status', 'Tüm bildirimler okundu olarak işaretlendi.');
     }

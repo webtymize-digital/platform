@@ -10,6 +10,7 @@ use Modules\Projects\Http\Controllers\SearchController;
 use Modules\Projects\Http\Controllers\HomeController;
 use Modules\Projects\Http\Controllers\ImportController;
 use Modules\Projects\Http\Controllers\ProjectController;
+use Modules\Projects\Http\Controllers\QuickSearchController;
 use Modules\Projects\Http\Controllers\TaskController;
 
 /*
@@ -23,6 +24,7 @@ Route::get('/hakkinda', [HomeController::class, 'about'])->name('about');
 Route::get('/gorevlerim', [HomeController::class, 'mine'])->name('mine');
 Route::get('/takvim', [CalendarController::class, 'index'])->name('calendar');
 Route::get('/ara', [SearchController::class, 'index'])->name('search');
+Route::get('/hizli-ara', QuickSearchController::class)->name('quicksearch');
 Route::post('/ara/kaydet', [SearchController::class, 'save'])->name('search.save');
 Route::delete('/ara/kayitli/{filter}', [SearchController::class, 'destroy'])->whereNumber('filter')->name('search.destroy');
 Route::get('/raporlar', [ReportController::class, 'index'])->name('reports');

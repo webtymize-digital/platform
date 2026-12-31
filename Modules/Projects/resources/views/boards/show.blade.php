@@ -38,6 +38,8 @@
         .kb-bar { height: 4px; border-radius: 99px; background: #ececf3; overflow: hidden; margin-top: 8px; } .kb-bar i { display: block; height: 100%; background: var(--accent); }
         #pPanelBack { display: none; position: fixed; inset: 0; background: rgba(20,20,43,.35); z-index: 60; }
         #pPanel { position: fixed; top: 0; right: 0; height: 100%; width: min(520px, 100vw); background: #fff; z-index: 61; box-shadow: -10px 0 40px rgba(20,20,43,.2); transform: translateX(100%); transition: transform .18s; overflow-y: auto; }
+        .kb-menu select { padding-right: 30px !important; }
+        #pPanel.wide { width: 100vw; } #pPanel.wide .pp { max-width: 980px; margin: 0 auto; padding-top: 28px; }
         #pPanel.open { transform: none; } #pPanelBack.open { display: block; }
         #pPanel .pp { padding: 20px 22px 40px; }
         @media (max-width: 700px) { .kb-col { flex-basis: 84vw; width: 84vw; max-height: none; } }
@@ -175,6 +177,13 @@
                 });
             });
             var x = body.querySelector('[data-close]'); if (x) x.addEventListener('click', close);
+            var ex = body.querySelector('[data-expand]');
+            if (ex) {
+                var setWide = function (on) { panel.classList.toggle('wide', on); ex.textContent = on ? 'Küçült ⤡' : 'Genişlet ⤢'; try { localStorage.setItem('pjPanelWide', on ? '1' : '0'); } catch (e) {} };
+                var was = false; try { was = localStorage.getItem('pjPanelWide') === '1'; } catch (e) {}
+                setWide(was);
+                ex.addEventListener('click', function () { setWide(!panel.classList.contains('wide')); });
+            }
         }
         back.addEventListener('click', close);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('open')) close(); });

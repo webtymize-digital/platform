@@ -34,6 +34,7 @@ use Modules\Hrm\Http\Controllers\ScheduleController;
 use Modules\Hrm\Http\Controllers\TimeController;
 use Modules\Hrm\Http\Controllers\TimesheetController;
 use Modules\Hrm\Http\Controllers\ProcessController;
+use Modules\Hrm\Http\Controllers\QuickSearchController;
 use Modules\Hrm\Http\Controllers\RoleController;
 use Modules\Hrm\Http\Controllers\SalaryController;
 use Modules\Hrm\Http\Controllers\ApiKeyController;
@@ -55,6 +56,7 @@ use Modules\Hrm\Http\Middleware\HrmBootstrap;
 Route::middleware(HrmBootstrap::class)->group(function () {
     Route::get('/', [HomeController::class, 'home'])->name('home');
     Route::get('/hakkinda', [HomeController::class, 'about'])->name('about');
+    Route::get('/hizli-ara', QuickSearchController::class)->name('quicksearch');
 
     // Henüz geliştirilmemiş modüllerin geçici sayfası; modül hazır oldukça kendi rotalarıyla yer değiştirir
     Route::get('/modul/{module}', [HomeController::class, 'module'])->middleware(EnsureHrmModule::class)->name('module');

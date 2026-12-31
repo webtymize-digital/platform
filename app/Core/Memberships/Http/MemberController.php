@@ -3,6 +3,7 @@
 namespace App\Core\Memberships\Http;
 
 use App\Core\Audit\AuditLogger;
+use App\Core\Authentication\Avatars;
 use App\Core\Memberships\InvitationService;
 use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
@@ -70,6 +71,10 @@ class MemberController
 
         $pending = Invitation::whereNull('accepted_at')->where('expires_at', '>', now())->latest('id')->get();
 
+        if ($host = $this->productHost()) {
+            return $this->productIndex($host, $members, $pending, $gate, $organization);
+        }
+
         $roleOptions = array_filter(
             Membership::ROLE_LABELS,
             fn ($role) => $gate->allows('members.invite', [$role]),
@@ -91,27 +96,47 @@ class MemberController
 
     public function invite(Request $request): RedirectResponse
     {
+        $host = $this->productHost();
         $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
-        $data = $request->validate([
-            'email' => ['required', 'email', 'max:254'],
-            'role' => ['required', Rule::in(array_keys(Membership::ROLE_LABELS))],
-        ], [], ['email' => 'e-posta', 'role' => 'rol']);
+
+        if ($host) {
+            $data = $request->validate([
+                'email' => ['required', 'email', 'max:254'],
+                'role' => ['required', Rule::in(array_keys(ProductAccess::HRM_LABELS))],
+            ], [], ['email' => 'e-posta', 'role' => 'rol']);
+            $panelRole = $data['role'];
+            $data['role'] = Membership::ROLE_MEMBER;
+        } else {
+            $data = $request->validate([
+                'email' => ['required', 'email', 'max:254'],
+                'role' => ['required', Rule::in(array_keys(Membership::ROLE_LABELS))],
+            ], [], ['email' => 'e-posta', 'role' => 'rol']);
+        }
 
         $this->gate($request)->authorize('members.invite', [$data['role']]);
 
         $existing = User::where('email', $data['email'])->first();
-        if ($existing && Membership::where('user_id', $existing->id)->where('status', Membership::STATUS_ACTIVE)->exists()) {
+        $existingMember = $existing ? Membership::where('user_id', $existing->id)->where('status', Membership::STATUS_ACTIVE)->first() : null;
+
+        if ($existingMember) {
+            // Başka panelde zaten üye olan kişiye bu panelin erişimi doğrudan verilir (davet gerekmez)
+            if ($host && ! ProductAccess::where('membership_id', $existingMember->id)->where('product_key', $host)->exists()) {
+                $this->applyPanelRole($existingMember, $host, $panelRole);
+                $this->audit->tenant('member.access_granted', $existing->name.' kullanıcısına panel erişimi verdi ('.ProductAccess::HRM_LABELS[$panelRole].')', $existingMember, ['user_id' => $existing->id, 'product' => $host]);
+
+                return back()->with('status', $existing->name.' zaten kayıtlı bir kullanıcı; bu panele '.ProductAccess::HRM_LABELS[$panelRole].' olarak eklendi.');
+            }
+
             throw ValidationException::withMessages(['email' => 'Bu kişi zaten çalışma alanının üyesi.']);
         }
 
-        $invitation = $this->invitations->invite(
-            $this->current->getOrFail(),
-            $data['email'],
-            $data['role'],
-            ['invited_by_user_id' => $request->user('web')->id],
-            $this->isHrmHost() ? 'hrm' : null,
-        );
-        $this->audit->tenant('invitation.sent', $data['email'].' adresine davet gönderdi ('.$invitation->roleLabel().')', $invitation, ['email' => $data['email'], 'role' => $data['role']]);
+        $by = ['invited_by_user_id' => $request->user('web')->id];
+        if ($host) {
+            $by['product_access'] = [$host => $panelRole];
+        }
+
+        $invitation = $this->invitations->invite($this->current->getOrFail(), $data['email'], $data['role'], $by, $host);
+        $this->audit->tenant('invitation.sent', $data['email'].' adresine davet gönderdi ('.($host ? ProductAccess::HRM_LABELS[$panelRole] : $invitation->roleLabel()).')', $invitation, ['email' => $data['email'], 'role' => $data['role']]);
 
         return back()->with('status', $data['email'].' adresine davet gönderildi.');
     }
@@ -227,7 +252,7 @@ class MemberController
         $invitation = Invitation::whereNull('accepted_at')->findOrFail($invitation);
         $this->gate($request)->authorize('invitations.manage', [$invitation]);
 
-        $this->invitations->resend($invitation, $this->isHrmHost() ? 'hrm' : null);
+        $this->invitations->resend($invitation, $this->productHost());
         $this->audit->tenant('invitation.resent', $invitation->email.' davetini yeniden gönderdi', $invitation);
 
         return back()->with('status', $invitation->email.' adresine davet yeniden gönderildi.');
@@ -250,38 +275,48 @@ class MemberController
      */
     public function store(Request $request): RedirectResponse
     {
-        abort_unless($this->isHrmHost(), 404);
+        $host = $this->productHost();
+        abort_unless($host !== null, 404);
 
         $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:254'],
-            'role' => ['required', Rule::in(array_keys(Membership::ROLE_LABELS))],
-            'access' => ['nullable', Rule::in(array_keys(ProductAccess::ROLE_LABELS))],
+            'role' => ['required', Rule::in(array_keys(ProductAccess::HRM_LABELS))],
             'password' => ['nullable', 'string', 'min:10', 'max:200'],
-        ], [], ['name' => 'ad soyad', 'email' => 'e-posta', 'role' => 'rol', 'access' => 'yetki', 'password' => 'şifre']);
+        ], [], ['name' => 'ad soyad', 'email' => 'e-posta', 'role' => 'rol', 'password' => 'şifre']);
 
-        $this->gate($request)->authorize('members.invite', [$data['role']]);
-
-        if (User::where('email', $data['email'])->exists()) {
-            throw ValidationException::withMessages(['email' => 'Bu e-posta adresiyle zaten bir hesap var. Kişiye davet göndererek ekleyebilirsiniz.']);
-        }
+        $this->gate($request)->authorize('members.invite', [Membership::ROLE_MEMBER]);
 
         $organization = $this->current->getOrFail();
+        if (! $this->entitlements->hasProduct($organization, $host)) {
+            throw ValidationException::withMessages(['email' => 'Bu ürün firmanızın aboneliğinde etkin değil.']);
+        }
+
+        $existing = User::where('email', $data['email'])->first();
+        if ($existing) {
+            $member = Membership::where('user_id', $existing->id)->where('status', Membership::STATUS_ACTIVE)->first();
+            if ($member && ! ProductAccess::where('membership_id', $member->id)->where('product_key', $host)->exists()) {
+                $this->applyPanelRole($member, $host, $data['role']);
+                $this->audit->tenant('member.access_granted', $existing->name.' kullanıcısına panel erişimi verdi', $member, ['user_id' => $existing->id, 'product' => $host]);
+
+                return back()->with('status', $existing->name.' zaten kayıtlı bir kullanıcı; bu panele '.ProductAccess::HRM_LABELS[$data['role']].' olarak eklendi (mevcut şifresi değişmedi).');
+            }
+
+            throw ValidationException::withMessages(['email' => 'Bu e-posta adresiyle zaten bir hesap var.']);
+        }
+
         $plain = $data['password'] ?? null ?: Str::password(14, symbols: false);
 
-        DB::transaction(function () use ($data, $plain, $organization, &$membership) {
+        DB::transaction(function () use ($data, $plain, $host, &$membership) {
             $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => $plain]);
             $user->forceFill(['email_verified_at' => now()])->save();
 
-            $membership = Membership::create(['user_id' => $user->id, 'role' => $data['role'], 'status' => Membership::STATUS_ACTIVE]);
-
-            if (! empty($data['access']) && $this->entitlements->hasProduct($organization, 'hrm')) {
-                ProductAccess::create(['membership_id' => $membership->id, 'product_key' => 'hrm', 'role' => $data['access']]);
-            }
+            $membership = Membership::create(['user_id' => $user->id, 'role' => Membership::ROLE_MEMBER, 'status' => Membership::STATUS_ACTIVE]);
+            ProductAccess::create(['membership_id' => $membership->id, 'product_key' => $host, 'role' => $data['role']]);
         });
 
-        $this->audit->tenant('member.created', $data['name'].' kullanıcısını oluşturdu ('.Membership::ROLE_LABELS[$data['role']].')', $membership, ['user_id' => $membership->user_id]);
+        $this->audit->tenant('member.created', $data['name'].' kullanıcısını oluşturdu ('.ProductAccess::HRM_LABELS[$data['role']].')', $membership, ['user_id' => $membership->user_id, 'product' => $host]);
 
         return back()->with('status', $data['name'].' için hesap oluşturuldu.')
             ->with('new_password', ['name' => $data['name'], 'email' => $data['email'], 'password' => $plain]);
@@ -290,7 +325,7 @@ class MemberController
     /** Yönetici başka bir kullanıcının şifresini belirler (boşsa sistem üretir); şifre yalnızca bir kez gösterilir. */
     public function setPassword(Request $request, int $membership): RedirectResponse
     {
-        abort_unless($this->isHrmHost(), 404);
+        abort_unless($this->productHost() !== null, 404);
 
         $target = Membership::with('user')->findOrFail($membership);
         $this->gate($request)->authorize('members.manage', [$target]);
@@ -319,6 +354,19 @@ class MemberController
 
         $name = $target->user->name;
         $userId = $target->user_id;
+
+        // Paneller bağımsızdır: kişinin başka bir panelde de erişimi varsa yalnızca bu panelden kaldırılır
+        $host = $this->productHost();
+        if ($host && ProductAccess::where('membership_id', $target->id)->where('product_key', '!=', $host)->exists()) {
+            ProductAccess::where('membership_id', $target->id)->where('product_key', $host)->delete();
+            if ($host === 'hrm' && Schema::hasTable('hrm_role_assignments')) {
+                DB::table('hrm_role_assignments')->where('membership_id', $target->id)->delete();
+            }
+            $this->audit->tenant('member.access_removed', $name.' kullanıcısını bu panelden kaldırdı', $target, ['user_id' => $userId, 'product' => $host]);
+
+            return back()->with('status', $name.' bu panelden kaldırıldı (diğer paneldeki erişimi duruyor).');
+        }
+
         $alsoElsewhere = $this->belongsToOtherFirms($target);
 
         DB::transaction(function () use ($target) {
@@ -358,6 +406,188 @@ class MemberController
     private function isHrmHost(): bool
     {
         return request()->attributes->get('product_host') === 'hrm';
+    }
+
+    /** Ürün adresindeysek ürün anahtarı (hrm | projects), değilse null. */
+    private function productHost(): ?string
+    {
+        $host = request()->attributes->get('product_host');
+
+        return in_array($host, ['hrm', 'projects'], true) ? $host : null;
+    }
+
+    /** Panelde görünen rol: firma sahibi/yöneticisi ya da bu ürünün Yöneticisi → manager, diğerleri → staff. */
+    private function panelRole(Membership $m, array $access, string $host): string
+    {
+        if (in_array($m->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true)) {
+            return ProductAccess::ROLE_MANAGER;
+        }
+
+        return ($access[$host] ?? null) === ProductAccess::ROLE_MANAGER ? ProductAccess::ROLE_MANAGER : ProductAccess::ROLE_STAFF;
+    }
+
+    private function productIndex(string $host, $members, $pending, $gate, Organization $organization): View
+    {
+        // Her ürün bağımsızdır: yalnızca bu ürüne erişimi olanlar (ve firma yöneticileri) listelenir
+        $members = $members->filter(fn (Membership $m) => in_array($m->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true) || isset($m->access[$host]))->values();
+
+        $logins = \App\Core\Audit\Models\AuditLog::where('action', 'auth.login')->where('actor_type', 'user')
+            ->whereIn('actor_id', $members->pluck('user_id'))
+            ->orderBy('actor_id')->orderByDesc('created_at')
+            ->selectRaw('distinct on (actor_id) actor_id, created_at, ip, details')->get()->keyBy('actor_id');
+
+        $members->each(function (Membership $m) use ($host, $logins) {
+            $m->setAttribute('panel_role', $this->panelRole($m, $m->access, $host));
+            $m->setAttribute('is_owner', $m->role === Membership::ROLE_OWNER);
+            $log = $logins->get($m->user_id);
+            $m->setAttribute('login_ip', $log?->ip);
+            $m->setAttribute('login_device', $log ? $this->deviceLabel((string) (((array) $log->details)['ua'] ?? '')) : null);
+            $m->setAttribute('avatar_url', $m->user->avatarUrl());
+        });
+
+        $pending = $pending->filter(fn (Invitation $i) => isset(($i->product_access ?? [])[$host]) || (($i->product_access ?? null) === null && $host === 'hrm'))->values();
+
+        return view('core.members.product', [
+            'organization' => $organization,
+            'host' => $host,
+            'hostName' => config('platform.product_names')[$host] ?? 'Webtymize',
+            'me' => $this->current->membership(),
+            'members' => $members,
+            'pending' => $pending,
+            'roleLabels' => ProductAccess::HRM_LABELS,
+        ]);
+    }
+
+    /** Tarayıcı bilgisinden (User-Agent) okunur kısa cihaz özeti: "Chrome · Windows". */
+    private function deviceLabel(string $ua): ?string
+    {
+        if ($ua === '') {
+            return null;
+        }
+        $browser = match (true) {
+            str_contains($ua, 'Edg/') => 'Edge',
+            str_contains($ua, 'OPR/') || str_contains($ua, 'Opera') => 'Opera',
+            str_contains($ua, 'Firefox/') => 'Firefox',
+            str_contains($ua, 'Chrome/') || str_contains($ua, 'CriOS/') => 'Chrome',
+            str_contains($ua, 'Safari/') => 'Safari',
+            default => 'Tarayıcı',
+        };
+        $os = match (true) {
+            str_contains($ua, 'Windows') => 'Windows',
+            str_contains($ua, 'iPhone') || str_contains($ua, 'iPad') => 'iOS',
+            str_contains($ua, 'Android') => 'Android',
+            str_contains($ua, 'Mac OS X') => 'macOS',
+            str_contains($ua, 'Linux') => 'Linux',
+            default => 'Bilinmeyen sistem',
+        };
+
+        return $browser.' · '.$os;
+    }
+
+    /** Panel rolü: Yönetici = bu ürünün yöneticisi, Kullanıcı = personel. Yalnızca bu ürünün erişimine dokunur; başka panelin rolü değişmez. */
+    private function applyPanelRole(Membership $target, string $host, string $role): void
+    {
+        DB::transaction(function () use ($target, $host, $role) {
+            $organization = $this->lockOrganization();
+            $had = ProductAccess::where('membership_id', $target->id)->where('product_key', $host)->exists();
+
+            if (! $had && $target->isActive() && ! $this->entitlements->canTakeSeat($organization, $target)) {
+                throw ValidationException::withMessages(['capacity' => $this->capacityMessage($organization)]);
+            }
+
+            ProductAccess::updateOrCreate(['membership_id' => $target->id, 'product_key' => $host], ['role' => $role]);
+
+            // Firma "Yöneticisi" her ürüne yönetici olarak girer; bu panelde Kullanıcı yapılıyorsa firma rolü de Üye'ye iner
+            if ($role === ProductAccess::ROLE_STAFF && $target->role === Membership::ROLE_ADMIN) {
+                $target->update(['role' => Membership::ROLE_MEMBER]);
+            }
+        });
+    }
+
+    /** Panel adresinde rol değiştirme: Yönetici ↔ Kullanıcı. */
+    public function updatePanelRole(Request $request, int $membership): RedirectResponse
+    {
+        $host = $this->productHost();
+        abort_unless($host !== null, 404);
+
+        $target = Membership::with('user')->findOrFail($membership);
+        $this->gate($request)->authorize('members.manage', [$target]);
+        abort_if($target->role === Membership::ROLE_OWNER, 403);
+
+        $role = $request->validate(['role' => ['required', Rule::in(array_keys(ProductAccess::HRM_LABELS))]], [], ['role' => 'rol'])['role'];
+        $this->applyPanelRole($target, $host, $role);
+
+        $this->audit->tenant('member.role_changed', $target->user->name.' rolü: '.ProductAccess::HRM_LABELS[$role], $target, ['user_id' => $target->user_id, 'product' => $host]);
+
+        return back()->with('status', $target->user->name.' artık '.ProductAccess::HRM_LABELS[$role].'.');
+    }
+
+    /** Kullanıcı penceresi: ad, e-posta, rol, şifre ve profil resmi. */
+    public function update(Request $request, int $membership): RedirectResponse
+    {
+        $host = $this->productHost();
+        abort_unless($host !== null, 404);
+
+        $target = Membership::with('user')->findOrFail($membership);
+        $this->gate($request)->authorize('members.manage', [$target]);
+        abort_if($target->role === Membership::ROLE_OWNER, 403);
+
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')->ignore($target->user_id)],
+            'role' => ['required', Rule::in(array_keys(ProductAccess::HRM_LABELS))],
+            'password' => ['nullable', 'string', 'min:10', 'max:200'],
+            'avatar' => ['nullable', 'file', 'max:4096'],
+            'remove_avatar' => ['nullable', 'boolean'],
+        ], [], ['name' => 'ad soyad', 'email' => 'e-posta', 'role' => 'rol', 'password' => 'şifre', 'avatar' => 'profil resmi']);
+
+        $user = $target->user;
+        $identityChanged = $data['name'] !== $user->name || $data['email'] !== $user->email || ! empty($data['password']);
+
+        // Başka firmalarda da hesabı olan kişinin ad, e-posta ve şifresi bu firmadan değiştirilemez
+        if ($identityChanged && $this->belongsToOtherFirms($target)) {
+            throw ValidationException::withMessages(['name' => 'Bu kişinin başka bir firmada da hesabı var; ad, e-posta ve şifresini yalnızca kendisi değiştirebilir. Rol ve profil resmi değiştirilebilir.']);
+        }
+
+        $changes = [];
+        if ($identityChanged) {
+            $before = [$user->name, $user->email];
+            $user->name = $data['name'];
+            if ($data['email'] !== $user->email) {
+                $user->email = $data['email'];
+                $user->email_verified_at = now();
+            }
+            if (! empty($data['password'])) {
+                $user->password = $data['password'];
+                $user->remember_token = Str::random(60);
+                $changes[] = 'şifre';
+            }
+            $user->save();
+            if ($before !== [$user->name, $user->email]) {
+                $changes[] = 'ad/e-posta';
+            }
+        }
+
+        if (! empty($request->boolean('remove_avatar'))) {
+            Avatars::delete($user);
+            $changes[] = 'profil resmi kaldırıldı';
+        } elseif ($request->hasFile('avatar')) {
+            Avatars::store($user, $request->file('avatar'));
+            $changes[] = 'profil resmi';
+        }
+
+        $current = $this->panelRole($target, ProductAccess::where('membership_id', $target->id)->pluck('role', 'product_key')->all(), $host);
+        if ($current !== $data['role']) {
+            $this->applyPanelRole($target, $host, $data['role']);
+            $changes[] = 'rol: '.ProductAccess::HRM_LABELS[$data['role']];
+        }
+
+        if ($changes !== []) {
+            $this->audit->tenant('member.updated', $user->name.' kullanıcısını güncelledi ('.implode(', ', $changes).')', $target, ['user_id' => $target->user_id]);
+        }
+
+        return back()->with('status', $user->name.' güncellendi.');
     }
 
     /** Kapasite kontrolü sırasında aynı anda iki işlemin kapasiteyi aşmaması için firma satırını kilitler. */

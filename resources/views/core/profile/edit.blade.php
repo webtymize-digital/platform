@@ -23,7 +23,25 @@
 
             <button type="submit" class="btn">Kaydet</button>
         </form>
-        <p class="muted" style="margin: 16px 0 0; font-size: 13px;">Bu çalışma alanındaki rolünüz: <strong>{{ $membership?->roleLabel() }}</strong>. Hesabınız birden fazla çalışma alanında kullanılıyorsa ad ve şifre değişikliği hepsinde geçerli olur.</p>
+        <p class="muted" style="margin: 16px 0 0; font-size: 13px;">Bu çalışma alanındaki rolünüz: <strong>{{ $membership?->panelRoleLabel() }}</strong>. Hesabınız birden fazla çalışma alanında kullanılıyorsa ad ve şifre değişikliği hepsinde geçerli olur.</p>
+    </div>
+
+    <div class="card">
+        <h2>Profil Resmi</h2>
+        <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap;">
+            <span style="width: 72px; height: 72px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 24px; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: 0 0 72px;">
+                @if ($user->avatarUrl())<img src="{{ $user->avatarUrl() }}" alt="" style="width: 100%; height: 100%; object-fit: cover;">@else{{ collect(preg_split('/\s+/u', trim($user->name)))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}@endif
+            </span>
+            <form method="POST" action="{{ route('profile.avatar') }}" enctype="multipart/form-data" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0;">
+                @csrf
+                <input type="file" name="avatar" accept="image/png,image/jpeg,image/webp" required>
+                <button type="submit" class="btn">Yükle</button>
+            </form>
+            @if ($user->avatar_path)
+                <form method="POST" action="{{ route('profile.avatar.remove') }}" class="inline" onsubmit="return confirm('Profil resmi kaldırılsın mı?');">@csrf @method('DELETE')<button type="submit" class="btn small danger">Kaldır</button></form>
+            @endif
+        </div>
+        <p class="muted" style="margin: 12px 0 0; font-size: 13px;">JPG, PNG ya da WebP; en fazla 4 MB. Resim kare olarak kırpılır.</p>
     </div>
 
     <div class="card">

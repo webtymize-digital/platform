@@ -3,7 +3,8 @@
     <span class="pj-pill" style="background:{{ $project->color }}22;color:{{ $project->color }};">{{ $project->name }}</span>
     <span class="pj-pill">{{ $task->column->name }}</span>
     @if ($task->completed_at)<span class="pj-pill" style="background:#e3f4ea;color:var(--ok);">Tamamlandı</span>@endif
-    <button type="button" data-close class="btn ghost small" style="margin-left:auto;">Kapat ✕</button>
+    <button type="button" data-expand class="btn ghost small" style="margin-left:auto;">Genişlet ⤢</button>
+    <button type="button" data-close class="btn ghost small">Kapat ✕</button>
 </div>
 
 @if ($panelError)<div class="kb-err">{{ $panelError }}</div>@endif

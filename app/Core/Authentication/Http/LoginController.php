@@ -60,7 +60,7 @@ class LoginController
         Auth::guard('web')->login($user, $request->boolean('remember'));
         $request->session()->regenerate();
         $request->session()->put(self::SESSION_KEY, $organization->getKey());
-        $this->audit->tenant('auth.login', 'Giriş yaptı', null, [], $user);
+        $this->audit->tenant('auth.login', 'Giriş yaptı', null, ['ua' => mb_substr((string) $request->userAgent(), 0, 250)], $user);
 
         return redirect()->intended(route('workspace.home'));
     }

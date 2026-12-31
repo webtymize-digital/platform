@@ -42,12 +42,9 @@
         $sItem('Görev Ara', route('projects.search'), 'ara', request()->routeIs('projects.search*')),
         $sItem('Raporlar', route('projects.reports'), 'rapor', request()->routeIs('projects.reports')),
     ];
-    if ($sAccess->isAdmin()) {
-        $sMenu['Yönetim'][] = $sItem('Kanboard Aktarımı', route('projects.import.index'), 'aktarim', request()->routeIs('projects.import.*'));
-    }
     if ($canMembers) {
         $sMenu['Yönetim'][] = $sItem('Kullanıcılar', route('members.index'), 'kullanicilar', request()->routeIs('members.*'));
-        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('settings.edit'), 'ayarlar', request()->routeIs('settings.*'));
+        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('settings.edit'), 'ayarlar', request()->routeIs('settings.*') || request()->routeIs('projects.import.*'));
         $sMenu['Yönetim'][] = $sItem('İşlem Kayıtları', route('audit.index'), 'kayitlar', request()->routeIs('audit.*'));
     }
     $sMenu['Ürün'][] = $sItem('Bildirim Tercihleri', route('projects.preferences.edit'), 'bell', request()->routeIs('projects.preferences.*'));
@@ -69,6 +66,7 @@
 
     $sInitials = collect(preg_split('/\s+/u', trim((string) $authUser?->name)))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('');
     $sBrand = 'Webtymize Projects';
+    $sPhotoUrl = $authUser?->avatarUrl();
     $sRouteName = (string) request()->route()?->getName();
     $sDetail = (bool) preg_match('/\.(show|edit|create|form|board)$/', $sRouteName);
 @endphp
@@ -256,8 +254,8 @@
         </nav>
         @if ($authUser)
             <a href="{{ route('profile.edit') }}" class="shell-user" title="{{ $authUser->name }} · Profil ve Hesap">
-                <span class="u-av">{{ $sInitials }}</span>
-                <span class="u-txt"><span class="u-name" style="display:block">{{ $authUser->name }}</span><span class="u-role" style="display:block">{{ $me ? $me->roleLabel() : 'Profil ve Hesap' }}</span></span>
+                <span class="u-av">{{ $sInitials }}@if ($sPhotoUrl)<img src="{{ $sPhotoUrl }}" alt="" onerror="this.remove()">@endif</span>
+                <span class="u-txt"><span class="u-name" style="display:block">{{ $authUser->name }}</span><span class="u-role" style="display:block">{{ $me ? $me->panelRoleLabel() : 'Profil ve Hesap' }}</span></span>
             </a>
         @endif
     </aside>
@@ -267,17 +265,17 @@
             <div class="band-left"><nav class="crumbs" aria-label="Sayfa konumu" id="crumbs">@if ($bandTitle !== 'Ana Sayfa')<a class="band-app" href="{{ route('projects.home') }}">Ana Sayfa</a>@endif<div class="band-title" id="bandTitle" data-menu="{{ $bandTitle }}" data-url="{{ $bandUrl }}">{{ $bandTitle }}</div></nav></div>
             <div class="gsearch" id="gsearch">
                 {!! $sSvg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>') !!}
-                <input type="search" id="gsearchInput" placeholder="Menüde ara…  ( / )" autocomplete="off" aria-label="Menüde ara">
+                <input type="search" id="gsearchInput" placeholder="Ara…  ( / )" autocomplete="off" aria-label="Ara">
                 <div class="gsearch-list" id="gsearchList"></div>
             </div>
             @if ($authUser)
                 <div class="band-right">
                     <a href="{{ route('notifications.index') }}" class="bell" title="Bildirimler">{!! $sSvg($sIcons['bell']) !!}@if ($unread)<span class="count">{{ $unread > 99 ? '99+' : $unread }}</span>@endif</a>
                     <details class="avatar-menu" id="avatarMenu">
-                        <summary title="{{ $authUser->name }}"><span class="avatar">{{ $sInitials }}</span></summary>
+                        <summary title="{{ $authUser->name }}"><span class="avatar">{{ $sInitials }}@if ($sPhotoUrl)<img src="{{ $sPhotoUrl }}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">@endif</span></summary>
                         <div class="avatar-panel">
                             <div class="who-name">{{ $authUser->name }}</div>
-                            <div class="who-mail">{{ $authUser->email }}@if ($me) · {{ $me->roleLabel() }}@endif</div>
+                            <div class="who-mail">{{ $authUser->email }}@if ($me) · {{ $me->panelRoleLabel() }}@endif</div>
                             <a href="{{ route('profile.edit') }}">Profil ve Hesap</a>
                             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Çıkış Yap</button></form>
                         </div>
@@ -396,32 +394,44 @@
             });
         })();
 
-        // Genel arama: sol menüdeki sayfa adlarında ara
+        // Genel arama: sol menüdeki sayfalar anında, panelin içindeki kayıtlar (proje, görev, kişi...) sunucudan aranır
         (function () {
             var input = document.getElementById('gsearchInput'), list = document.getElementById('gsearchList');
             if (!input) return;
+            var searchUrl = '{{ route('projects.quicksearch') }}';
             var items = Array.prototype.map.call(document.querySelectorAll('.shell-nav a'), function (a) {
                 var grp = ''; var el = a.previousElementSibling;
                 while (el) { if (el.classList.contains('sep')) { grp = el.textContent.trim(); break; } el = el.previousElementSibling; }
-                return { label: a.getAttribute('title') || a.textContent.trim(), url: a.href, group: grp };
+                return { label: a.getAttribute('title') || a.textContent.trim(), url: a.href, group: grp || 'Menü' };
             });
             var norm = function (t) { return (t || '').toLocaleLowerCase('tr').replace(/\s+/g, ' ').trim(); };
-            var cur = -1, shown = [];
+            var cur = -1, shown = [], extra = [], timer = null, seq = 0, pending = false;
             function render() {
                 var q = norm(input.value);
                 if (!q) { list.style.display = 'none'; return; }
-                shown = items.filter(function (i) { return norm(i.label).indexOf(q) !== -1; });
+                var menu = items.filter(function (i) { return norm(i.label).indexOf(q) !== -1; });
+                shown = menu.concat(extra);
                 list.innerHTML = '';
-                if (!shown.length) { list.innerHTML = '<div class="none">Sonuç bulunamadı</div>'; }
+                if (!shown.length) { list.innerHTML = '<div class="none">' + (pending ? 'Aranıyor…' : 'Sonuç bulunamadı') + '</div>'; }
                 shown.forEach(function (i, n) {
                     var a = document.createElement('a'); a.href = i.url;
-                    a.innerHTML = '<span></span><small></small>'; a.firstChild.textContent = i.label; a.lastChild.textContent = i.group;
+                    a.innerHTML = '<span></span><small></small>'; a.firstChild.textContent = i.label;
+                    a.lastChild.textContent = i.sub ? (i.group + ' · ' + i.sub) : i.group;
                     if (n === cur) a.className = 'on';
                     list.appendChild(a);
                 });
                 list.style.display = 'block';
             }
-            input.addEventListener('input', function () { cur = 0; render(); });
+            function fetchExtra() {
+                var q = input.value.trim();
+                if (q.length < 2) { extra = []; pending = false; render(); return; }
+                var my = ++seq; pending = true;
+                fetch(searchUrl + '?q=' + encodeURIComponent(q), { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (r) { return r.ok ? r.json() : { results: [] }; })
+                    .then(function (j) { if (my !== seq) return; pending = false; extra = (j.results || []); render(); })
+                    .catch(function () { if (my !== seq) return; pending = false; extra = []; render(); });
+            }
+            input.addEventListener('input', function () { cur = 0; extra = []; render(); clearTimeout(timer); timer = setTimeout(fetchExtra, 220); });
             input.addEventListener('keydown', function (e) {
                 if (e.key === 'ArrowDown') { cur = Math.min(cur + 1, shown.length - 1); render(); e.preventDefault(); }
                 else if (e.key === 'ArrowUp') { cur = Math.max(cur - 1, 0); render(); e.preventDefault(); }

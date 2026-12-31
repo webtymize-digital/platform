@@ -6,7 +6,7 @@
     $authUser = auth('web')->user();
     $canMembers = $authUser && \Illuminate\Support\Facades\Gate::forUser($authUser)->allows('members.view');
     $canSubscription = $authUser && \Illuminate\Support\Facades\Gate::forUser($authUser)->allows('subscription.view');
-    $unread = $authUser ? \App\Core\Notifications\Models\WorkspaceNotification::forUser($authUser)->whereNull('read_at')->count() : 0;
+    $unread = $authUser ? \App\Core\Notifications\Models\WorkspaceNotification::forUser($authUser)->forProductHost(request()->attributes->get('product_host'))->whereNull('read_at')->count() : 0;
     $colors = $org?->themeColors() ?? \App\Core\Organizations\Theme::colors(null);
     $logoUrl = $org?->logoPath() ? route('branding.logo', ['v' => $org->theme['logo_version'] ?? '1']) : null;
     $brandMode = $org?->brandDisplay() ?? 'text';

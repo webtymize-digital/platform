@@ -158,7 +158,7 @@ class ProjectsAttachmentsTest extends TestCase
 
     // ── Kanboard eklerinin aktarımı ──────────────────────────────────────────────────────────
 
-    private function json(bool $withPaths = true): string
+    private function kbJson(bool $withPaths = true): string
     {
         $ts = 1747139522;
         $file = fn ($id, $name, $path) => ['id' => $id, 'name' => $name, 'task_id' => 100, 'size' => 10, 'date' => $ts] + ($withPaths ? ['path' => $path] : []);
@@ -190,13 +190,13 @@ class ProjectsAttachmentsTest extends TestCase
 
     private function importMain(): void
     {
-        $r = $this->as('sahip')->post($this->url('/projeler/kanboard-aktarimi'), ['file' => UploadedFile::fake()->createWithContent('a.json', $this->json())]);
+        $r = $this->as('sahip')->post($this->url('/projeler/kanboard-aktarimi'), ['file' => UploadedFile::fake()->createWithContent('a.json', $this->kbJson())]);
         $this->as('sahip')->post($this->url('/projeler/kanboard-aktarimi/'.basename($r->headers->get('Location')).'/aktar'))->assertOk();
     }
 
     private function runFiles(string $as, UploadedFile $zip, ?string $json = null)
     {
-        return $this->as($as)->post($this->url('/projeler/kanboard-aktarimi/ekler'), ['json' => UploadedFile::fake()->createWithContent('kanboard-aktarim.json', $json ?? $this->json()), 'zip' => $zip]);
+        return $this->as($as)->post($this->url('/projeler/kanboard-aktarimi/ekler'), ['json' => UploadedFile::fake()->createWithContent('kanboard-aktarim.json', $json ?? $this->kbJson()), 'zip' => $zip]);
     }
 
     public function test_eski_ekler_zipten_goreve_baglanir_uygunsuzlar_raporlanir(): void
@@ -233,7 +233,7 @@ class ProjectsAttachmentsTest extends TestCase
         $this->runFiles('uye', $this->zip(['tasks/100/abc' => 'x']))->assertForbidden();
 
         $this->as('sahip')->get($this->url('/projeler/kanboard-aktarimi/ekler'))->assertOk()->assertSee('Ek dosyaları yükleyin');
-        $this->runFiles('sahip', $this->zip(['tasks/100/abc' => 'x']), $this->json(false))->assertSessionHasErrors('zip');
+        $this->runFiles('sahip', $this->zip(['tasks/100/abc' => 'x']), $this->kbJson(false))->assertSessionHasErrors('zip');
         $this->inA();
         $this->assertSame(0, StoredFile::count());
     }
@@ -243,7 +243,7 @@ class ProjectsAttachmentsTest extends TestCase
         $this->importMain();
         // B firmasında Kanboard'dan aktarılmış görev yok: aynı zip B'de hiçbir şeye bağlanmaz
         $this->as('bsahip')->post($this->url('/projeler/kanboard-aktarimi/ekler', 'firmab'), [
-            'json' => UploadedFile::fake()->createWithContent('kanboard-aktarim.json', $this->json()),
+            'json' => UploadedFile::fake()->createWithContent('kanboard-aktarim.json', $this->kbJson()),
             'zip' => $this->zip(['tasks/100/abc' => 'merhaba']),
         ])->assertOk();
 

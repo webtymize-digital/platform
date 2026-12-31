@@ -80,7 +80,7 @@ class Notifier
             if ($pref !== null && ! $prefs->{$pref}) {
                 return;
             }
-            $membership->user->notify(new ProjectsNotification($organization, $title, $body, $path, (bool) $prefs->notify_mail));
+            $membership->user->notify(new ProjectsNotification($organization, $title, $body, $path, (bool) (($organization->settings ?? [])['notification_mail'] ?? false)));
         } catch (\Throwable $e) {
             report($e);
         }

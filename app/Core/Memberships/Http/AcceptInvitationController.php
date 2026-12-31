@@ -88,6 +88,16 @@ class AcceptInvitationController
             $membership->status = Membership::STATUS_ACTIVE;
             $membership->save();
 
+            // Davetle birlikte seçilen ürün erişimi (ör. hrm => manager) kabul edilince verilir
+            foreach ((array) ($invitation->product_access ?? []) as $productKey => $productRole) {
+                if (is_string($productKey) && in_array($productRole, array_keys(\App\Core\Permissions\Models\ProductAccess::ROLE_LABELS), true)) {
+                    \App\Core\Permissions\Models\ProductAccess::updateOrCreate(
+                        ['membership_id' => $membership->id, 'product_key' => $productKey],
+                        ['role' => $productRole],
+                    );
+                }
+            }
+
             $invitation->forceFill(['accepted_at' => now(), 'accepted_user_id' => $user->id])->save();
         });
 

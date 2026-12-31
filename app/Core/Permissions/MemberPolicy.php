@@ -4,6 +4,7 @@ namespace App\Core\Permissions;
 
 use App\Core\Memberships\Models\Invitation;
 use App\Core\Memberships\Models\Membership;
+use App\Core\Permissions\Models\ProductAccess;
 use App\Core\Tenancy\CurrentOrganization;
 use App\Models\User;
 
@@ -21,7 +22,17 @@ class MemberPolicy
 
     public function view(User $user): bool
     {
-        return in_array($this->actor($user)?->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true);
+        return in_array($this->actor($user)?->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true) || $this->isPanelManager($user);
+    }
+
+    /** Ürün adresinde (hrm., projects.) o ürünün "Yönetici"si: kullanıcıları ve ayarları o panelden yönetebilir. */
+    private function isPanelManager(User $user): bool
+    {
+        $host = request()->attributes->get('product_host');
+        $actor = $this->actor($user);
+
+        return $host !== null && $actor !== null
+            && ProductAccess::where('membership_id', $actor->id)->where('product_key', $host)->where('role', ProductAccess::ROLE_MANAGER)->exists();
     }
 
     public function invite(User $user, string $role): bool

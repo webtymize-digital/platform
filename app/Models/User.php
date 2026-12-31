@@ -31,6 +31,12 @@ class User extends Authenticatable
         ];
     }
 
+    /** Profil resminin adresi (yoksa null; harf simgesi gösterilir). */
+    public function avatarUrl(): ?string
+    {
+        return \App\Core\Authentication\Avatars::url($this);
+    }
+
     public function memberships(): HasMany
     {
         return $this->hasMany(Membership::class);

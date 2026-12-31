@@ -13,6 +13,7 @@ use App\Core\Audit\Http\AuditLogController;
 use App\Core\Authentication\Http\LoginController;
 use App\Core\Billing\Http\BillingController;
 use App\Core\Authentication\Http\PasswordResetController;
+use App\Core\Authentication\Http\AvatarController;
 use App\Core\Authentication\Http\ProfileController;
 use App\Core\Http\WorkspaceHomeController;
 use App\Core\Memberships\Http\AcceptInvitationController;
@@ -99,6 +100,8 @@ Route::domain('{organization}.'.$domain)
             Route::put('/kullanicilar/{membership}/sifre', [MemberController::class, 'setPassword'])->whereNumber('membership')->name('members.password');
             Route::delete('/kullanicilar/{membership}', [MemberController::class, 'destroy'])->whereNumber('membership')->name('members.destroy');
             Route::put('/kullanicilar/{membership}/rol', [MemberController::class, 'updateRole'])->whereNumber('membership')->name('members.role');
+            Route::put('/kullanicilar/{membership}/panel-rol', [MemberController::class, 'updatePanelRole'])->whereNumber('membership')->name('members.panelrole');
+            Route::put('/kullanicilar/{membership}', [MemberController::class, 'update'])->whereNumber('membership')->name('members.update');
             Route::put('/kullanicilar/{membership}/urunler', [MemberController::class, 'updateProducts'])->whereNumber('membership')->name('members.products');
             Route::post('/kullanicilar/{membership}/durum', [MemberController::class, 'toggleStatus'])->whereNumber('membership')->name('members.status');
             Route::post('/kullanicilar/davetler/{invitation}/yeniden-gonder', [MemberController::class, 'resendInvitation'])->whereNumber('invitation')->name('members.invitations.resend');
@@ -112,6 +115,9 @@ Route::domain('{organization}.'.$domain)
             Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
             Route::put('/profil', [ProfileController::class, 'updateName'])->name('profile.update');
             Route::put('/profil/sifre', [ProfileController::class, 'updatePassword'])->name('profile.password');
+            Route::post('/profil/resim', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
+            Route::delete('/profil/resim', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.remove');
+            Route::get('/profil-resmi/{user}', [AvatarController::class, 'show'])->whereNumber('user')->name('avatar.show');
 
             // Bildirimler (her kullanıcı yalnızca kendi bildirimlerini, yalnızca bu firmada görür)
             Route::get('/bildirimler', [NotificationController::class, 'index'])->name('notifications.index');

@@ -23,8 +23,9 @@
         .pj-pill.late { background: #fbe7e5; color: var(--danger); }
         .pj-empty { text-align: center; padding: 36px 16px; color: var(--muted); }
         .pj-empty svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 1.5; opacity: .5; margin-bottom: 8px; }
+        .pj-toolbar select, .pj-inline select { padding-right: 34px !important; }
         .pj-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
-        .pj-toolbar input[type=search], .pj-toolbar select { padding: 8px 11px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; }
+        .pj-toolbar input[type=search], .pj-toolbar select { padding: 8px 11px; min-height: 40px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; }
         .pj-inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .pj-inline select, .pj-inline input { padding: 7px 10px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; }
         .pj-colors { display: flex; gap: 8px; flex-wrap: wrap; }

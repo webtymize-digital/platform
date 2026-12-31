@@ -11,7 +11,7 @@
     @endif
 
     <div class="card" style="max-width: 680px;">
-        <p class="muted" style="margin-top:0;">Bu tercihler yalnızca sizin içindir. Bildirimler uygulamadaki zil simgesinde görünür; isterseniz e-posta da alabilirsiniz.</p>
+        <p class="muted" style="margin-top:0;">Bu tercihler yalnızca sizin içindir. Bildirimler uygulamadaki zil simgesinde görünür.</p>
         <form method="POST" action="{{ route('projects.preferences.update') }}">
             @csrf @method('PUT')
             <label style="display:block;margin:10px 0;"><input type="checkbox" name="notify_assigned" value="1" @checked($prefs->notify_assigned)> Bana bir görev atandığında</label>
@@ -21,7 +21,11 @@
             <label style="display:block;margin:10px 0 18px;">Teslime kaç gün kala hatırlatılsın?
                 <input type="number" name="due_days" min="0" max="14" value="{{ old('due_days', $prefs->due_days) }}" style="width:80px;"> gün
             </label>
-            <label style="display:block;margin:10px 0;"><input type="checkbox" name="notify_mail" value="1" @checked($prefs->notify_mail)> Bildirimleri e-posta ile de gönder</label>
+            @if ($isOwner)
+                <input type="hidden" name="mail_toggle" value="1">
+                <label style="display:block;margin:10px 0;"><input type="checkbox" name="org_mail" value="1" @checked($mailEnabled)> Bildirimleri herkes için e-posta ile de gönder</label>
+                <p class="muted" style="font-size:13px;margin:0 0 14px;">Bu seçenek tüm kullanıcıları etkiler; kapatırsanız kimseye e-posta gitmez, bildirimler yalnızca zil simgesinde görünür.</p>
+            @endif
             <button type="submit" class="btn accent">Kaydet</button>
         </form>
     </div>

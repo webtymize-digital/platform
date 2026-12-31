@@ -111,4 +111,12 @@
         <p class="muted" style="margin: 10px 0 0; font-size: 13px;">PNG, JPG veya WebP; en fazla 1 MB ve 2000×2000 piksel. Güvenlik nedeniyle SVG kabul edilmez.</p>
     </div>
     @endunless
+
+    @if (request()->attributes->get('product_host') === 'projects' && \Illuminate\Support\Facades\Route::has('projects.import.index') && app(\Modules\Projects\Support\ProjectsAccess::class)->isAdmin())
+    <div class="card">
+        <h2>Kanboard'dan Aktarım</h2>
+        <p class="muted" style="margin: 0 0 14px;">Kanboard'daki projeleri, görevleri ve ek dosyaları Projects'e aktarın. Hiçbir şey siz onaylamadan kaydedilmez.</p>
+        <a href="{{ route('projects.import.index') }}" class="btn">Aktarım Sayfasını Aç</a>
+    </div>
+    @endif
 @endsection
