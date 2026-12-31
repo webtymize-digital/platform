@@ -12,6 +12,11 @@ ENV PHP_OPCACHE_ENABLE=1 \
 
 WORKDIR /var/www/html
 
+# Profil resimlerini işlemek için GD eklentisi (imaj varsayılan olarak içermez)
+USER root
+RUN install-php-extensions gd
+USER www-data
+
 # Önce bağımlılıklar (kod değişince bu katman yeniden kurulmaz)
 COPY --chown=www-data:www-data composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist

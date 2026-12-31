@@ -18,6 +18,10 @@ class Avatars
 
     public static function store(User $user, UploadedFile $file): void
     {
+        if (! function_exists('imagecreatetruecolor')) {
+            throw ValidationException::withMessages(['avatar' => 'Sunucuda resim işleme eklentisi (GD) kurulu değil; yönetici ile iletişime geçin.']);
+        }
+
         $info = @getimagesize($file->getRealPath());
         if (! $info || ! in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $info[0] < 32 || $info[1] < 32 || $info[0] > 6000 || $info[1] > 6000) {
             throw ValidationException::withMessages(['avatar' => 'Resim JPG, PNG ya da WebP olmalı (en az 32, en fazla 6000 piksel).']);
