@@ -15,7 +15,7 @@
         .rv-score .rv-max { color: #6b6b7b; font-size: 13px; white-space: nowrap; }
         .rv-note { grid-column: 1 / -1; }
         .rv-note input { width: 100%; box-sizing: border-box; }
-        .rv-general { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+        .rv-general { margin-top: 28px; display: flex; flex-direction: column; gap: 6px; }
         .rv-general textarea { width: 100%; box-sizing: border-box; }
         @media (max-width: 640px) { .rv-item { grid-template-columns: 1fr; } .rv-title { padding-top: 0; } }
     </style>
@@ -38,7 +38,7 @@
                     </div>
                 @endforeach
             </div>
-            <label class="rv-general">Genel yorum<textarea name="comment" rows="4" maxlength="5000" @disabled($locked)>{{ old('comment', $review->comment) }}</textarea></label>
+            <label class="rv-general">Genel Değerlendirme<textarea name="comment" rows="4" maxlength="5000" @disabled($locked)>{{ old('comment', $review->comment) }}</textarea></label>
             <div style="margin-top: 16px; display: flex; gap: 8px;">
                 @unless ($locked)<button type="submit" class="btn accent" onclick="return confirm('Gönderdikten sonra değiştiremezsiniz. Gönderilsin mi?')">Gönder</button>@endunless
                 <a href="{{ route('hrm.performans.mine') }}" class="btn ghost">Geri</a>

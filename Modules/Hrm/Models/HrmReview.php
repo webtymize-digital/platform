@@ -14,6 +14,15 @@ class HrmReview extends Model
 
     public const TYPES = ['self' => 'Öz değerlendirme', 'manager' => 'Yönetici değerlendirmesi'];
 
+    /** Bir çalışanın, aktif dönemlerde henüz göndermediği değerlendirme sayısı. */
+    public static function pendingCountFor(int $employeeId): int
+    {
+        return static::where('reviewer_id', $employeeId)->where('status', 'pending')
+            ->whereIn('type', array_keys(self::TYPES))
+            ->whereIn('cycle_id', HrmReviewCycle::where('status', 'open')->select('id'))
+            ->count();
+    }
+
     protected $table = 'hrm_reviews';
 
     protected $guarded = ['id', 'organization_id'];

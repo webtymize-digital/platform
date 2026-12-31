@@ -20,7 +20,7 @@
                             <td>{{ \Modules\Hrm\Models\HrmReview::TYPES[$r->type] }}</td>
                             <td>{{ $r->created_at->timezone('Europe/Istanbul')->format('d.m.Y') }}</td>
                             <td>{{ $r->status === 'submitted' ? 'Gönderildi' : ($r->cycle->status === 'open' ? 'Bekliyor' : 'Dönem pasif') }}</td>
-                            <td>@if ($r->status === 'pending' && $r->cycle->status === 'open')<a href="{{ route('hrm.performans.fill', ['id' => $r->id]) }}" class="btn small">Doldur</a>@endif</td>
+                            <td>@if ($r->status === 'pending' && $r->cycle->status === 'open')<a href="{{ route('hrm.performans.fill', ['id' => $r->id]) }}" class="btn small">Değerlendir</a>@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="muted">Size atanmış değerlendirme yok.</td></tr>

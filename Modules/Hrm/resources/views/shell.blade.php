@@ -39,6 +39,17 @@
 
     // Menü rozetleri: ['modül_anahtarı' => ['Yeni', '']] ya da ['Beta', 'beta']. Şimdilik rozetli menü yok; gerektiğinde buraya eklenir.
     $sBadges = [];
+    try {
+        if ($authUser && in_array('performans', $sVisible, true)) {
+            $sPendingOwn = app(\Modules\Hrm\Support\EmployeeAccess::class)->own();
+            $sPendingReviews = $sPendingOwn ? \Modules\Hrm\Models\HrmReview::pendingCountFor($sPendingOwn->id) : 0;
+            if ($sPendingReviews > 0) {
+                $sBadges['performans'] = [$sPendingReviews, ''];
+            }
+        }
+    } catch (\Throwable $e) {
+        report($e);
+    }
 
     $sItem = fn (string $label, string $url, string $icon, bool $active) => compact('label', 'url', 'icon', 'active');
     $sMenu = [];

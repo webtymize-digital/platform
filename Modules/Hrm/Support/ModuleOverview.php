@@ -480,8 +480,8 @@ class ModuleOverview
                 }
 
                 if ($own) {
-                    $pending = HrmReview::where('reviewer_id', $own->id)->where('status', 'pending')->whereIn('type', array_keys(HrmReview::TYPES))->whereIn('cycle_id', HrmReviewCycle::where('status', 'open')->select('id'))->count();
-                    $this->cards[] = $this->card('Bekleyen Değerlendirmem', $pending, 'Doldurmanız gereken form', route('hrm.performans.mine'), 'amber');
+                    $pending = HrmReview::pendingCountFor($own->id);
+                    $this->cards[] = $this->card('Bekleyen Değerlendirmelerim', $pending, 'Değerlendirmeniz gereken form', route('hrm.performans.mine'), 'amber');
                     if ($pending > 0) {
                         $this->reminders[] = [$pending.' değerlendirme formu sizi bekliyor.', route('hrm.performans.mine')];
                     }

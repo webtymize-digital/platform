@@ -17,7 +17,14 @@ class OrganizationController
     {
         abort_unless($this->settings->featureEnabled('organizasyon', 'sema'), 404);
 
-        $tree = HrmDepartment::tree();
+        // Şemada yalnızca aktif departmanlar görünür; üst departmanı pasif olanlar en üste alınır.
+        $tree = HrmDepartment::tree()->filter(fn ($d) => $d->is_active)->values();
+        $activeIds = $tree->pluck('id')->all();
+        foreach ($tree as $d) {
+            if ($d->parent_id !== null && ! in_array($d->parent_id, $activeIds, true)) {
+                $d->setAttribute('parent_id', null);
+            }
+        }
 
         return view('hrm::organizasyon.chart', ['tree' => $tree]);
     }

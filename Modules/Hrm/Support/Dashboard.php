@@ -11,6 +11,7 @@ use Modules\Hrm\Models\HrmJobPosting;
 use Modules\Hrm\Models\HrmLeaveRequest;
 use Modules\Hrm\Models\HrmLeaveType;
 use Modules\Hrm\Models\HrmOvertimeRequest;
+use Modules\Hrm\Models\HrmReview;
 use Modules\Hrm\Models\HrmTimeEntry;
 use Modules\Hrm\Models\HrmTraining;
 use Modules\Hrm\Models\HrmTrainingParticipant;
@@ -42,6 +43,13 @@ class Dashboard
         $leaveOn = $this->on('izin') && $this->access->can('izin.view');
 
         // ── Kişisel kartlar ────────────────────────────────────────────────
+        if ($own && $this->on('performans') && $this->settings->featureEnabled('performans', 'degerlendirme') && $this->access->can('performans.view')) {
+            $this->guard(function () use ($own, &$cards) {
+                $count = HrmReview::pendingCountFor($own->id);
+                $cards[] = ['label' => 'Bekleyen Değerlendirmelerim', 'value' => (string) $count, 'hint' => 'Değerlendirmeniz gereken form', 'url' => route('hrm.performans.mine'), 'tone' => 'amber'];
+            });
+        }
+
         if ($own && $leaveOn) {
             $this->guard(function () use ($own, &$cards) {
                 $types = HrmLeaveType::where('is_active', true)->orderBy('name')->get();
