@@ -275,7 +275,7 @@
                         <summary title="{{ $authUser->name }}"><span class="avatar">{{ $sInitials }}@if ($sPhotoUrl)<img src="{{ $sPhotoUrl }}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">@endif</span></summary>
                         <div class="avatar-panel">
                             <div class="who-name">{{ $authUser->name }}</div>
-                            <div class="who-mail">{{ $authUser->email }}@if ($me) · {{ $me->panelRoleLabel() }}@endif</div>
+                            <div class="who-mail" style="word-break:break-all;margin-bottom:2px;">{{ $authUser->email }}</div>@if ($me)<div class="who-mail" style="margin-top:2px;">{{ $me->panelRoleLabel() }}</div>@endif
                             <a href="{{ route('profile.edit') }}">Profil ve Hesap</a>
                             <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Çıkış Yap</button></form>
                         </div>

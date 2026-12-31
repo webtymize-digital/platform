@@ -14,7 +14,7 @@ use Modules\Projects\Models\ProjectMember;
  *
  * Firma düzeyi: Sahip/Yönetici ya da ürün rolü "Yönetici" olan kullanıcı sistem yöneticisidir (tüm projeleri görür ve yönetir).
  * Diğer kullanıcılar yalnızca üye oldukları projeleri görür; hesap sahibi olmak tüm projelere erişim anlamına gelmez.
- * Proje düzeyi: proje yöneticisi (yönetir), ekip üyesi (görev ekler ve düzenler), görüntüleyici (yalnızca okur).
+ * Proje düzeyi: proje yöneticisi ve ekip üyesi (görev ekler ve düzenler), görüntüleyici (yalnızca okur).
  * Ürün rolü "Görüntüleyici" olan kullanıcı, üyesi olduğu projelerde de yalnızca okuyabilir.
  */
 class ProjectsAccess
@@ -91,10 +91,13 @@ class ProjectsAccess
         return in_array($this->roleIn($project), ['manager', 'member'], true);
     }
 
-    /** Proje ve pano ayarları, üye yönetimi, arşivleme, silme. */
+    /**
+     * Proje ve pano ayarları, sütun menüsü, üye yönetimi, otomasyon, arşivleme, silme:
+     * yalnızca panelin Yönetici hesapları. Proje içindeki "proje yöneticisi" rolü bu yetkiyi vermez.
+     */
     public function canManage(Project $project): bool
     {
-        return $this->roleIn($project) === 'manager';
+        return $this->isAdmin() && $this->roleIn($project) !== null;
     }
 
     /** Kullanıcının görebildiği projeler (arşivlenenler dahil değil). */

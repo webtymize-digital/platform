@@ -91,19 +91,25 @@ class ProjectController
         return view('projects::projects.show', [
             'project' => $project->load(['manager.user', 'members.membership.user', 'boards']),
             'stats' => $stats,
-            'byAssignee' => $open->groupBy('assignee_membership_id')->map->count(),
-            'memberNames' => Membership::with('user')->whereIn('id', $open->pluck('assignee_membership_id')->filter()->unique())->get()->mapWithKeys(fn ($m) => [$m->id => $m->user->name]),
             'activities' => $project->activities()->limit(15)->get(),
             'canManage' => $access->canManage($project),
-            'candidates' => $access->canManage($project) ? $access->assignableMemberships()->whereNotIn('id', $project->members->pluck('membership_id')) : collect(),
         ]);
     }
 
     public function edit(int $project): View
     {
         $project = $this->loadProject($project, 'manage');
+        $access = $this->access();
+        $project->load(['boards.columns', 'members.membership.user']);
+        $open = ProjectTask::where('project_id', $project->id)->whereNull('archived_at')->whereNull('completed_at');
 
-        return view('projects::projects.form', ['project' => $project, 'managers' => $this->access()->assignableMemberships()]);
+        return view('projects::projects.form', [
+            'project' => $project,
+            'managers' => $access->assignableMemberships(),
+            'candidates' => $access->assignableMemberships()->whereNotIn('id', $project->members->pluck('membership_id')),
+            'byAssignee' => (clone $open)->selectRaw('assignee_membership_id, count(*) as c')->groupBy('assignee_membership_id')->pluck('c', 'assignee_membership_id'),
+            'taskCounts' => ProjectTask::where('project_id', $project->id)->selectRaw('column_id, count(*) as c')->groupBy('column_id')->pluck('c', 'column_id'),
+        ]);
     }
 
     public function update(Request $request, int $project): RedirectResponse
@@ -166,7 +172,7 @@ class ProjectController
             app(\Modules\Projects\Support\Notifier::class)->addedToProject($project, $target->id, $this->access()->membershipId());
         }
 
-        return back()->with('status', 'Üye eklendi.');
+        return redirect()->route('projects.projects.edit', $project->id)->with('status', 'Üye eklendi.');
     }
 
     public function updateMember(Request $request, int $project, int $member): RedirectResponse
@@ -207,7 +213,6 @@ class ProjectController
             'name' => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string', 'max:5000'],
             'status' => ['required', Rule::in(array_keys(Project::STATUS_LABELS))],
-            'priority' => ['required', Rule::in(array_keys(Project::PRIORITY_LABELS))],
             'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'start_date' => ['nullable', 'date'],
             'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],

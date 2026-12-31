@@ -341,4 +341,27 @@ class ProductHostTest extends TestCase
 
         $this->as('sahip')->getJson($this->url('hrm', '/ik/hizli-ara?q=a'))->assertOk()->assertJsonPath('results', []);
     }
+
+    public function test_kullanicilar_tablosunda_profil_resmi_gorunur(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $mem = $this->newUser('Resimli Kişi', 'resimli@test.com');
+        \App\Core\Authentication\Avatars::store($mem->user, \Illuminate\Http\UploadedFile::fake()->image('a.jpg', 200, 200));
+
+        $this->as('sahip')->get($this->url('hrm', '/kullanicilar'))->assertOk()->assertSee('/profil-resmi/'.$mem->user_id, false);
+    }
+
+    public function test_panel_yoneticisi_kendi_rolunu_de_secebilir_sahip_secemez(): void
+    {
+        $mem = $this->newUser('Kendi Rolü', 'kendi@test.com', 'manager');
+        $this->u['kendi'] = $mem->user;
+        $this->m['kendi'] = $mem;
+
+        $this->as('kendi')->get($this->url('hrm', '/kullanicilar'))->assertOk();
+        $this->as('kendi')->put($this->url('hrm', '/kullanicilar/'.$mem->id.'/panel-rol'), ['role' => 'staff'])->assertRedirect();
+        $this->assertSame('staff', ProductAccess::withoutGlobalScopes()->where('membership_id', $mem->id)->where('product_key', 'hrm')->value('role'));
+
+        // Sahip rolü hiçbir yerden değişmez
+        $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$this->m['sahip']->id.'/panel-rol'), ['role' => 'staff'])->assertForbidden();
+    }
 }

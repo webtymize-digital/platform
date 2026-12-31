@@ -97,10 +97,10 @@
                         </td>
                         <td class="muted">{{ $m->user->email }}</td>
                         <td>
-                            @if ($m->can_manage && ! $m->is_owner)
+                            @if ($m->can_panel_role)
                                 <form method="POST" action="{{ route('members.panelrole', ['membership' => $m->id]) }}" class="inline">
                                     @csrf @method('PUT')
-                                    <select name="role" onchange="this.form.submit()" aria-label="Rol">
+                                    <select name="role" aria-label="Rol" @if ($m->id === $me->id) onchange="if (this.value !== 'manager' && !confirm('Kendi rolünüzü Kullanıcı yaparsanız bu panelde kullanıcı yönetemezsiniz. Devam edilsin mi?')) { this.value = 'manager'; return; } this.form.submit()" @else onchange="this.form.submit()" @endif>
                                         @foreach ($roleLabels as $value => $label)<option value="{{ $value }}" @selected($m->panel_role === $value)>{{ $label }}</option>@endforeach
                                     </select>
                                 </form>

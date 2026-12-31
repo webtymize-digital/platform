@@ -47,7 +47,7 @@ class ProjectsCoreTest extends TestCase
 
         foreach ([
             'sahip' => [$this->a, 'owner', 'manager'],
-            'yonetici' => [$this->a, 'member', 'staff'],
+            'yonetici' => [$this->a, 'member', 'manager'],
             'uye' => [$this->a, 'member', 'staff'],
             'gorur' => [$this->a, 'member', 'viewer'],
             'disarida' => [$this->a, 'member', 'staff'],
@@ -284,5 +284,116 @@ class ProjectsCoreTest extends TestCase
         $this->inA();
         $this->assertNull(Project::find($project->id));
         $this->assertSame(0, ProjectBoard::where('project_id', $project->id)->count());
+    }
+
+    // ── Yetki: proje ayarları yalnızca panel Yöneticisinde ──
+
+    public function test_proje_yoneticisi_rolundeki_kullanici_hesabi_proje_ayarini_yonetemez(): void
+    {
+        $project = $this->makeProject();
+        ProjectMember::where('project_id', $project->id)->where('membership_id', $this->m['uye']->id)->update(['role' => 'manager']);
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+        $col = $board->columns()->first();
+        $base = '/projeler/p/'.$project->id;
+        $payload = ['name' => 'Yeni Ad', 'status' => 'active', 'color' => '#2F2A6B'];
+
+        $this->as('uye')->get($this->url($base.'/duzenle'))->assertForbidden();
+        $this->as('uye')->put($this->url($base), $payload)->assertForbidden();
+        $this->as('uye')->post($this->url($base.'/arsivle'))->assertForbidden();
+        $this->as('uye')->delete($this->url($base))->assertForbidden();
+        $this->as('uye')->post($this->url($base.'/uyeler'), ['membership_id' => $this->m['disarida']->id, 'role' => 'member'])->assertForbidden();
+        $this->as('uye')->put($this->url('/projeler/sutun/'.$col->id), ['name' => 'Hack'])->assertForbidden();
+        $this->as('uye')->post($this->url('/projeler/pano/'.$board->id.'/sutun'), ['name' => 'Yeni'])->assertForbidden();
+        $this->as('uye')->get($this->url($base.'/otomasyon'))->assertForbidden();
+
+        // Kullanıcı hesabı görevlerle çalışabilir
+        $this->as('uye')->post($this->url('/projeler/pano/'.$board->id.'/gorev'), ['title' => 'Benim görevim', 'column_id' => $col->id])->assertRedirect();
+
+        // Proje sayfasında yönetim butonları görünmez, panel yöneticisinde görünür
+        $this->as('uye')->get($this->url($base))->assertOk()->assertDontSee('/duzenle')->assertDontSee('/otomasyon')->assertDontSee('Arşivle');
+        $this->as('yonetici')->get($this->url($base))->assertOk()->assertSee('/duzenle')->assertSee('/otomasyon')->assertSee('Arşivle');
+
+        // Pano: sütun menüsü ve pano ayarları yalnızca panel yöneticisinde
+        $this->as('uye')->get($this->url($base.'/pano/'.$board->id))->assertOk()->assertDontSee('Sütun ayarları')->assertDontSee('Pano Ayarları');
+        $this->as('yonetici')->get($this->url($base.'/pano/'.$board->id))->assertOk()->assertSee('Sütun ayarları')->assertSee('Sütuna yeni görev ekle');
+    }
+
+    public function test_proje_bilgisi_sade_duzenle_sayfasinda_panolar_sutunlar_ekip_ve_silme_var(): void
+    {
+        $project = $this->makeProject();
+        $base = '/projeler/p/'.$project->id;
+
+        $show = $this->as('yonetici')->get($this->url($base))->assertOk();
+        foreach (['Son Hareketler', 'Tamamlanma'] as $t) {
+            $show->assertSee($t);
+        }
+        foreach (['Projeyi Sil', 'Pano Ekle', 'Öncelik', '>Ekip<'] as $t) {
+            $show->assertDontSee($t, false);
+        }
+
+        $edit = $this->as('yonetici')->get($this->url($base.'/duzenle'))->assertOk();
+        foreach (['Panolar', 'Sütunlar', 'Ekip', 'Projeyi Sil', 'Sütun Ekle', 'Yapılacak', 'Vazgeç'] as $t) {
+            $edit->assertSee($t);
+        }
+        $edit->assertDontSee('Öncelik');
+    }
+
+    public function test_sutun_adi_kaydedilince_tamamlandi_isareti_korunur(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $done = ProjectColumn::whereIn('board_id', ProjectBoard::where('project_id', $project->id)->pluck('id'))->where('is_done', true)->firstOrFail();
+
+        $this->as('yonetici')->put($this->url('/projeler/sutun/'.$done->id), ['name' => 'Bitenler', 'wip_limit' => ''])->assertRedirect();
+        $this->inA();
+        $this->assertTrue($done->fresh()->is_done);
+        $this->assertSame('Bitenler', $done->fresh()->name);
+    }
+
+    public function test_yeni_gorev_yan_paneli_ajax_ile_acilir_ve_gorev_olusturur(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+        $cols = $board->columns()->get();
+        $ajax = ['X-Requested-With' => 'XMLHttpRequest'];
+
+        $this->as('uye')->withHeaders($ajax)->get($this->url('/projeler/pano/'.$board->id.'/yeni-gorev?sutun='.$cols[1]->id))
+            ->assertOk()->assertSee('Görevi Oluştur')->assertSee('Yeni görev');
+
+        $this->as('gorur')->withHeaders($ajax)->get($this->url('/projeler/pano/'.$board->id.'/yeni-gorev'))->assertForbidden();
+
+        $this->as('uye')->withHeaders($ajax)->post($this->url('/projeler/pano/'.$board->id.'/gorev'), [
+            'title' => 'Yan kartta açılan', 'description' => 'Açıklama', 'column_id' => $cols[1]->id, 'priority' => 'high',
+            'assignee_membership_id' => $this->m['uye']->id, 'due_date' => '2027-01-15',
+        ])->assertOk()->assertSee('Yan kartta açılan');
+
+        $this->inA();
+        $task = ProjectTask::where('title', 'Yan kartta açılan')->firstOrFail();
+        $this->assertSame($cols[1]->id, $task->column_id);
+        $this->assertSame('high', $task->priority);
+        $this->assertSame($this->m['uye']->id, $task->assignee_membership_id);
+
+        // Proje üyesi olmayan sorumlu atanamaz
+        $this->as('uye')->withHeaders($ajax)->post($this->url('/projeler/pano/'.$board->id.'/gorev'), [
+            'title' => 'Olmaz', 'column_id' => $cols[0]->id, 'assignee_membership_id' => $this->m['disarida']->id,
+        ])->assertStatus(422);
+    }
+
+    public function test_gorev_panelinde_tahmini_sure_yok_ve_panoda_ustu_cizili_gorev_yok(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+        $col = $board->columns()->first();
+        $task = ProjectTask::create([
+            'project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $col->id, 'title' => 'Eski kapalı görev',
+            'priority' => 'normal', 'position' => 1, 'completed_at' => now(),
+        ]);
+
+        $this->as('yonetici')->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])->get($this->url('/projeler/gorev/'.$task->id))
+            ->assertOk()->assertDontSee('Tahmini süre')->assertDontSee('estimate_hours');
+        $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id.'/pano/'.$board->id))->assertOk()->assertSee('Eski kapalı görev')->assertDontSee('line-through');
     }
 }

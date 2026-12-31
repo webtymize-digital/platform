@@ -27,11 +27,12 @@
         .kb-card[draggable=true] { cursor: grab; }
         .kb-card.p-high { border-left-color: #f08c00; } .kb-card.p-urgent { border-left-color: var(--danger); } .kb-card.p-low { border-left-color: #9bb5a2; }
         .kb-card.dragging { opacity: .4; }
-        .kb-card.done .t { text-decoration: line-through; color: var(--muted); }
         .kb-card .t { font-size: 14px; font-weight: 600; line-height: 1.35; word-break: break-word; }
         .kb-card .m { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
         .kb-av { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-left: auto; }
-        .kb-add { margin-top: 8px; } .kb-add input { width: 100%; padding: 8px 10px; border: 1px dashed #b9bccd; border-radius: 10px; background: #f8f8fc; font-size: 13px; box-sizing: border-box; }
+        .kb-add { margin-top: 8px; width: 100%; padding: 9px 10px; border: 1px dashed #b9bccd; border-radius: 10px; background: #f8f8fc; font-size: 13px; color: var(--muted); text-align: left; cursor: pointer; font-family: inherit; }
+        .kb-add:hover { background: #fff; color: var(--primary); border-color: var(--primary); }
+        .kb-menu button.kb-menu-item { display: block; width: 100%; text-align: left; margin-bottom: 10px; }
         .kb-err { background: #fbe7e5; color: var(--danger); padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
         .kb-newcol { flex: 0 0 250px; background: rgba(255,255,255,.55); border: 2px dashed #c9ccdc; border-radius: 16px; padding: 12px; }
         .kb-newcol input { width: 100%; padding: 7px 9px; border: 1px solid #d6d6dc; border-radius: 8px; margin-bottom: 8px; box-sizing: border-box; }
@@ -72,11 +73,11 @@
                         <details>
                             <summary title="Sütun ayarları">⋯</summary>
                             <div class="kb-menu">
+                                <button type="button" class="btn ghost small kb-menu-item" data-newtask="{{ $col->id }}">+ Sütuna yeni görev ekle</button>
                                 <form method="POST" action="{{ route('projects.columns.update', $col->id) }}">@csrf @method('PUT')
                                     <label>Ad<input type="text" name="name" value="{{ $col->name }}" required maxlength="80"></label>
                                     <label>Görev sınırı (boş = sınırsız)<input type="number" name="wip_limit" min="1" max="999" value="{{ $col->wip_limit }}"></label>
-                                    <label style="display:flex;gap:6px;align-items:center;"><input type="checkbox" name="is_done" value="1" @checked($col->is_done)> Buradaki görevler tamamlanmış sayılır</label>
-                                    <button class="btn small" type="submit">Kaydet</button>
+                                        <button class="btn small" type="submit">Kaydet</button>
                                 </form>
                                 <div style="display:flex;gap:6px;margin-bottom:10px;">
                                     <form method="POST" action="{{ route('projects.columns.shift', $col->id) }}">@csrf<input type="hidden" name="dir" value="left"><button class="btn ghost small" type="submit">← Sola</button></form>
@@ -97,7 +98,7 @@
                 <div class="kb-list" data-list>
                     @foreach ($list as $t)
                         @php($subs = $t->subtasks)
-                        <article class="kb-card p-{{ $t->priority }} {{ $t->completed_at ? 'done' : '' }}" data-task="{{ $t->id }}" draggable="{{ $canWork ? 'true' : 'false' }}">
+                        <article class="kb-card p-{{ $t->priority }} " data-task="{{ $t->id }}" draggable="{{ $canWork ? 'true' : 'false' }}">
                             <div class="t">{{ $t->title }}</div>
                             <div class="m">
                                 @if ($t->due_date)<span class="{{ $t->isOverdue() ? 'pj-pill late' : '' }}">{{ $t->due_date->format('d.m') }}</span>@endif
@@ -111,10 +112,7 @@
                     @endforeach
                 </div>
                 @if ($canWork)
-                    <form method="POST" action="{{ route('projects.tasks.store', $board->id) }}" class="kb-add">@csrf
-                        <input type="hidden" name="column_id" value="{{ $col->id }}">
-                        <input type="text" name="title" placeholder="+ Görev ekle" required maxlength="200" autocomplete="off">
-                    </form>
+                    <button type="button" class="kb-add" data-newtask="{{ $col->id }}">+ Görev Ekle</button>
                 @endif
             </section>
         @endforeach
@@ -153,6 +151,15 @@
         var csrf = '{{ csrf_token() }}', showUrl = '{{ route('projects.tasks.show', 0) }}'.replace(/0$/, ''), moveUrl = '{{ route('projects.tasks.move', 0) }}'.replace(/0\/tasi$/, '');
         var dirty = false;
 
+        var newUrl = '{{ route('projects.tasks.create', $board->id) }}';
+        function show(html) { body.innerHTML = html; panel.classList.add('open'); back.classList.add('open'); bind(); }
+        function openNew(colId) {
+            document.querySelectorAll('.kb-col header details[open]').forEach(function (d) { d.removeAttribute('open'); });
+            fetch(newUrl + '?sutun=' + encodeURIComponent(colId), { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+                .then(function (h) { show(h); var t = body.querySelector('input[name=title]'); if (t) t.focus(); })
+                .catch(function () { alert('Yeni görev formu açılamadı. Sayfayı yenileyip tekrar deneyin.'); });
+        }
         function open(id) {
             fetch(showUrl + id, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
                 .then(function (r) { if (!r.ok) throw 0; return r.text(); })
@@ -189,7 +196,15 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('open')) close(); });
 
         kb.addEventListener('click', function (e) {
+            var add = e.target.closest('[data-newtask]'); if (add) { openNew(add.dataset.newtask); return; }
             var card = e.target.closest('.kb-card'); if (card) open(card.dataset.task);
+        });
+        // Sütun menüsü: menünün dışına tıklayınca ya da Esc ile kapanır
+        document.addEventListener('click', function (e) {
+            document.querySelectorAll('.kb-col header details[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') document.querySelectorAll('.kb-col header details[open]').forEach(function (d) { d.removeAttribute('open'); });
         });
 
         // Sürükle-bırak (masaüstü). Dokunmatik ekranda görev panelindeki "Sütun" seçimi kullanılır.

@@ -56,7 +56,7 @@ class MemberController
         $lastLogins = \App\Core\Audit\Models\AuditLog::where('action', 'auth.login')->where('actor_type', 'user')
             ->selectRaw('actor_id, max(created_at) as last_at')->groupBy('actor_id')->pluck('last_at', 'actor_id');
 
-        $members = Membership::with('user:id,name,email')
+        $members = Membership::with('user:id,name,email,avatar_path')
             ->orderByRaw("case role when 'owner' then 0 when 'admin' then 1 else 2 end")
             ->orderBy('id')
             ->get()
@@ -439,6 +439,7 @@ class MemberController
         $members->each(function (Membership $m) use ($host, $logins) {
             $m->setAttribute('panel_role', $this->panelRole($m, $m->access, $host));
             $m->setAttribute('is_owner', $m->role === Membership::ROLE_OWNER);
+            $m->setAttribute('can_panel_role', $m->role !== Membership::ROLE_OWNER && ($m->can_manage || $m->id === $this->current->membership()?->id));
             $log = $logins->get($m->user_id);
             $m->setAttribute('login_ip', $log?->ip);
             $m->setAttribute('login_device', $log ? $this->deviceLabel((string) (((array) $log->details)['ua'] ?? '')) : null);
@@ -499,6 +500,12 @@ class MemberController
 
             // Firma "Yöneticisi" her ürüne yönetici olarak girer; bu panelde Kullanıcı yapılıyorsa firma rolü de Üye'ye iner
             if ($role === ProductAccess::ROLE_STAFF && $target->role === Membership::ROLE_ADMIN) {
+                // Diğer paneller bağımsız kalır: oradaki yönetici yetkisi ürün rolü olarak korunur
+                foreach ($this->entitlements->activeProducts($organization)->pluck('key') as $other) {
+                    if ($other !== $host) {
+                        ProductAccess::updateOrCreate(['membership_id' => $target->id, 'product_key' => $other], ['role' => ProductAccess::ROLE_MANAGER]);
+                    }
+                }
                 $target->update(['role' => Membership::ROLE_MEMBER]);
             }
         });
@@ -511,7 +518,9 @@ class MemberController
         abort_unless($host !== null, 404);
 
         $target = Membership::with('user')->findOrFail($membership);
-        $this->gate($request)->authorize('members.manage', [$target]);
+        // Kendi panel rolünü de seçebilir (Sahip hariç); başkalarınınkini yönetebilen herkes değiştirebilir
+        $self = $target->id === $this->current->membership()?->id;
+        $self ? $this->gate($request)->authorize('members.view') : $this->gate($request)->authorize('members.manage', [$target]);
         abort_if($target->role === Membership::ROLE_OWNER, 403);
 
         $role = $request->validate(['role' => ['required', Rule::in(array_keys(ProductAccess::HRM_LABELS))]], [], ['role' => 'rol'])['role'];

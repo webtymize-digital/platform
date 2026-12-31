@@ -63,6 +63,7 @@ Route::prefix('pano/{board}')->whereNumber('board')->group(function () {
     Route::put('/', [BoardController::class, 'update'])->name('boards.update');
     Route::delete('/', [BoardController::class, 'destroy'])->name('boards.destroy');
     Route::post('/sutun', [BoardController::class, 'storeColumn'])->name('columns.store');
+    Route::get('/yeni-gorev', [TaskController::class, 'create'])->name('tasks.create');
     Route::post('/gorev', [TaskController::class, 'store'])->name('tasks.store');
 });
 

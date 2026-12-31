@@ -41,7 +41,7 @@ class ProjectsSearchReportsTest extends TestCase
         }
         app(CurrentOrganization::class)->clear();
 
-        foreach (['yonetici' => [$this->a, 'member', 'staff'], 'uye' => [$this->a, 'member', 'staff'], 'disarida' => [$this->a, 'member', 'staff'], 'bsahip' => [$this->b, 'owner', 'manager']] as $key => [$org, $role, $pr]) {
+        foreach (['yonetici' => [$this->a, 'member', 'manager'], 'uye' => [$this->a, 'member', 'staff'], 'disarida' => [$this->a, 'member', 'staff'], 'bsahip' => [$this->b, 'owner', 'manager']] as $key => [$org, $role, $pr]) {
             $this->u[$key] = User::create(['name' => ucfirst($key).' Kişi', 'email' => $key.'@test.com', 'password' => 'x']);
             $this->m[$key] = Membership::create(['organization_id' => $org->id, 'user_id' => $this->u[$key]->id, 'role' => $role])->fresh();
             ProductAccess::create(['organization_id' => $org->id, 'membership_id' => $this->m[$key]->id, 'product_key' => 'projects', 'role' => $pr]);

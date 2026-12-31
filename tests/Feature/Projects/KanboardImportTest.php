@@ -151,7 +151,6 @@ class KanboardImportTest extends TestCase
         $first = ProjectTask::where('kanboard_id', 100)->firstOrFail();
         $this->assertSame('urgent', $first->priority);
         $this->assertSame($this->m['ece']->id, $first->assignee_membership_id);
-        $this->assertSame(120, $first->estimate_minutes);
         $this->assertSame('2025-04-28', $first->due_date->toDateString());
         $this->assertSame(['ACİL'], $first->labels);
         $this->assertSame(['tasarim.pdf'], $first->legacy_files);

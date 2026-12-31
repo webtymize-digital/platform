@@ -2,7 +2,6 @@
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
     <span class="pj-pill" style="background:{{ $project->color }}22;color:{{ $project->color }};">{{ $project->name }}</span>
     <span class="pj-pill">{{ $task->column->name }}</span>
-    @if ($task->completed_at)<span class="pj-pill" style="background:#e3f4ea;color:var(--ok);">Tamamlandı</span>@endif
     <button type="button" data-expand class="btn ghost small" style="margin-left:auto;">Genişlet ⤢</button>
     <button type="button" data-close class="btn ghost small">Kapat ✕</button>
 </div>
@@ -27,7 +26,6 @@
     </label>
     <label>Başlangıç<br><input type="date" name="start_date" value="{{ $task->start_date?->format('Y-m-d') }}" @disabled(! $canWork)></label>
     <label>Bitiş<br><input type="date" name="due_date" value="{{ $task->due_date?->format('Y-m-d') }}" @disabled(! $canWork)></label>
-    <label>Tahmini süre (saat)<br><input type="number" step="0.25" min="0" max="9999" name="estimate_hours" value="{{ $task->estimate_minutes !== null ? round($task->estimate_minutes / 60, 2) : '' }}" @disabled(! $canWork)></label>
     @if ($canWork)<button class="btn accent" type="submit">Kaydet</button>@endif
 </form>
 

@@ -177,7 +177,6 @@ class KanboardImporter
                         'priority' => self::PRIORITY[(int) $kt['priority']] ?? 'normal',
                         'assignee_membership_id' => $assignee, 'legacy_assignee' => $owner && ! $assignee ? $uname($owner) : null,
                         'start_date' => $this->day($kt['date_started']), 'due_date' => $this->day($kt['date_due']),
-                        'estimate_minutes' => ((float) ($kt['time_estimated'] ?? 0)) > 0 ? (int) round($kt['time_estimated'] * 60) : null,
                         'position' => (int) $kt['position'], 'completed_at' => $completed,
                         'created_by_membership_id' => $mid($kt['creator_id'] ?? 0),
                         'labels' => ($names = collect($taskTags[$kt['id']] ?? [])->map(fn ($tt) => $tags[$tt['tag_id']]['name'] ?? null)->filter()->values()->all()) ? $names : null,

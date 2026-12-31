@@ -27,25 +27,61 @@ class TaskController
 
     public function __construct(private BoardService $service, private Notifier $notifier, private AutomationRunner $automations) {}
 
-    public function store(Request $request, int $board): RedirectResponse|JsonResponse
+    /** Sağ yan panelde "yeni görev" formu (sütundaki "Görev Ekle" ve sütun menüsü bunu açar). */
+    public function create(Request $request, int $board): View|RedirectResponse
+    {
+        $board = $this->loadBoard($board, 'work');
+        if (! $request->ajax()) {
+            return redirect()->route('projects.boards.show', [$board->project_id, $board->id]);
+        }
+        $columns = ProjectColumn::where('board_id', $board->id)->where('is_active', true)->orderBy('position')->get();
+
+        return view('projects::tasks.new', [
+            'board' => $board,
+            'project' => Project::findOrFail($board->project_id),
+            'columns' => $columns,
+            'columnId' => $columns->contains('id', (int) $request->query('sutun')) ? (int) $request->query('sutun') : $columns->first()?->id,
+            'members' => \Modules\Projects\Models\ProjectMember::where('project_id', $board->project_id)->with('membership.user')->get(),
+        ]);
+    }
+
+    public function store(Request $request, int $board): RedirectResponse|JsonResponse|View
     {
         $board = $this->loadBoard($board, 'work');
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'column_id' => ['required', 'integer'],
+            'description' => ['nullable', 'string', 'max:20000'],
+            'priority' => ['nullable', Rule::in(array_keys(Project::PRIORITY_LABELS))],
+            'assignee_membership_id' => ['nullable', 'integer'],
+            'start_date' => ['nullable', 'date'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:start_date'],
         ]);
         $column = ProjectColumn::where('board_id', $board->id)->findOrFail((int) $data['column_id']);
         if ($column->wip_limit !== null && ProjectTask::where('column_id', $column->id)->whereNull('archived_at')->count() >= $column->wip_limit) {
-            return back()->withErrors(['title' => "“{$column->name}” sütununun sınırı ({$column->wip_limit}) dolu."]);
+            throw \Illuminate\Validation\ValidationException::withMessages(['title' => "“{$column->name}” sütununun sınırı ({$column->wip_limit}) dolu."]);
+        }
+        $assignee = $data['assignee_membership_id'] ?? null;
+        if ($assignee) {
+            abort_unless(\Modules\Projects\Models\ProjectMember::where('project_id', $board->project_id)->where('membership_id', (int) $assignee)->exists(), 422, 'Sorumlu proje üyesi olmalı.');
         }
         $task = ProjectTask::create([
             'project_id' => $board->project_id, 'board_id' => $board->id, 'column_id' => $column->id,
-            'title' => $data['title'], 'priority' => 'normal',
+            'title' => $data['title'], 'description' => $data['description'] ?? null, 'priority' => $data['priority'] ?? 'normal',
+            'assignee_membership_id' => $assignee ?: null,
+            'start_date' => $data['start_date'] ?? null, 'due_date' => $data['due_date'] ?? null,
             'position' => $this->service->nextTaskPosition($column->id),
             'completed_at' => $column->is_done ? now() : null,
             'created_by_membership_id' => $this->access()->membershipId(),
         ]);
         ProjectActivity::log($task->project_id, $task, 'task.created', "“{$task->title}” görevini oluşturdu");
+        if ($task->assignee_membership_id) {
+            $this->notifier->assigned($task, $this->access()->membershipId());
+        }
+
+        if ($request->ajax()) {
+            return $this->panel($task->fresh());
+        }
 
         return redirect()->route('projects.boards.show', [$board->project_id, $board->id]);
     }
@@ -71,7 +107,6 @@ class TaskController
             'assignee_membership_id' => ['nullable', 'integer'],
             'start_date' => ['nullable', 'date'],
             'due_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-            'estimate_hours' => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'column_id' => ['nullable', 'integer'],
         ]);
 
@@ -84,7 +119,6 @@ class TaskController
             'title' => $data['title'], 'description' => $data['description'] ?? null, 'priority' => $data['priority'],
             'assignee_membership_id' => $assignee ?: null,
             'start_date' => $data['start_date'] ?? null, 'due_date' => $data['due_date'] ?? null,
-            'estimate_minutes' => isset($data['estimate_hours']) ? (int) round($data['estimate_hours'] * 60) : null,
         ])->save();
 
         $moved = null;

@@ -36,7 +36,7 @@
                 <a class="pj-card" style="--pc: {{ $p->color }}" href="{{ route('projects.projects.show', $p->id) }}">
                     <h3>{{ $p->name }}</h3>
                     <div class="muted" style="font-size:13px;">{{ $p->manager?->user?->name ? 'Yönetici: '.$p->manager->user->name : 'Yönetici atanmadı' }}</div>
-                    <div class="pj-meta"><span class="pj-pill">{{ $p->statusLabel() }}</span><span class="pj-pill p-{{ $p->priority }}">{{ $p->priorityLabel() }}</span>@if ($p->end_date)<span>Bitiş {{ $p->end_date->format('d.m.Y') }}</span>@endif</div>
+                    <div class="pj-meta"><span class="pj-pill">{{ $p->statusLabel() }}</span>@if ($p->end_date)<span>Bitiş {{ $p->end_date->format('d.m.Y') }}</span>@endif</div>
                     <div class="pj-bar"><i style="width: {{ $pct }}%"></i></div>
                     <div class="muted" style="font-size:12px;margin-top:4px;">{{ $c ? $c->done.' / '.$c->total.' görev' : 'Görev yok' }} · %{{ $pct }}</div>
                 </a>

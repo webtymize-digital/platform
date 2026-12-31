@@ -104,9 +104,9 @@ class BoardController
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'wip_limit' => ['nullable', 'integer', 'min:1', 'max:999'],
-            'is_done' => ['nullable', 'boolean'],
         ]);
-        $column->update(['name' => $data['name'], 'wip_limit' => $data['wip_limit'] ?? null, 'is_done' => (bool) ($data['is_done'] ?? false)]);
+        // "Tamamlandı" işareti (is_done) arayüzden değiştirilmez; sütun adı/sınırı kaydedilirken korunur.
+        $column->update(['name' => $data['name'], 'wip_limit' => $data['wip_limit'] ?? null]);
 
         return back()->with('status', 'Sütun güncellendi.');
     }
