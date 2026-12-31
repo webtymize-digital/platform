@@ -54,10 +54,15 @@ class Membership extends Model
         if (! $host) {
             return $this->roleLabel();
         }
-        if (in_array($this->role, [self::ROLE_OWNER, self::ROLE_ADMIN], true)) {
+        if ($this->role === self::ROLE_ADMIN) {
             return 'Yönetici';
         }
         $role = ProductAccess::where('membership_id', $this->id)->where('product_key', $host)->value('role');
+
+        // Hesap sahibi, panelde Kullanıcı olarak işaretlenmedikçe Yönetici'dir
+        if ($this->role === self::ROLE_OWNER) {
+            return $role === ProductAccess::ROLE_STAFF || $role === ProductAccess::ROLE_VIEWER ? 'Kullanıcı' : 'Yönetici';
+        }
 
         return $role === ProductAccess::ROLE_MANAGER ? 'Yönetici' : 'Kullanıcı';
     }

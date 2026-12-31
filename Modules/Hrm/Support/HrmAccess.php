@@ -89,7 +89,11 @@ class HrmAccess
             return $this->resolved = $none;
         }
 
-        if (in_array($membership->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true)) {
+        // Hesap sahibi bu panelde "Kullanıcı" seçtiyse yönetici yetkileri uygulanmaz (firma sahipliği ve kullanıcı yönetimi yine ona aittir)
+        $ownerAsUser = $membership->role === Membership::ROLE_OWNER
+            && ProductAccess::where('membership_id', $membership->id)->where('product_key', 'hrm')->value('role') === ProductAccess::ROLE_STAFF;
+
+        if (! $ownerAsUser && in_array($membership->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true)) {
             return $this->resolved = ['admin' => true, 'permissions' => Catalog::permissionKeys(), 'scope' => 'all'];
         }
 

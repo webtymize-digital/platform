@@ -419,7 +419,7 @@ class MemberController
     /** Panelde görünen rol: firma sahibi/yöneticisi ya da bu ürünün Yöneticisi → manager, diğerleri → staff. */
     private function panelRole(Membership $m, array $access, string $host): string
     {
-        if (in_array($m->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true)) {
+        if ($m->role === Membership::ROLE_ADMIN || ($m->role === Membership::ROLE_OWNER && ($access[$host] ?? null) !== ProductAccess::ROLE_STAFF)) {
             return ProductAccess::ROLE_MANAGER;
         }
 
@@ -439,7 +439,7 @@ class MemberController
         $members->each(function (Membership $m) use ($host, $logins) {
             $m->setAttribute('panel_role', $this->panelRole($m, $m->access, $host));
             $m->setAttribute('is_owner', $m->role === Membership::ROLE_OWNER);
-            $m->setAttribute('can_panel_role', $m->role !== Membership::ROLE_OWNER && ($m->can_manage || $m->id === $this->current->membership()?->id));
+            $m->setAttribute('can_panel_role', $m->id === $this->current->membership()?->id || ($m->role !== Membership::ROLE_OWNER && $m->can_manage));
             $log = $logins->get($m->user_id);
             $m->setAttribute('login_ip', $log?->ip);
             $m->setAttribute('login_device', $log ? $this->deviceLabel((string) (((array) $log->details)['ua'] ?? '')) : null);
@@ -521,7 +521,7 @@ class MemberController
         // Kendi panel rolünü de seçebilir (Sahip hariç); başkalarınınkini yönetebilen herkes değiştirebilir
         $self = $target->id === $this->current->membership()?->id;
         $self ? $this->gate($request)->authorize('members.view') : $this->gate($request)->authorize('members.manage', [$target]);
-        abort_if($target->role === Membership::ROLE_OWNER, 403);
+        abort_if($target->role === Membership::ROLE_OWNER && ! $self, 403);
 
         $role = $request->validate(['role' => ['required', Rule::in(array_keys(ProductAccess::HRM_LABELS))]], [], ['role' => 'rol'])['role'];
         $this->applyPanelRole($target, $host, $role);

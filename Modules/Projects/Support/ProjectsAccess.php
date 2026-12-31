@@ -49,7 +49,15 @@ class ProjectsAccess
     {
         $m = $this->membership();
 
-        return $m !== null && (in_array($m->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true) || $this->productRole() === 'manager');
+        if ($m === null) {
+            return false;
+        }
+        // Hesap sahibi bu panelde "Kullanıcı" seçtiyse yönetici yetkileri uygulanmaz
+        if ($m->role === Membership::ROLE_OWNER && in_array($this->productRole(), ['staff', 'viewer'], true)) {
+            return false;
+        }
+
+        return in_array($m->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true) || $this->productRole() === 'manager';
     }
 
     public function canCreateProject(): bool

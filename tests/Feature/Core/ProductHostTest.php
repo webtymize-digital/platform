@@ -361,7 +361,22 @@ class ProductHostTest extends TestCase
         $this->as('kendi')->put($this->url('hrm', '/kullanicilar/'.$mem->id.'/panel-rol'), ['role' => 'staff'])->assertRedirect();
         $this->assertSame('staff', ProductAccess::withoutGlobalScopes()->where('membership_id', $mem->id)->where('product_key', 'hrm')->value('role'));
 
-        // Sahip rolü hiçbir yerden değişmez
-        $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$this->m['sahip']->id.'/panel-rol'), ['role' => 'staff'])->assertForbidden();
+        // Başkası, firma sahibinin panel rolünü değiştiremez
+        $this->as('kendi')->put($this->url('hrm', '/kullanicilar/'.$this->m['sahip']->id.'/panel-rol'), ['role' => 'staff'])->assertForbidden();
+    }
+
+    public function test_firma_sahibi_kendi_panel_rolunu_secebilir_ve_firma_sahibi_kalir(): void
+    {
+        $sahip = $this->m['sahip'];
+        $this->as('sahip')->get($this->url('hrm', '/kullanicilar'))->assertOk()->assertSee('name="role"', false);
+
+        $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$sahip->id.'/panel-rol'), ['role' => 'staff'])->assertRedirect();
+        $this->assertSame('staff', ProductAccess::withoutGlobalScopes()->where('membership_id', $sahip->id)->where('product_key', 'hrm')->value('role'));
+        $this->assertSame('owner', $sahip->fresh()->role);
+        $this->assertSame('Kullanıcı', $sahip->fresh()->panelRoleLabel('hrm'));
+
+        // Firma sahibi olarak kullanıcı sayfasına erişmeye devam eder ve rolünü geri alabilir
+        $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$sahip->id.'/panel-rol'), ['role' => 'manager'])->assertRedirect();
+        $this->assertSame('Yönetici', $sahip->fresh()->panelRoleLabel('hrm'));
     }
 }
