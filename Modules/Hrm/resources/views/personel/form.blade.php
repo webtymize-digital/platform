@@ -96,6 +96,36 @@
                     <label>Deneme süresi bitişi<br><input type="date" name="probation_end_date" value="{{ $v('probation_end_date', true) }}" style="width: 100%;"></label>
                     <label>Sözleşme bitişi<br><input type="date" name="contract_end_date" value="{{ $v('contract_end_date', true) }}" style="width: 100%;"></label>
                 </div>
+                @if ($canDocUpload || $documents->isNotEmpty())
+                    <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);">
+                        <h3 style="margin: 0 0 10px; font-size: 16px;">Belgeler</h3>
+                        @if ($documents->isNotEmpty())
+                            <table style="margin-bottom: 14px;"><tbody>
+                                @foreach ($documents as $d)
+                                    <tr>
+                                        <td><strong>{{ $d->title }}</strong></td>
+                                        <td class="muted">{{ $d->category?->name }}</td>
+                                        <td style="text-align: right; white-space: nowrap;">
+                                            <a href="{{ route('hrm.belge.download', ['id' => $d->id]) }}" class="btn small ghost">İndir</a>
+                                            @if ($canDocDelete)
+                                                <button type="submit" form="belge-sil-{{ $d->id }}" class="btn small danger" onclick="return confirm('Bu belge silinsin mi?')">Sil</button>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody></table>
+                        @endif
+                        @if ($canDocUpload)
+                            <div class="hrm-grid2">
+                                <label>Belge adı<br><input type="text" name="doc_name" value="{{ old('doc_name') }}" maxlength="150" style="width: 100%;"></label>
+                                <label>Kategori<br><input type="text" name="doc_category" value="{{ old('doc_category') }}" maxlength="100" list="belge-kategorileri" placeholder="Örn. Sözleşme, Diploma" style="width: 100%;"></label>
+                            </div>
+                            <datalist id="belge-kategorileri">@foreach ($docCategories as $c)<option value="{{ $c }}">@endforeach</datalist>
+                            <label style="display: block; margin-top: 14px;">Dosya<br><input type="file" name="doc_file"></label>
+                            <p class="muted" style="font-size: 13px; margin: 8px 0 0;">Dosyayı seçip sayfanın altındaki Kaydet’e basınca belge yüklenir.</p>
+                        @endif
+                    </div>
+                @endif
                 @if ($e->exists)
                     <label style="display: block; margin-top: 14px;">Değişiklik tarihi (departman, pozisyon, yönetici vb. değişirse geçmişe bu tarihle yazılır)<br>
                         <input type="date" name="effective_date" value="{{ old('effective_date', now()->format('Y-m-d')) }}">
@@ -121,4 +151,9 @@
         <button type="submit" class="btn accent">Kaydet</button>
         <a href="{{ $e->exists ? route('hrm.personel.show', ['employee' => $e->id]) : route('hrm.personel.index') }}" class="btn ghost">Vazgeç</a>
     </form>
+    @if ($e->exists && ($canDocDelete ?? false))
+        @foreach ($documents as $d)
+            <form id="belge-sil-{{ $d->id }}" method="POST" action="{{ route('hrm.personel.belge.destroy', ['employee' => $e->id, 'document' => $d->id]) }}" style="display: none;">@csrf @method('DELETE')</form>
+        @endforeach
+    @endif
 @endsection

@@ -19,6 +19,8 @@ use Illuminate\View\View;
 use Modules\Hrm\Http\Controllers\Concerns\AuthorizesHrm;
 use Modules\Hrm\Models\HrmBranch;
 use Modules\Hrm\Models\HrmDepartment;
+use Modules\Hrm\Models\HrmDocument;
+use Modules\Hrm\Models\HrmDocumentCategory;
 use Modules\Hrm\Models\HrmEmployee;
 use Modules\Hrm\Models\HrmEmployeeHistory;
 use Modules\Hrm\Models\HrmJobTitle;
@@ -188,6 +190,8 @@ class EmployeeController
             'canEdit' => $this->access->can('personel.update'),
             'canManageJob' => $this->access->can('personel.update') && $this->scope->seesAll(),
             'orgEnabled' => $this->orgEnabled(),
+            'documents' => $this->documentsFor($e),
+            'docDownload' => $this->access->can('belge.view') ? 'hrm.belge.download' : 'hrm.self_servis.download',
         ]);
     }
 
@@ -227,6 +231,12 @@ class EmployeeController
         $date = $data['effective_date'] ?? now()->toDateString();
         unset($data['effective_date']);
 
+        // Belge alanları hatalıysa personel bilgisi de kaydedilmez
+        if ($request->hasFile('doc_file')) {
+            $this->allow($request, 'belge.create');
+            $request->validate(['doc_name' => ['required', 'string', 'max:150'], 'doc_category' => ['required', 'string', 'max:100']], ['doc_name.required' => 'Belge adı gerekli.', 'doc_category.required' => 'Belge kategorisi gerekli.']);
+        }
+
         DB::transaction(function () use ($e, $data, $request, $date) {
             $old = $e->only(array_keys(self::TRACKED));
             $e->update($data);
@@ -248,7 +258,9 @@ class EmployeeController
 
         $this->audit->tenant('hrm.employee_changed', "“{$e->fullName()}” personel kaydı güncellendi.", $e, ['tur' => 'guncelleme', 'degisen_alanlar' => $changed]);
 
-        return redirect()->route('hrm.personel.show', ['employee' => $e->id])->with('status', 'Personel kaydı güncellendi.');
+        $uploaded = $this->saveDocument($request, $e);
+
+        return redirect()->route('hrm.personel.show', ['employee' => $e->id])->with('status', $uploaded ? 'Personel kaydı güncellendi, belge yüklendi.' : 'Personel kaydı güncellendi.');
     }
 
     // ── Durum: ayrılma, yeniden işe alma, arşiv ──
@@ -412,7 +424,97 @@ class EmployeeController
             'branches' => $org && $this->settings->featureEnabled('organizasyon', 'sube') ? $keep(HrmBranch::class, $e->branch_id) : collect(),
             'managers' => $canJob ? HrmEmployee::where('status', HrmEmployee::STATUS_ACTIVE)->where('id', '!=', $e->id ?? 0)->orderBy('first_name')->get() : collect(),
             'memberships' => $canJob ? $this->linkableMemberships($e) : collect(),
+            'documents' => $e->exists ? $this->documentsFor($e) : collect(),
+            'canDocUpload' => $e->exists && $this->settings->moduleEnabled('belge') && $this->access->can('belge.create'),
+            'canDocDelete' => $this->access->can('belge.delete'),
+            'docCategories' => $this->settings->moduleEnabled('belge') ? HrmDocumentCategory::where('is_active', true)->orderBy('name')->pluck('name') : collect(),
         ];
+    }
+
+    /** Personelin güncel belgeleri: belge görme yetkisi (kapsam + hassas kural) ya da kişinin kendi belgeleri. */
+    private function documentsFor(HrmEmployee $e)
+    {
+        if (! $this->settings->moduleEnabled('belge')) {
+            return collect();
+        }
+
+        $own = $this->scope->own();
+        if (! $this->access->can('belge.view') && ! ($own && $own->id === $e->id)) {
+            return collect();
+        }
+
+        $query = HrmDocument::query()->with('category')->where('employee_id', $e->id)->where('is_current', true);
+
+        if (! $this->access->can('alan.hassas_belge')) {
+            $query->whereNotIn('category_id', HrmDocumentCategory::where('is_sensitive', true)->select('id'));
+        }
+
+        return $query->orderByDesc('id')->get();
+    }
+
+    /** İş Bilgileri altındaki yükleme alanı: Ad, Kategori (serbest metin) ve dosya. Kategori yoksa oluşturulur. */
+    private function saveDocument(Request $request, HrmEmployee $e): bool
+    {
+        if (! $request->hasFile('doc_file')) {
+            return false;
+        }
+
+        $this->allow($request, 'belge.create');
+        abort_unless($this->settings->moduleEnabled('belge'), 404);
+
+        $data = $request->validate([
+            'doc_name' => ['required', 'string', 'max:150'],
+            'doc_category' => ['required', 'string', 'max:100'],
+            'doc_file' => ['required', 'file'],
+        ], ['doc_name.required' => 'Belge adı gerekli.', 'doc_category.required' => 'Belge kategorisi gerekli.', 'doc_file.required' => 'Bir dosya seçin.']);
+
+        $name = trim($data['doc_category']);
+        $category = HrmDocumentCategory::whereRaw('lower(name) = ?', [mb_strtolower($name)])->first();
+
+        if ($category && $category->is_sensitive && ! $this->access->can('alan.hassas_belge')) {
+            throw ValidationException::withMessages(['doc_category' => 'Bu kategoriye belge yükleme yetkiniz yok.']);
+        }
+
+        $category ??= HrmDocumentCategory::create(['name' => $name, 'is_sensitive' => false, 'is_active' => true]);
+
+        $stored = $this->files->store($request->file('doc_file'), $e);
+        $doc = HrmDocument::create([
+            'employee_id' => $e->id, 'category_id' => $category->id, 'title' => trim($data['doc_name']),
+            'file_id' => $stored->id, 'uploaded_by_user_id' => $request->user('web')->id,
+        ]);
+
+        $this->audit->tenant('hrm.document_changed', "{$e->fullName()} için “{$doc->title}” belgesi yüklendi ({$category->name}).", $doc, ['tur' => 'belge', 'islem' => 'yüklendi']);
+
+        return true;
+    }
+
+    public function destroyDocument(Request $request, int $employee, int $document): RedirectResponse
+    {
+        $this->allow($request, 'personel.update');
+        $this->allow($request, 'belge.delete');
+
+        $e = $this->scope->find($employee);
+        $doc = HrmDocument::where('employee_id', $e->id)->findOrFail($document);
+
+        if ($doc->category?->is_sensitive && ! $this->access->can('alan.hassas_belge')) {
+            abort(404);
+        }
+
+        DB::transaction(function () use ($doc) {
+            if ($doc->is_current && $doc->replaces_id) {
+                HrmDocument::whereKey($doc->replaces_id)->update(['is_current' => true]);
+            }
+            HrmDocument::where('replaces_id', $doc->id)->update(['replaces_id' => $doc->replaces_id]);
+            $doc->delete();
+        });
+
+        if ($doc->file_id && ($file = StoredFile::find($doc->file_id))) {
+            $this->files->delete($file);
+        }
+
+        $this->audit->tenant('hrm.document_changed', "{$e->fullName()} için “{$doc->title}” belgesi silindi.", null, ['tur' => 'belge', 'islem' => 'silindi']);
+
+        return redirect()->route('hrm.personel.edit', ['employee' => $e->id])->with('status', 'Belge silindi.');
     }
 
     /** Hesap bağlanabilecek kullanıcılar: aktif, İK ürününe erişimi olan, başka personele bağlı olmayan. */

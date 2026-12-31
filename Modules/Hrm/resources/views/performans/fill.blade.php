@@ -15,7 +15,7 @@
         .rv-score .rv-max { color: #6b6b7b; font-size: 13px; white-space: nowrap; }
         .rv-note { grid-column: 1 / -1; }
         .rv-note input { width: 100%; box-sizing: border-box; }
-        .rv-general { margin-top: 28px; display: flex; flex-direction: column; gap: 6px; }
+        .rv-general { margin: 32px 0 0 !important; display: flex !important; flex-direction: column; gap: 6px; }
         .rv-general textarea { width: 100%; box-sizing: border-box; }
         @media (max-width: 640px) { .rv-item { grid-template-columns: 1fr; } .rv-title { padding-top: 0; } }
     </style>

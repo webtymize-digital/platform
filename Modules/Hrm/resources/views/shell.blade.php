@@ -3,7 +3,7 @@
 @php
     $sAccess = app(\Modules\Hrm\Support\HrmAccess::class);
     $sModules = \Modules\Hrm\Support\Catalog::modules();
-    $sVisible = array_values(array_diff($sAccess->visibleModules(), ['surecler']));
+    $sVisible = array_values(array_diff($sAccess->visibleModules(), ['surecler', 'belge']));
     $sSvg = fn (string $d) => '<svg viewBox="0 0 24 24" aria-hidden="true">'.$d.'</svg>';
     $sIcons = [
         'home' => '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -32,7 +32,7 @@
         'Çalışanlar' => ['personel', 'organizasyon', 'self_servis'],
         'Zaman ve İzin' => ['izin', 'devam'],
         'Gelişim' => ['ise_alim', 'performans', 'egitim'],
-        'Belgeler ve Ücret' => ['belge', 'ucret'],
+        'Belgeler ve Ücret' => ['ucret'],
         'Raporlama ve İletişim' => ['rapor', 'bildirim', 'entegrasyon'],
     ];
     $sGrouped = array_merge(...array_values($sGroups));
@@ -132,6 +132,7 @@
     .shell.collapsed .shell-user { justify-content: center; padding: 8px 0; border-color: transparent; background: none; }
     .shell.collapsed .shell-user .u-txt { display: none; }
     .shell-nav .badge { margin-left: auto; padding: 2px 7px; border-radius: 999px; background: #fde8dc; color: var(--accent); font-size: 10.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; line-height: 1.4; }
+    .shell-nav .badge.count { margin-left: -4px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; font-size: 12px; letter-spacing: 0; text-transform: none; font-style: normal; line-height: 1; }
     .shell-nav .badge.beta { background: #e8e8f6; color: var(--primary); }
     .shell.collapsed .shell-nav .badge { display: none; }
     .shell-toggle { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5a5a6c; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
@@ -288,7 +289,7 @@
             @foreach ($sMenu as $groupName => $items)
                 @if ($groupName !== '')<div class="sep">{{ $groupName }}</div>@endif
                 @foreach ($items as $it)
-                    <a href="{{ $it['url'] }}" title="{{ $it['label'] }}" class="{{ $it['active'] ? 'active' : '' }}">{!! $sSvg($sIcons[$it['icon']] ?? $sIcons['home']) !!}<span>{{ $it['label'] }}</span>@if (! empty($sBadges[$it['icon']]))<em class="badge {{ $sBadges[$it['icon']][1] ?? '' }}">{{ $sBadges[$it['icon']][0] }}</em>@endif</a>
+                    <a href="{{ $it['url'] }}" title="{{ $it['label'] }}" class="{{ $it['active'] ? 'active' : '' }}">{!! $sSvg($sIcons[$it['icon']] ?? $sIcons['home']) !!}<span>{{ $it['label'] }}</span>@if (! empty($sBadges[$it['icon']]))<em class="badge {{ is_int($sBadges[$it['icon']][0]) ? 'count' : '' }} {{ $sBadges[$it['icon']][1] ?? '' }}">{{ $sBadges[$it['icon']][0] }}</em>@endif</a>
                 @endforeach
             @endforeach
         </nav>

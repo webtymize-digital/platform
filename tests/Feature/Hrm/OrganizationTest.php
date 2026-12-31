@@ -94,6 +94,17 @@ class OrganizationTest extends TestCase
         $this->as('sahip')->get($this->url('/ik/organizasyon/sema'))->assertOk()->assertSee('Mobil');
     }
 
+    public function test_sema_departmandan_sagdaki_aktif_personele_akar(): void
+    {
+        $this->inA();
+        $d = \Modules\Hrm\Models\HrmDepartment::create(['name' => 'Yazilim Takimi', 'is_active' => true]);
+        \Modules\Hrm\Models\HrmEmployee::create(['employee_number' => 'S1', 'first_name' => 'Aktif', 'last_name' => 'Kisi', 'department_id' => $d->id]);
+        \Modules\Hrm\Models\HrmEmployee::create(['employee_number' => 'S2', 'first_name' => 'Ayrilmis', 'last_name' => 'Kisi', 'department_id' => $d->id, 'status' => 'left']);
+
+        $this->as('sahip')->get($this->url('/ik/organizasyon/sema'))->assertOk()
+            ->assertSee('Yazilim Takimi')->assertSee('org-arrow', false)->assertSee('Aktif Kisi')->assertDontSee('Ayrilmis Kisi');
+    }
+
     public function test_ayni_ust_departmanin_altinda_ayni_ad_olmaz(): void
     {
         $this->as('sahip')->post($this->url('/ik/organizasyon/departmanlar'), ['name' => 'Yazılım'])->assertRedirect();

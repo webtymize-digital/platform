@@ -85,6 +85,18 @@
                 {!! $row('Ayrılış nedeni', $e->leave_reason) !!}
             @endunless
         </tbody></table>
+        @if ($documents->isNotEmpty())
+            <h3 style="margin: 18px 0 8px; font-size: 16px;">Belgeler</h3>
+            <table><tbody>
+                @foreach ($documents as $d)
+                    <tr>
+                        <td><strong>{{ $d->title }}</strong></td>
+                        <td class="muted">{{ $d->category?->name }}</td>
+                        <td style="text-align: right;"><a href="{{ route($docDownload, ['id' => $d->id]) }}" class="btn small ghost">İndir</a></td>
+                    </tr>
+                @endforeach
+            </tbody></table>
+        @endif
     </div>
 
     @if ($canManageJob)

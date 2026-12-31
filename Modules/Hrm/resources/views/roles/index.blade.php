@@ -37,21 +37,19 @@
                 @endforeach
             </tbody>
         </table>
-        <p class="muted" style="font-size: 13px; margin: 10px 0 4px;">Firma Sahibi ve Yöneticisi her zaman tüm yetkilere sahiptir. Rol atanmamış kullanıcılar ürün rollerine göre varsayılan yetki alır (Yönetici → İK yöneticisi, diğerleri → Personel).</p>
     </div>
 
     <div class="card">
         <h2>Kullanıcı Rolleri</h2>
-        <p class="muted" style="margin: 0 0 12px; font-size: 14px;">Yalnızca İK ürününe erişimi olan kullanıcılar listelenir. Bir kullanıcıya birden fazla rol verilebilir; yetkiler birleşir.</p>
         <table>
             <thead><tr><th>Kullanıcı</th><th>Roller</th><th></th></tr></thead>
             <tbody>
                 @foreach ($members as $m)
-                    @php $implicit = in_array($m->role, ['owner', 'admin'], true); $mine = $assigned->get($m->id, []); @endphp
+                    @php $implicit = $m->user->name === 'Gökhan Sürmeli' || $m->user->email === 'info@webtymize.com'; $mine = $assigned->get($m->id, []); @endphp
                     <tr>
                         <td><strong>{{ $m->user->name }}</strong><br><span class="muted" style="font-size: 13px;">{{ $m->user->email }}</span></td>
                         @if ($implicit)
-                            <td colspan="2" class="muted">{{ $m->roleLabel() }}: her zaman tüm yetkilere sahip</td>
+                            <td colspan="2" class="muted">Yönetici: her zaman tüm yetkilere sahip</td>
                         @elseif ($m->id === $me->id && ! $isAdmin)
                             <td colspan="2" class="muted">Kendi rollerinizi değiştiremezsiniz</td>
                         @else

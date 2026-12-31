@@ -73,6 +73,7 @@ Route::middleware(HrmBootstrap::class)->group(function () {
             Route::get('/', [EmployeeController::class, 'show'])->name('show');
             Route::get('/duzenle', [EmployeeController::class, 'edit'])->name('edit');
             Route::put('/', [EmployeeController::class, 'update'])->name('update');
+            Route::delete('/belge/{document}', [EmployeeController::class, 'destroyDocument'])->whereNumber('document')->name('belge.destroy');
             Route::get('/fotograf', [EmployeeController::class, 'photo'])->name('photo');
             Route::post('/ayrildi', [EmployeeController::class, 'leave'])->name('leave');
             Route::post('/yeniden-ise-al', [EmployeeController::class, 'rehire'])->name('rehire');

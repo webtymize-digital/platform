@@ -7,7 +7,7 @@
     $hrmModules = \Modules\Hrm\Support\Catalog::modules();
     $canSettings = $hrmAccess->can('ayarlar.manage');
     $canRoles = $hrmAccess->can('roller.manage');
-    $visible = $hrmAccess->visibleModules();
+    $visible = array_values(array_diff($hrmAccess->visibleModules(), ['belge']));
     $svg = fn (string $d) => '<svg viewBox="0 0 24 24" aria-hidden="true">'.$d.'</svg>';
     $icons = [
         'home' => '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
@@ -33,7 +33,7 @@
         'Çalışanlar' => ['personel', 'organizasyon', 'surecler', 'self_servis'],
         'Zaman ve İzin' => ['izin', 'devam'],
         'Gelişim' => ['ise_alim', 'performans', 'egitim'],
-        'Belgeler ve Ücret' => ['belge', 'ucret'],
+        'Belgeler ve Ücret' => ['ucret'],
         'Raporlama ve İletişim' => ['rapor', 'bildirim', 'entegrasyon'],
     ];
 @endphp

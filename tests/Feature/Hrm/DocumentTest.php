@@ -125,7 +125,61 @@ class DocumentTest extends TestCase
         return HrmDocument::create(['employee_id' => $employeeId, 'category_id' => $categoryId, 'title' => $title, 'file_id' => $stored->id] + $extra);
     }
 
+    // ── Personel düzenleme sayfasından belge (İş Bilgileri altı) ──
+
+    public function test_personel_duzenlemeden_belge_yuklenir_kisinin_sayfasinda_gorunur_ve_silinir(): void
+    {
+        $this->inA();
+        $e = $this->emp('Deniz', 'Aydin');
+
+        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id.'/duzenle'))->assertOk()->assertSee('doc_category', false);
+
+        $this->as('sahip')->put($this->url('/ik/personel/'.$e->id), [
+            'first_name' => 'Deniz', 'last_name' => 'Aydin',
+            'doc_name' => 'Is sozlesmesi', 'doc_category' => 'Yeni Serbest Kategori', 'doc_file' => $this->pdf(),
+        ])->assertRedirect();
+
+        $this->inA();
+        $doc = HrmDocument::where('employee_id', $e->id)->first();
+        $this->assertNotNull($doc);
+        $this->assertSame('Is sozlesmesi', $doc->title);
+        $this->assertSame('Yeni Serbest Kategori', HrmDocumentCategory::find($doc->category_id)->name);
+
+        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertSee('Is sozlesmesi')->assertSee('Yeni Serbest Kategori');
+
+        // Aynı kategori adı tekrar kullanılınca yeni kategori açılmaz
+        $count = HrmDocumentCategory::count();
+        $this->as('sahip')->put($this->url('/ik/personel/'.$e->id), [
+            'first_name' => 'Deniz', 'last_name' => 'Aydin', 'doc_name' => 'Ikinci', 'doc_category' => 'yeni serbest kategori', 'doc_file' => $this->pdf(),
+        ])->assertRedirect();
+        $this->inA();
+        $this->assertSame($count, HrmDocumentCategory::count());
+
+        $this->as('sahip')->delete($this->url('/ik/personel/'.$e->id.'/belge/'.$doc->id))->assertRedirect();
+        $this->inA();
+        $this->assertNull(HrmDocument::find($doc->id));
+    }
+
+    public function test_belge_adi_ve_kategori_bos_olamaz_ve_personel_kaydi_degismez(): void
+    {
+        $this->inA();
+        $e = $this->emp('Ece', 'Yildiz');
+
+        $this->as('sahip')->put($this->url('/ik/personel/'.$e->id), ['first_name' => 'Degisti', 'last_name' => 'Yildiz', 'doc_file' => $this->pdf()])
+            ->assertSessionHasErrors(['doc_name', 'doc_category']);
+
+        $this->inA();
+        $this->assertSame('Ece', $e->fresh()->first_name);
+        $this->assertSame(0, HrmDocument::where('employee_id', $e->id)->count());
+    }
+
+    public function test_belge_yonetimi_menude_yok(): void
+    {
+        $this->as('sahip')->get($this->url('/ik/personel'))->assertOk()->assertDontSee('Belge Yönetimi');
+    }
+
     // ── Hazır kategoriler, yükleme, indirme ──
+
 
     public function test_hazir_kategoriler_bir_kez_olusur(): void
     {
