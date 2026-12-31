@@ -29,6 +29,7 @@
         .pj-inline { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .pj-inline select, .pj-inline input { padding: 7px 10px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; }
         .pj-inline form, .pj-actions form { margin: 0; display: flex; }
+        .pj-inline form > button.btn, .pj-inline form > a.btn, .pj-actions form > button.btn { margin: 0 !important; }
         .pj-inline .btn:not(.small), .pj-actions .btn:not(.small) { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 40px; line-height: 1.2; text-align: center; font-family: inherit; }
         .pj-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 18px; }
         .pj-colors { display: flex; gap: 8px; flex-wrap: wrap; }
