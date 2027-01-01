@@ -85,19 +85,29 @@
                 {!! $row('Ayrılış nedeni', $e->leave_reason) !!}
             @endunless
         </tbody></table>
-        @if ($documents->isNotEmpty())
-            <h3 style="margin: 18px 0 8px; font-size: 16px;">Belgeler</h3>
-            <table><tbody>
-                @foreach ($documents as $d)
-                    <tr>
-                        <td><strong>{{ $d->title }}</strong></td>
-                        <td class="muted">{{ $d->category?->name }}</td>
-                        <td style="text-align: right;"><a href="{{ route($docDownload, ['id' => $d->id]) }}" class="btn small ghost">İndir</a></td>
-                    </tr>
-                @endforeach
-            </tbody></table>
-        @endif
     </div>
+
+    @if ($documents->isNotEmpty())
+        <div class="card">
+            <h2>Belgeler</h2>
+            <table>
+                <thead><tr><th>İsim</th><th>Kategori</th><th style="text-align: right;">İşlemler</th></tr></thead>
+                <tbody>
+                    @foreach ($documents as $d)
+                        <tr>
+                            <td><strong>{{ $d->title }}</strong></td>
+                            <td>{{ $d->category?->name }}</td>
+                            <td style="text-align: right; white-space: nowrap;"><a href="{{ route($docDownload, ['id' => $d->id]) }}" class="btn small ghost">İndir</a>
+                                @if ($canDocDelete)
+                                    <form method="POST" action="{{ route('hrm.personel.belge.destroy', ['employee' => $e->id, 'document' => $d->id]) }}" class="inline" onsubmit="return confirm('Bu belge silinsin mi?');">@csrf @method('DELETE')<button type="submit" class="btn small danger">Sil</button></form>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 
     @if ($canManageJob)
         <div class="card">

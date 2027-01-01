@@ -192,6 +192,7 @@ class EmployeeController
             'orgEnabled' => $this->orgEnabled(),
             'documents' => $this->documentsFor($e),
             'docDownload' => $this->access->can('belge.view') ? 'hrm.belge.download' : 'hrm.self_servis.download',
+            'canDocDelete' => $this->access->can('belge.delete') && $this->access->can('personel.update') && $this->access->can('belge.view'),
         ]);
     }
 

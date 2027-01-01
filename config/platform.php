@@ -12,6 +12,8 @@ return [
     // Müşteri gibi ana sayfadan ürün seçmeden doğrudan ürüne girilir; ürünün içeriği müşterilerle aynıdır.
     // own_organization: bu adreslerin bağlı olduğu firmanın alt alan adı. product_hosts: adres → ürün anahtarı.
     'own_organization' => env('PLATFORM_OWN_ORGANIZATION', 'webtymize'),
+    // Ürün panellerinin Kullanıcılar sayfasında rolü sabit "Yönetici" görünen ve değiştirilemeyen hesaplar (e-posta).
+    'fixed_admin_emails' => array_values(array_filter(array_map('trim', explode(',', strtolower((string) env('PLATFORM_FIXED_ADMINS', 'info@webtymize.com')))))),
     'product_hosts' => [
         'hrm' => 'hrm',
         'crm' => 'crm',

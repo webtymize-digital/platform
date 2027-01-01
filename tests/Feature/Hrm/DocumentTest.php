@@ -145,7 +145,13 @@ class DocumentTest extends TestCase
         $this->assertSame('Is sozlesmesi', $doc->title);
         $this->assertSame('Yeni Serbest Kategori', HrmDocumentCategory::find($doc->category_id)->name);
 
-        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertSee('Is sozlesmesi')->assertSee('Yeni Serbest Kategori');
+        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id))->assertOk()->assertSee('Is sozlesmesi')->assertSee('Yeni Serbest Kategori')
+            ->assertSeeInOrder(['<h2>Belgeler</h2>', '<th>İsim</th>', '<th>Kategori</th>', 'İşlemler', 'İndir'], false);
+
+        // Düzenleme sayfasında Belgeler ayrı kutu: İş Bilgileri ile Kullanıcı Hesabı arasında, tablo sütunlarıyla; kategori düz metin alanı
+        $this->as('sahip')->get($this->url('/ik/personel/'.$e->id.'/duzenle'))->assertOk()
+            ->assertSeeInOrder(['<h2>İş Bilgileri</h2>', '<h2>Belgeler</h2>', '<th>İsim</th>', '<th>Kategori</th>', 'İşlemler', 'İndir', 'Sil', '<h2>Kullanıcı Hesabı</h2>'], false)
+            ->assertDontSee('<datalist', false);
 
         // Aynı kategori adı tekrar kullanılınca yeni kategori açılmaz
         $count = HrmDocumentCategory::count();

@@ -96,15 +96,24 @@
                     <label>Deneme süresi bitişi<br><input type="date" name="probation_end_date" value="{{ $v('probation_end_date', true) }}" style="width: 100%;"></label>
                     <label>Sözleşme bitişi<br><input type="date" name="contract_end_date" value="{{ $v('contract_end_date', true) }}" style="width: 100%;"></label>
                 </div>
-                @if ($canDocUpload || $documents->isNotEmpty())
-                    <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);">
-                        <h3 style="margin: 0 0 10px; font-size: 16px;">Belgeler</h3>
-                        @if ($documents->isNotEmpty())
-                            <table style="margin-bottom: 14px;"><tbody>
+                @if ($e->exists)
+                    <label style="display: block; margin-top: 14px;">Değişiklik tarihi (departman, pozisyon, yönetici vb. değişirse geçmişe bu tarihle yazılır)<br>
+                        <input type="date" name="effective_date" value="{{ old('effective_date', now()->format('Y-m-d')) }}">
+                    </label>
+                @endif
+            </div>
+
+            @if ($canDocUpload || $documents->isNotEmpty())
+                <div class="card">
+                    <h2>Belgeler</h2>
+                    @if ($documents->isNotEmpty())
+                        <table style="margin-bottom: 18px;">
+                            <thead><tr><th>İsim</th><th>Kategori</th><th style="text-align: right;">İşlemler</th></tr></thead>
+                            <tbody>
                                 @foreach ($documents as $d)
                                     <tr>
                                         <td><strong>{{ $d->title }}</strong></td>
-                                        <td class="muted">{{ $d->category?->name }}</td>
+                                        <td>{{ $d->category?->name }}</td>
                                         <td style="text-align: right; white-space: nowrap;">
                                             <a href="{{ route('hrm.belge.download', ['id' => $d->id]) }}" class="btn small ghost">İndir</a>
                                             @if ($canDocDelete)
@@ -113,25 +122,19 @@
                                         </td>
                                     </tr>
                                 @endforeach
-                            </tbody></table>
-                        @endif
-                        @if ($canDocUpload)
-                            <div class="hrm-grid2">
-                                <label>Belge adı<br><input type="text" name="doc_name" value="{{ old('doc_name') }}" maxlength="150" style="width: 100%;"></label>
-                                <label>Kategori<br><input type="text" name="doc_category" value="{{ old('doc_category') }}" maxlength="100" list="belge-kategorileri" placeholder="Örn. Sözleşme, Diploma" style="width: 100%;"></label>
-                            </div>
-                            <datalist id="belge-kategorileri">@foreach ($docCategories as $c)<option value="{{ $c }}">@endforeach</datalist>
-                            <label style="display: block; margin-top: 14px;">Dosya<br><input type="file" name="doc_file"></label>
-                            <p class="muted" style="font-size: 13px; margin: 8px 0 0;">Dosyayı seçip sayfanın altındaki Kaydet’e basınca belge yüklenir.</p>
-                        @endif
-                    </div>
-                @endif
-                @if ($e->exists)
-                    <label style="display: block; margin-top: 14px;">Değişiklik tarihi (departman, pozisyon, yönetici vb. değişirse geçmişe bu tarihle yazılır)<br>
-                        <input type="date" name="effective_date" value="{{ old('effective_date', now()->format('Y-m-d')) }}">
-                    </label>
-                @endif
-            </div>
+                            </tbody>
+                        </table>
+                    @endif
+                    @if ($canDocUpload)
+                        <div class="hrm-grid2">
+                            <label>Belge adı<br><input type="text" name="doc_name" value="{{ old('doc_name') }}" maxlength="150" style="width: 100%;"></label>
+                            <label>Kategori<br><input type="text" name="doc_category" value="{{ old('doc_category') }}" maxlength="100" autocomplete="off" placeholder="Örn. Sözleşme, Diploma" style="width: 100%;"></label>
+                        </div>
+                        <label style="display: block; margin-top: 4px;">Dosya<br><input type="file" name="doc_file"></label>
+                        <p class="muted" style="font-size: 13px; margin: 0;">Dosyayı seçip sayfanın altındaki Kaydet’e basınca belge yüklenir.</p>
+                    @endif
+                </div>
+            @endif
 
             <div class="card">
                 <h2>Kullanıcı Hesabı</h2>

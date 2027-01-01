@@ -379,4 +379,47 @@ class ProductHostTest extends TestCase
         $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$sahip->id.'/panel-rol'), ['role' => 'manager'])->assertRedirect();
         $this->assertSame('Yönetici', $sahip->fresh()->panelRoleLabel('hrm'));
     }
+
+    public function test_sabit_yonetici_satiri_secilemez_digerleri_secilebilir(): void
+    {
+        $fixed = $this->newUser('Sabit Yonetici', 'info@webtymize.com', 'manager');
+        Membership::withoutGlobalScopes()->whereKey($fixed->id)->update(['role' => 'admin']);
+        $fixed = $fixed->fresh();
+        $normal = $this->newUser('Normal Kisi', 'normal@test.com', 'staff');
+
+        // Projects panelinde de listelensin diye firmaya Projects aboneliği ekle
+        app(CurrentOrganization::class)->clear();
+        SubscriptionItem::create(['organization_id' => $this->own->id, 'subscription_id' => Subscription::withoutGlobalScopes()->where('organization_id', $this->own->id)->value('id'), 'product_key' => 'projects', 'starts_at' => now()->subDay()->toDateString()]);
+
+        foreach (['hrm', 'projects'] as $host) {
+            ProductAccess::withoutGlobalScopes()->updateOrCreate(['membership_id' => $fixed->id, 'product_key' => $host], ['organization_id' => $this->own->id, 'role' => 'manager']);
+            ProductAccess::withoutGlobalScopes()->updateOrCreate(['membership_id' => $normal->id, 'product_key' => $host], ['organization_id' => $this->own->id, 'role' => 'staff']);
+
+            $page = $this->as('sahip')->get($this->url($host, '/kullanicilar'))->assertOk();
+            $page->assertDontSee('/kullanicilar/'.$fixed->id.'/panel-rol', false);
+            $page->assertSee('/kullanicilar/'.$normal->id.'/panel-rol', false);
+            $page->assertSee('/kullanicilar/'.$this->m['sahip']->id.'/panel-rol', false);
+        }
+
+        $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$fixed->id.'/panel-rol'), ['role' => 'staff'])->assertForbidden();
+        $this->assertSame('admin', $fixed->fresh()->role);
+    }
+
+    public function test_firma_yoneticisi_sahibin_panel_rolunu_secebilir_sahip_kalir(): void
+    {
+        $adm = $this->newUser('Firma Yoneticisi', 'firmayon@test.com', 'manager');
+        Membership::withoutGlobalScopes()->whereKey($adm->id)->update(['role' => 'admin']);
+        $this->u['firmayon'] = $adm->user;
+        $this->m['firmayon'] = $adm->fresh();
+        $sahip = $this->m['sahip'];
+
+        $this->as('firmayon')->get($this->url('hrm', '/kullanicilar'))->assertOk()->assertSee('/kullanicilar/'.$sahip->id.'/panel-rol', false);
+
+        $this->as('firmayon')->put($this->url('hrm', '/kullanicilar/'.$sahip->id.'/panel-rol'), ['role' => 'staff'])->assertRedirect();
+        $this->assertSame('owner', $sahip->fresh()->role);
+        $this->assertSame('Kullanıcı', $sahip->fresh()->panelRoleLabel('hrm'));
+
+        $this->as('firmayon')->put($this->url('hrm', '/kullanicilar/'.$sahip->id.'/panel-rol'), ['role' => 'manager'])->assertRedirect();
+        $this->assertSame('Yönetici', $sahip->fresh()->panelRoleLabel('hrm'));
+    }
 }

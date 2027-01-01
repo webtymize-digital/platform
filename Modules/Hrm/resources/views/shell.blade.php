@@ -131,8 +131,8 @@
     .shell-user .u-role { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .shell.collapsed .shell-user { justify-content: center; padding: 8px 0; border-color: transparent; background: none; }
     .shell.collapsed .shell-user .u-txt { display: none; }
-    .shell-nav .badge { margin-left: auto; padding: 2px 7px; border-radius: 999px; background: #fde8dc; color: var(--accent); font-size: 10.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; line-height: 1.4; }
-    .shell-nav .badge.count { margin-left: -4px; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; font-size: 12px; letter-spacing: 0; text-transform: none; font-style: normal; line-height: 1; }
+    .shell-nav .badge { margin: 0 0 0 auto; padding: 2px 7px; border-radius: 999px; background: #fde8dc; color: var(--accent); font-size: 10.5px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; line-height: 1.4; }
+    .shell-nav .badge.count { margin: 0 0 0 auto; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; font-size: 12px; letter-spacing: 0; text-transform: none; font-style: normal; line-height: 1; }
     .shell-nav .badge.beta { background: #e8e8f6; color: var(--primary); }
     .shell.collapsed .shell-nav .badge { display: none; }
     .shell-toggle { flex: 0 0 32px; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: #5a5a6c; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }

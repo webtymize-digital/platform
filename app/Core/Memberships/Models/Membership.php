@@ -44,6 +44,14 @@ class Membership extends Model
         return $this->status === self::STATUS_ACTIVE;
     }
 
+    /** Ürün panellerinde rolü sabit Yönetici olan hesap mı (config: platform.fixed_admin_emails)? */
+    public function isFixedAdmin(): bool
+    {
+        $email = mb_strtolower((string) $this->user?->email);
+
+        return $email !== '' && in_array($email, (array) config('platform.fixed_admin_emails', []), true);
+    }
+
     /**
      * Ürün panellerinde (hrm., projects.) gösterilen rol: Yönetici ya da Kullanıcı. "Sahip" ve "Üye" panelde görünmez.
      * Ürün adresi dışında firma rolü gösterilir.

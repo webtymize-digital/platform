@@ -417,6 +417,26 @@ class MemberController
     }
 
     /** Panelde görünen rol: firma sahibi/yöneticisi ya da bu ürünün Yöneticisi → manager, diğerleri → staff. */
+    /** Panel rolü seçilebilir mi: sabit yönetici hariç herkes; firma sahibi satırını da firma sahibi/yöneticisi değiştirebilir. */
+    private function canChangePanelRole(Membership $target): bool
+    {
+        if ($target->isFixedAdmin()) {
+            return false;
+        }
+
+        $actor = $this->current->membership();
+
+        if ($target->id === $actor?->id) {
+            return true;
+        }
+
+        if ($target->role === Membership::ROLE_OWNER) {
+            return in_array($actor?->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true);
+        }
+
+        return (bool) $target->can_manage;
+    }
+
     private function panelRole(Membership $m, array $access, string $host): string
     {
         if ($m->role === Membership::ROLE_ADMIN || ($m->role === Membership::ROLE_OWNER && ($access[$host] ?? null) !== ProductAccess::ROLE_STAFF)) {
@@ -439,7 +459,8 @@ class MemberController
         $members->each(function (Membership $m) use ($host, $logins) {
             $m->setAttribute('panel_role', $this->panelRole($m, $m->access, $host));
             $m->setAttribute('is_owner', $m->role === Membership::ROLE_OWNER);
-            $m->setAttribute('can_panel_role', $m->id === $this->current->membership()?->id || ($m->role !== Membership::ROLE_OWNER && $m->can_manage));
+            $m->setAttribute('is_fixed_admin', $m->isFixedAdmin());
+            $m->setAttribute('can_panel_role', $this->canChangePanelRole($m));
             $log = $logins->get($m->user_id);
             $m->setAttribute('login_ip', $log?->ip);
             $m->setAttribute('login_device', $log ? $this->deviceLabel((string) (((array) $log->details)['ua'] ?? '')) : null);
@@ -519,9 +540,17 @@ class MemberController
 
         $target = Membership::with('user')->findOrFail($membership);
         // Kendi panel rolünü de seçebilir (Sahip hariç); başkalarınınkini yönetebilen herkes değiştirebilir
+        abort_if($target->isFixedAdmin(), 403);
         $self = $target->id === $this->current->membership()?->id;
-        $self ? $this->gate($request)->authorize('members.view') : $this->gate($request)->authorize('members.manage', [$target]);
-        abort_if($target->role === Membership::ROLE_OWNER && ! $self, 403);
+        $ownerTarget = $target->role === Membership::ROLE_OWNER && ! $self;
+
+        if ($ownerTarget) {
+            // Firma sahibinin panel rolünü firma sahibi ya da firma yöneticisi değiştirebilir
+            $this->gate($request)->authorize('members.view');
+            abort_unless(in_array($this->current->membership()?->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true), 403);
+        } else {
+            $self ? $this->gate($request)->authorize('members.view') : $this->gate($request)->authorize('members.manage', [$target]);
+        }
 
         $role = $request->validate(['role' => ['required', Rule::in(array_keys(ProductAccess::HRM_LABELS))]], [], ['role' => 'rol'])['role'];
         $this->applyPanelRole($target, $host, $role);
@@ -550,6 +579,11 @@ class MemberController
             'avatar' => ['nullable', 'file', 'max:4096'],
             'remove_avatar' => ['nullable', 'boolean'],
         ], [], ['name' => 'ad soyad', 'email' => 'e-posta', 'role' => 'rol', 'password' => 'şifre', 'avatar' => 'profil resmi']);
+
+        // Sabit yönetici hesabının paneldeki rolü değiştirilemez
+        if ($target->isFixedAdmin()) {
+            $data['role'] = ProductAccess::ROLE_MANAGER;
+        }
 
         $user = $target->user;
         $identityChanged = $data['name'] !== $user->name || $data['email'] !== $user->email || ! empty($data['password']);
