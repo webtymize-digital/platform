@@ -419,4 +419,32 @@ class ProjectsCoreTest extends TestCase
 
         $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id))->assertOk()->assertSee('01.01.2027 13:00')->assertDontSee('01.01.2027 10:00');
     }
+
+    public function test_gorev_kartinda_profil_resmi_varsa_foto_yoksa_bas_harfler_gorunur(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+        $col = $board->columns()->first();
+        ProjectTask::create([
+            'project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $col->id, 'title' => 'Atanmış görev',
+            'priority' => 'normal', 'position' => 1, 'assignee_membership_id' => $this->m['uye']->id,
+        ]);
+        $user = $this->m['uye']->user;
+        $url = $this->url('/projeler/p/'.$project->id.'/pano/'.$board->id);
+
+        $this->as('yonetici')->get($url)->assertOk()->assertDontSee('/profil-resmi/'.$user->id, false)->assertSee('class="kb-av"', false);
+
+        $user->forceFill(['avatar_path' => 'avatars/ornek.png'])->save();
+        $this->as('yonetici')->get($url)->assertOk()->assertSee('/profil-resmi/'.$user->id, false)->assertSee('<img src=', false);
+    }
+
+    public function test_gorev_paneli_boyutu_tarayicida_saklanmaz(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+
+        $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id.'/pano/'.$board->id))->assertOk()->assertDontSee('pjPanelWide', false);
+    }
 }

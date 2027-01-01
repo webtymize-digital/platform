@@ -29,7 +29,7 @@
         .kb-card.dragging { opacity: .4; }
         .kb-card .t { font-size: 14px; font-weight: 600; line-height: 1.35; word-break: break-word; }
         .kb-card .m { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
-        .kb-av { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-left: auto; }
+        .kb-av { width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-left: auto; } .kb-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
         .kb-add { margin-top: 8px; width: 100%; padding: 9px 10px; border: 1px dashed #b9bccd; border-radius: 10px; background: #f8f8fc; font-size: 13px; color: var(--muted); text-align: left; cursor: pointer; font-family: inherit; }
         .kb-add:hover { background: #fff; color: var(--primary); border-color: var(--primary); }
         .kb-menu button.kb-menu-item { display: block; width: 100%; text-align: left; margin-bottom: 10px; }
@@ -104,7 +104,7 @@
                                 @if ($t->due_date)<span class="{{ $t->isOverdue() ? 'pj-pill late' : '' }}">{{ $t->due_date->format('d.m') }}</span>@endif
                                 @if ($subs->count())<span>☑ {{ $subs->whereNotNull('done_at')->count() }}/{{ $subs->count() }}</span>@endif
                                 @if ($t->comments_count)<span>💬 {{ $t->comments_count }}</span>@endif
-                                @if ($t->assignee)<span class="kb-av" title="{{ $t->assignee->user->name }}">{{ collect(preg_split('/\s+/u', $t->assignee->user->name))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}</span>@endif
+                                @if ($t->assignee)@php($avUrl = $t->assignee->user->avatarUrl())<span class="kb-av" title="{{ $t->assignee->user->name }}">@if ($avUrl)<img src="{{ $avUrl }}" alt="{{ $t->assignee->user->name }}" loading="lazy">@else{{ collect(preg_split('/\s+/u', $t->assignee->user->name))->filter()->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode('') }}@endif</span>@endif
                             </div>
                             @if ($t->labels)<div class="m" style="margin-top:6px;">@foreach (array_slice($t->labels, 0, 3) as $l)<span class="pj-pill">{{ $l }}</span>@endforeach</div>@endif
                             @if ($subs->count())<div class="kb-bar"><i style="width: {{ (int) round($subs->whereNotNull('done_at')->count() / $subs->count() * 100) }}%"></i></div>@endif
@@ -167,7 +167,7 @@
                 .catch(function () { location.href = showUrl + id; });
         }
         function close() {
-            panel.classList.remove('open'); back.classList.remove('open');
+            panel.classList.remove('open', 'wide'); back.classList.remove('open');
             if (dirty) { var u = new URL(location.href); u.searchParams.delete('gorev'); location.href = u.toString(); }
             else { var u2 = new URL(location.href); if (u2.searchParams.has('gorev')) { u2.searchParams.delete('gorev'); history.replaceState(null, '', u2.toString()); } }
         }
@@ -186,9 +186,8 @@
             var x = body.querySelector('[data-close]'); if (x) x.addEventListener('click', close);
             var ex = body.querySelector('[data-expand]');
             if (ex) {
-                var setWide = function (on) { panel.classList.toggle('wide', on); ex.textContent = on ? 'Küçült ⤡' : 'Genişlet ⤢'; try { localStorage.setItem('pjPanelWide', on ? '1' : '0'); } catch (e) {} };
-                var was = false; try { was = localStorage.getItem('pjPanelWide') === '1'; } catch (e) {}
-                setWide(was);
+                var setWide = function (on) { panel.classList.toggle('wide', on); ex.textContent = on ? 'Küçült ⤡' : 'Genişlet ⤢'; };
+                setWide(panel.classList.contains('wide')); // kayıt sonrası boyut korunur; kapanınca yan panele döner
                 ex.addEventListener('click', function () { setWide(!panel.classList.contains('wide')); });
             }
         }
