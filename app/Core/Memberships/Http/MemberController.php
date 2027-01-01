@@ -449,7 +449,9 @@ class MemberController
     private function productIndex(string $host, $members, $pending, $gate, Organization $organization): View
     {
         // Her ürün bağımsızdır: yalnızca bu ürüne erişimi olanlar (ve firma yöneticileri) listelenir
-        $members = $members->filter(fn (Membership $m) => in_array($m->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true) || isset($m->access[$host]))->values();
+        // Sabit yönetici (Gökhan Sürmeli) listenin en üstünde; diğerleri mevcut sırada
+        $members = $members->filter(fn (Membership $m) => in_array($m->role, [Membership::ROLE_OWNER, Membership::ROLE_ADMIN], true) || isset($m->access[$host]))
+            ->sortBy(fn (Membership $m) => $m->isFixedAdmin() ? 0 : 1)->values();
 
         $logins = \App\Core\Audit\Models\AuditLog::where('action', 'auth.login')->where('actor_type', 'user')
             ->whereIn('actor_id', $members->pluck('user_id'))

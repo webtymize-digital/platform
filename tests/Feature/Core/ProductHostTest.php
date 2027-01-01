@@ -399,6 +399,7 @@ class ProductHostTest extends TestCase
             $page->assertDontSee('/kullanicilar/'.$fixed->id.'/panel-rol', false);
             $page->assertSee('/kullanicilar/'.$normal->id.'/panel-rol', false);
             $page->assertSee('/kullanicilar/'.$this->m['sahip']->id.'/panel-rol', false);
+            $page->assertSeeInOrder(['Sabit Yonetici', 'Sahip Kişi']);
         }
 
         $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$fixed->id.'/panel-rol'), ['role' => 'staff'])->assertForbidden();
