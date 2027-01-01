@@ -403,6 +403,8 @@ class ProductHostTest extends TestCase
         }
 
         $this->as('sahip')->put($this->url('hrm', '/kullanicilar/'.$fixed->id.'/panel-rol'), ['role' => 'staff'])->assertForbidden();
+        $this->as('sahip')->post($this->url('hrm', '/kullanicilar/'.$fixed->id.'/durum'))->assertForbidden();
+        $this->as('sahip')->delete($this->url('hrm', '/kullanicilar/'.$fixed->id))->assertForbidden();
         $this->assertSame('admin', $fixed->fresh()->role);
     }
 

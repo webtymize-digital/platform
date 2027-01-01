@@ -163,6 +163,7 @@ class MemberController
         $target = Membership::findOrFail($membership);
 
         $this->gate($request)->authorize('members.toggleStatus', [$target]);
+        abort_if($target->isFixedAdmin(), 403);
 
         DB::transaction(function () use ($target) {
             $organization = $this->lockOrganization();
@@ -351,6 +352,7 @@ class MemberController
     {
         $target = Membership::with('user')->findOrFail($membership);
         $this->gate($request)->authorize('members.delete', [$target]);
+        abort_if($target->isFixedAdmin(), 403);
 
         $name = $target->user->name;
         $userId = $target->user_id;
@@ -463,6 +465,10 @@ class MemberController
             $m->setAttribute('is_owner', $m->role === Membership::ROLE_OWNER);
             $m->setAttribute('is_fixed_admin', $m->isFixedAdmin());
             $m->setAttribute('can_panel_role', $this->canChangePanelRole($m));
+            if ($m->isFixedAdmin()) {
+                $m->setAttribute('can_toggle', false);
+                $m->setAttribute('can_delete', false);
+            }
             $log = $logins->get($m->user_id);
             $m->setAttribute('login_ip', $log?->ip);
             $m->setAttribute('login_device', $log ? $this->deviceLabel((string) (((array) $log->details)['ua'] ?? '')) : null);
