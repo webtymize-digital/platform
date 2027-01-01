@@ -70,7 +70,7 @@
 <h3 style="margin:24px 0 8px;">Yorumlar</h3>
 @forelse ($task->comments as $c)
     <div style="background:#f6f6fb;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
-        <div style="display:flex;gap:8px;font-size:13px;"><b>{{ $c->author?->user?->name ?? $c->legacy_author ?? 'Kanboard' }}</b><span class="muted">{{ $c->created_at?->format('d.m.Y H:i') }}</span>
+        <div style="display:flex;gap:8px;font-size:13px;"><b>{{ $c->author?->user?->name ?? $c->legacy_author ?? 'Kanboard' }}</b><span class="muted">{{ $c->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</span>
             @if ($c->membership_id === $myId || $canManage)
                 <form method="POST" action="{{ route('projects.comments.destroy', $c->id) }}" style="margin:0 0 0 auto;" data-confirm="Yorum silinsin mi?">@csrf @method('DELETE')<button class="btn danger small" type="submit">Sil</button></form>
             @endif
@@ -89,7 +89,7 @@
 
 <h3 style="margin:24px 0 8px;">Geçmiş</h3>
 <ul class="pj-feed">
-    @forelse ($activities as $a)<li>{{ $a->actor_name ?? 'Sistem' }} · {{ $a->summary }}<small>{{ $a->created_at?->format('d.m.Y H:i') }}</small></li>@empty<li class="muted">Kayıt yok.</li>@endforelse
+    @forelse ($activities as $a)<li>{{ $a->actor_name ?? 'Sistem' }} · {{ $a->summary }}<small>{{ $a->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</small></li>@empty<li class="muted">Kayıt yok.</li>@endforelse
 </ul>
 
 @if ($canWork)

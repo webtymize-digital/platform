@@ -69,7 +69,7 @@
             <h2>Proje ilerlemesi</h2>
             @forelse ($progress as $p)
                 @php $pct = $p->total_count ? (int) round($p->done_count / $p->total_count * 100) : 0; @endphp
-                <a href="{{ route('projects.projects.show', $p->id) }}" style="display:block;text-decoration:none;color:inherit;padding:8px 0;">
+                <a href="{{ route('projects.projects.open', $p->id) }}" style="display:block;text-decoration:none;color:inherit;padding:8px 0;">
                     <div style="display:flex;justify-content:space-between;font-size:14px;"><b>{{ $p->name }}</b><span class="muted">{{ $p->done_count }} / {{ $p->total_count }} · %{{ $pct }}</span></div>
                     <div style="height:8px;background:#ececf2;border-radius:99px;margin-top:5px;"><div style="height:8px;width:{{ $pct }}%;background:{{ $p->color }};border-radius:99px;"></div></div>
                 </a>
@@ -87,7 +87,7 @@
             @else
                 <div class="pj-grid">
                     @foreach ($projects as $p)
-                        <a class="pj-card" style="--pc: {{ $p->color }}" href="{{ route('projects.projects.show', $p->id) }}">
+                        <a class="pj-card" style="--pc: {{ $p->color }}" href="{{ route('projects.projects.open', $p->id) }}">
                             <h3>{{ $p->name }}</h3>
                             <div class="pj-meta"><span class="pj-pill">{{ $p->statusLabel() }}</span></div>
                         </a>
@@ -101,7 +101,7 @@
         <div class="card">
             <h2>Son Hareketler</h2>
             @forelse ($activities as $a)
-                <ul class="pj-feed"><li>{{ $a->actor_name ?? 'Sistem' }} · {{ $a->summary }}<small>{{ $a->created_at?->format('d.m.Y H:i') }}</small></li></ul>
+                <ul class="pj-feed"><li>{{ $a->actor_name ?? 'Sistem' }} · {{ $a->summary }}<small>{{ $a->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</small></li></ul>
             @empty
                 <div class="pj-empty">Henüz hareket yok.</div>
             @endforelse

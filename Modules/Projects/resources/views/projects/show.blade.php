@@ -39,7 +39,7 @@
     <div class="card">
         <h2>Son Hareketler</h2>
         <ul class="pj-feed">
-            @forelse ($activities as $a)<li>{{ $a->actor_name ?? 'Sistem' }} · {{ $a->summary }}<small>{{ $a->created_at?->format('d.m.Y H:i') }}</small></li>@empty<li class="muted">Henüz hareket yok.</li>@endforelse
+            @forelse ($activities as $a)<li>{{ $a->actor_name ?? 'Sistem' }} · {{ $a->summary }}<small>{{ $a->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</small></li>@empty<li class="muted">Henüz hareket yok.</li>@endforelse
         </ul>
     </div>
 @endsection

@@ -396,4 +396,27 @@ class ProjectsCoreTest extends TestCase
             ->assertOk()->assertDontSee('Tahmini süre')->assertDontSee('estimate_hours');
         $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id.'/pano/'.$board->id))->assertOk()->assertSee('Eski kapalı görev')->assertDontSee('line-through');
     }
+
+    public function test_proje_kartina_tiklayinca_dogrudan_pano_acilir(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+
+        $this->as('yonetici')->get($this->url('/projeler/p'))->assertOk()->assertSee('/projeler/p/'.$project->id.'/ac', false);
+        $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id.'/ac'))->assertRedirect($this->url('/projeler/p/'.$project->id.'/pano/'.$board->id));
+        $this->as('disarida')->get($this->url('/projeler/p/'.$project->id.'/ac'))->assertNotFound();
+
+        $board->delete();
+        $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id.'/ac'))->assertRedirect($this->url('/projeler/p/'.$project->id));
+    }
+
+    public function test_hareketler_turkiye_saatiyle_gorunur(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        ProjectActivity::where('project_id', $project->id)->update(['created_at' => '2027-01-01 10:00:00']);
+
+        $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id))->assertOk()->assertSee('01.01.2027 13:00')->assertDontSee('01.01.2027 10:00');
+    }
 }

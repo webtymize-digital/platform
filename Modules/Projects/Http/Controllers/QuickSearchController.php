@@ -33,7 +33,7 @@ class QuickSearchController
 
         $projects = $this->access->visibleProjects()->where('name', $op, $like)->orderBy('name')->limit(5)->get(['id', 'name']);
         foreach ($projects as $p) {
-            $out[] = ['group' => 'Proje', 'label' => $p->name, 'sub' => '', 'url' => route('projects.projects.show', $p->id)];
+            $out[] = ['group' => 'Proje', 'label' => $p->name, 'sub' => '', 'url' => route('projects.projects.open', $p->id)];
         }
 
         $projectIds = $this->access->visibleProjects()->pluck('id');

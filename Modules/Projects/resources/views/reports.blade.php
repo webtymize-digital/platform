@@ -64,7 +64,7 @@
     <div class="card">
         <h2>Proje ilerlemesi</h2>
         @forelse ($progress as $r)
-            <a href="{{ route('projects.projects.show', $r['project']->id) }}" style="display:block;text-decoration:none;color:inherit;padding:8px 0;">
+            <a href="{{ route('projects.projects.open', $r['project']->id) }}" style="display:block;text-decoration:none;color:inherit;padding:8px 0;">
                 <div style="display:flex;justify-content:space-between;font-size:14px;"><b>{{ $r['project']->name }}</b><span class="muted">{{ $r['done'] }} / {{ $r['total'] }} · %{{ $r['pct'] }}</span></div>
                 <div class="rp-bar" style="margin-top:5px;"><i style="width:{{ $r['pct'] }}%;background:{{ $r['project']->color }}"></i></div>
             </a>

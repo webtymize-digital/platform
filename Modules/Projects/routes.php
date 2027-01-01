@@ -39,6 +39,7 @@ Route::prefix('p')->group(function () {
 
     Route::prefix('{project}')->whereNumber('project')->group(function () {
         Route::get('/', [ProjectController::class, 'show'])->name('projects.show');
+        Route::get('/ac', [ProjectController::class, 'open'])->name('projects.open');
         Route::get('/duzenle', [ProjectController::class, 'edit'])->name('projects.edit');
         Route::put('/', [ProjectController::class, 'update'])->name('projects.update');
         Route::post('/arsivle', [ProjectController::class, 'archive'])->name('projects.archive');

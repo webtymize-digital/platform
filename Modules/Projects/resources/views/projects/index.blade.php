@@ -33,7 +33,7 @@
             @foreach ($projects as $p)
                 @php($c = $counts[$p->id] ?? null)
                 @php($pct = $c && $c->total ? (int) round($c->done / $c->total * 100) : 0)
-                <a class="pj-card" style="--pc: {{ $p->color }}" href="{{ route('projects.projects.show', $p->id) }}">
+                <a class="pj-card" style="--pc: {{ $p->color }}" href="{{ route('projects.projects.open', $p->id) }}">
                     <h3>{{ $p->name }}</h3>
                     <div class="muted" style="font-size:13px;">{{ $p->manager?->user?->name ? 'Yönetici: '.$p->manager->user->name : 'Yönetici atanmadı' }}</div>
                     <div class="pj-meta"><span class="pj-pill">{{ $p->statusLabel() }}</span>@if ($p->end_date)<span>Bitiş {{ $p->end_date->format('d.m.Y') }}</span>@endif</div>

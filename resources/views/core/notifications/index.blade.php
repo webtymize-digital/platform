@@ -19,7 +19,7 @@
                style="display: block; padding: 14px 22px; text-decoration: none; color: inherit; border-bottom: 1px solid var(--line); {{ $n->read_at ? '' : 'background: rgba(242,98,40,.06);' }}">
                 <div style="display: flex; justify-content: space-between; gap: 12px;">
                     <strong style="color: var(--primary);">@unless ($n->read_at)<span style="color: var(--accent);">● </span>@endunless{{ $n->data['title'] ?? 'Bildirim' }}</strong>
-                    <span class="muted" style="font-size: 13px; white-space: nowrap;">{{ $n->created_at->format('d.m.Y H:i') }}</span>
+                    <span class="muted" style="font-size: 13px; white-space: nowrap;">{{ $n->created_at->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</span>
                 </div>
                 <div class="muted" style="margin-top: 4px; font-size: 14px;">{{ $n->data['body'] ?? '' }}</div>
             </a>

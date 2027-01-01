@@ -72,6 +72,17 @@ class ProjectController
         return redirect()->route('projects.projects.show', $project->id)->with('status', 'Proje oluşturuldu.');
     }
 
+    /** Proje kartına tıklayınca doğrudan varsayılan panoyu açar; panosu yoksa proje özetine düşer. */
+    public function open(int $project): RedirectResponse
+    {
+        $project = $this->loadProject($project);
+        $board = $project->boards()->where('is_default', true)->first() ?? $project->boards()->first();
+
+        return $board
+            ? redirect()->route('projects.boards.show', [$project->id, $board->id])
+            : redirect()->route('projects.projects.show', $project->id);
+    }
+
     public function show(int $project): View
     {
         $project = $this->loadProject($project);
