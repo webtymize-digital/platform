@@ -17,6 +17,8 @@
             <div class="cr-grid2">
                 <label>Durum<select name="status">@foreach (\Modules\Crm\Models\Task::STATUSES as $k => $l)<option value="{{ $k }}" @selected(old('status', $task->status) === $k)>{{ $l }}</option>@endforeach</select></label>
                 <label>Sorumlu<select name="owner_membership_id">@foreach ($owners as $m)<option value="{{ $m->id }}" @selected((int) old('owner_membership_id', $task->owner_membership_id) === $m->id)>{{ $m->user->name }}</option>@endforeach</select></label>
+                <label>Öncelik<select name="priority">@foreach (\Modules\Crm\Models\Task::PRIORITIES as $k => $l)<option value="{{ $k }}" @selected(old('priority', $task->priority ?: 'normal') === $k)>{{ $l }}</option>@endforeach</select></label>
+                <label>Başlangıç tarihi ve saati<input type="datetime-local" name="start_at" value="{{ old('start_at', $dt($task->start_at)) }}"></label>
                 <label>Bitiş tarihi ve saati<input type="datetime-local" name="due_at" value="{{ old('due_at', $dt($task->due_at)) }}"></label>
                 <label>Hatırlatma zamanı<input type="datetime-local" name="remind_at" value="{{ old('remind_at', $dt($task->remind_at)) }}"></label>
             </div>

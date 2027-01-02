@@ -15,7 +15,10 @@ use Modules\Crm\Models\Opportunity;
 use Modules\Crm\Models\Pipeline;
 use Modules\Crm\Models\Stage;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Notifier;
 use Modules\Crm\Support\CrmDefaults;
+use Modules\Crm\Support\FieldRules;
+use Modules\Crm\Models\CrmOption;
 
 class OpportunityController
 {
@@ -43,6 +46,7 @@ class OpportunityController
             ->when($request->filled('sorumlu') && $this->access->isAdmin(), fn ($x) => $x->where('owner_membership_id', (int) $request->query('sorumlu')))
             ->when(! $board && $request->filled('asama'), fn ($x) => $x->where('stage_id', (int) $request->query('asama')))
             ->orderByDesc('id');
+        $this->commonFilters($query, $request, false); // fırsatlarda etiket yok
 
         $data = [
             'pipelines' => $pipelines, 'pipeline' => $pipeline, 'q' => $q, 'archived' => $archived, 'board' => $board,
@@ -93,6 +97,7 @@ class OpportunityController
             'closed_at' => $stage->isClosed() ? now() : null,
         ]);
         $this->audit->tenant('crm.opportunity.created', "Fırsat oluşturuldu: {$opp->name}", $opp);
+        app(Notifier::class)->recordAssigned('opportunity', $opp, $opp->owner_membership_id, $this->access->membershipId());
 
         return redirect()->route('crm.opportunities.show', $opp->id)->with('status', 'Fırsat oluşturuldu.');
     }
@@ -123,13 +128,21 @@ class OpportunityController
         $opp = $this->find($opportunity, true);
         [$data, $stage] = $this->validated($request);
 
+        $prevOwner = $opp->owner_membership_id;
+        $prevStage = $opp->stage_id;
         $opp->update($data + [
-            'company_id' => $this->visibleCompanyId($request),
-            'contact_id' => $this->visibleContactId($request),
+            'company_id' => $request->has('company_id') ? $this->visibleCompanyId($request) : $opp->company_id,
+            'contact_id' => $request->has('contact_id') ? $this->visibleContactId($request) : $opp->contact_id,
             'owner_membership_id' => $this->ownerId($request, $this->access, $opp->owner_membership_id),
             'closed_at' => $stage->isClosed() ? ($opp->closed_at ?? now()) : null,
         ]);
         $this->audit->tenant('crm.opportunity.updated', "Fırsat güncellendi: {$opp->name}", $opp);
+        if ($opp->stage_id !== $prevStage) {
+            app(Notifier::class)->recordChanged('opportunity', $opp, $opp->owner_membership_id, $this->access->membershipId(), 'aşama: '.$stage->name);
+        }
+        if ($opp->owner_membership_id !== $prevOwner) {
+            app(Notifier::class)->recordAssigned('opportunity', $opp, $opp->owner_membership_id, $this->access->membershipId());
+        }
 
         return redirect()->route('crm.opportunities.show', $opp->id)->with('status', 'Fırsat güncellendi.');
     }
@@ -141,8 +154,12 @@ class OpportunityController
         $stage = Stage::where('pipeline_id', $opp->pipeline_id)->whereKey((int) $request->input('stage_id'))->first();
         abort_if($stage === null, 422, 'Geçersiz aşama.');
 
+        $moved = (int) $opp->stage_id !== $stage->id;
         $opp->update(['stage_id' => $stage->id, 'closed_at' => $stage->isClosed() ? ($opp->closed_at ?? now()) : null]);
         $this->audit->tenant('crm.opportunity.moved', "Fırsat taşındı: {$opp->name} → {$stage->name}", $opp);
+        if ($moved) {
+            app(Notifier::class)->recordChanged('opportunity', $opp, $opp->owner_membership_id, $this->access->membershipId(), 'aşama: '.$stage->name);
+        }
 
         return $request->expectsJson() || $request->ajax()
             ? response()->json(['ok' => true, 'stage' => $stage->name])
@@ -200,6 +217,7 @@ class OpportunityController
             'contacts' => $this->access->scope(Contact::query())->whereNull('archived_at')->orderBy('first_name')->get(),
             'owners' => $this->access->isAdmin() ? $this->access->assignableMemberships() : collect(),
             'currencies' => self::CURRENCIES,
+            'sources' => CrmOption::where('type', CrmOption::TYPE_LEAD_SOURCE)->where('is_active', true)->orderBy('position')->get(),
         ];
     }
 
@@ -213,11 +231,22 @@ class OpportunityController
             'amount' => ['nullable', 'numeric', 'min:0', 'max:999999999999'],
             'currency' => ['required', 'in:'.implode(',', array_keys(self::CURRENCIES))],
             'expected_close_date' => ['nullable', 'date'],
+            'probability' => ['nullable', 'integer', 'min:0', 'max:100'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
+        app(FieldRules::class)->enforce('opportunity', $request);
         $stage = Stage::where('pipeline_id', (int) $data['pipeline_id'])->whereKey((int) $data['stage_id'])->first();
         abort_if($stage === null, 422, 'Geçersiz satış hattı ya da aşama.');
-        $data['amount'] = $data['amount'] === null || $data['amount'] === '' ? null : $data['amount'];
+        $data['source_id'] = $this->optionId($request, 'source_id', CrmOption::TYPE_LEAD_SOURCE);
+        if (array_key_exists('probability', $data)) {
+            $data['probability'] = ($data['probability'] ?? '') === '' ? null : (int) $data['probability'];
+        }
+        if (! $request->has('source_id')) {
+            unset($data['source_id']);
+        }
+        if (array_key_exists('amount', $data)) {
+            $data['amount'] = $data['amount'] === null || $data['amount'] === '' ? null : $data['amount'];
+        }
 
         return [$data, $stage];
     }

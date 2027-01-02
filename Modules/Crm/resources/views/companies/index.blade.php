@@ -18,6 +18,7 @@
         @endif
         <select name="sirala" onchange="this.form.submit()">@foreach ($sorts as $k => $l)<option value="{{ $k }}" @selected(request('sirala', 'name') === $k)>{{ $l }}</option>@endforeach</select>
         <select name="arsiv" onchange="this.form.submit()"><option value="0" @selected(! $archived)>Aktif</option><option value="1" @selected($archived)>Arşiv</option></select>
+        @include('crm::partials.common-filters')
         <button class="btn ghost small" type="submit">Ara</button>
     </form>
 

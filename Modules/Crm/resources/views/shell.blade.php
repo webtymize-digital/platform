@@ -32,6 +32,7 @@
         'potansiyel' => '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
         'firsat' => '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
         'kisiler' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'raporlar' => '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
         'pano' => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
     ];
 
@@ -48,8 +49,9 @@
         $sItem('Aktiviteler', route('crm.activities.index'), 'takvim', request()->routeIs('crm.activities.*')),
     ];
     if ($canMembers) {
+        $sMenu['Yönetim'][] = $sItem('Raporlar', route('crm.reports.index'), 'raporlar', request()->routeIs('crm.reports.*'));
         $sMenu['Yönetim'][] = $sItem('Kullanıcılar', route('members.index'), 'kullanicilar', request()->routeIs('members.*'));
-        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('crm.settings.index'), 'ayarlar', request()->routeIs('crm.settings.*') || request()->routeIs('crm.pipelines.*') || request()->routeIs('crm.templates.*') || request()->routeIs('settings.*'));
+        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('crm.settings.index'), 'ayarlar', request()->routeIs('crm.settings.*') || request()->routeIs('crm.pipelines.*') || request()->routeIs('crm.templates.*') || request()->routeIs('crm.fields.*') || request()->routeIs('crm.labels.*') || request()->routeIs('settings.*'));
         $sMenu['Yönetim'][] = $sItem('İşlem Kayıtları', route('audit.index'), 'kayitlar', request()->routeIs('audit.*'));
     }
     $sMenu['Ürün'][] = $sItem('Bildirim Tercihleri', route('crm.preferences.edit'), 'bell', request()->routeIs('crm.preferences.*'));

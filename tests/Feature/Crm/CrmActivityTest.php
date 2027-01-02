@@ -329,7 +329,7 @@ class CrmActivityTest extends TestCase
 
     public function test_ana_sayfa_gorevlerimi_gosterir_ve_arama_gorev_bulur(): void
     {
-        $this->task('Benim gorevim', 'uye');
+        $this->task('Benim gorevim', 'uye', null, ['due_at' => now()->addDays(2)]);
         $this->task('Baskasinin gorevi', 'sahip', null, ['title' => 'Benim gizli']);
 
         $this->as('uye')->get($this->url('/crm'))->assertOk()->assertSee('Açık görevlerim')->assertSee('Benim gorevim');

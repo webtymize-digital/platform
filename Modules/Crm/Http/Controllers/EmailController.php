@@ -10,6 +10,7 @@ use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Mail;
 use Modules\Crm\Models\Activity;
 use Modules\Crm\Models\EmailTemplate;
+use Modules\Crm\Models\UserPreference;
 use Modules\Crm\Support\CrmAccess;
 use Modules\Crm\Support\Related;
 
@@ -45,24 +46,41 @@ class EmailController
         $subject = $this->fill($v['subject'], $vars);
         $body = $this->fill($v['body'], $vars);
 
+        $prefs = UserPreference::forMembership((int) $this->access->membershipId());
+        $fromAddress = config('mail.from.address');
+        $mailer = Mail::mailer();
+        if ($prefs->hasSmtp()) {
+            // Kullanıcının kendi SMTP hesabı: yalnızca bu gönderim için kurulan geçici bir gönderici
+            config(['mail.mailers.crm_user' => [
+                'transport' => 'smtp', 'host' => $prefs->smtp_host, 'port' => $prefs->smtp_port ?: 587,
+                'encryption' => $prefs->smtp_encryption === 'ssl' ? 'ssl' : ($prefs->smtp_encryption === 'tls' ? 'tls' : null),
+                'username' => $prefs->smtp_username, 'password' => $prefs->smtp_password, 'timeout' => 15,
+            ]]);
+            Mail::purge('crm_user');
+            $mailer = Mail::mailer('crm_user');
+            $fromAddress = $prefs->smtp_from ?: ($prefs->smtp_username ?: $fromAddress);
+        }
+
         try {
-            Mail::raw($body, function (Message $m) use ($v, $subject, $user, $organization) {
+            $mailer->raw($body, function (Message $m) use ($v, $subject, $user, $organization, $fromAddress) {
                 $m->to($v['to'])->subject($subject)->replyTo($user->email, $user->name)
-                    ->from(config('mail.from.address'), $user->name.' · '.$organization->name);
+                    ->from($fromAddress, $user->name.' · '.$organization->name);
             });
+            $status = 'sent';
         } catch (\Throwable $e) {
             report($e);
-
-            return redirect($back)->withInput()->with('error', 'E-posta gönderilemedi. Adresi kontrol edip tekrar deneyin; sorun sürerse yöneticiye bildirin.');
+            $status = 'failed';
         }
 
         $activity = Activity::create([
-            'type' => 'email', 'subject' => $subject, 'body' => $body, 'occurred_at' => now(), 'to_email' => $v['to'],
+            'type' => 'email', 'subject' => $subject, 'body' => $body, 'occurred_at' => now(), 'to_email' => $v['to'], 'status' => $status,
             'related_type' => $v['related_type'], 'related_id' => $rel->id, 'created_by_membership_id' => $this->access->membershipId(),
         ]);
-        $this->audit->tenant('crm.email.sent', "E-posta gönderildi: {$subject}", $activity);
+        $this->audit->tenant($status === 'sent' ? 'crm.email.sent' : 'crm.email.failed', ($status === 'sent' ? 'E-posta gönderildi: ' : 'E-posta gönderilemedi: ').$subject, $activity);
 
-        return redirect($back)->with('status', 'E-posta gönderildi ve kayda işlendi.');
+        return $status === 'sent'
+            ? redirect($back)->with('status', 'E-posta gönderildi ve kayda işlendi.')
+            : redirect($back)->with('error', 'E-posta gönderilemedi. Adresi ve e-posta hesabı ayarlarınızı kontrol edin; başarısız deneme kayda işlendi.');
     }
 
     /** Şablonlardaki yer tutucular. */

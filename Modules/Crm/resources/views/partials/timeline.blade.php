@@ -66,6 +66,7 @@
     <div style="padding:9px 0;border-bottom:1px solid #f0f0f5;">
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="cr-pill">{{ $a->typeLabel() }}</span>
+            @if ($a->type === 'email' && $a->status === 'failed')<span class="cr-pill" style="background:#fbe7e5;color:var(--danger);">Gönderilemedi</span>@elseif ($a->type === 'email' && $a->status === 'sent')<span class="cr-pill">Gönderildi</span>@endif
             <strong style="font-size:14px;">{{ $a->subject }}</strong>
             <span class="muted" style="font-size:12px;">{{ $a->occurred_at->timezone('Europe/Istanbul')->format('d.m.Y H:i') }} · {{ $a->author?->user?->name }}@if ($a->to_email) · {{ $a->to_email }}@endif</span>
             @if ($isAdminTl || ($canAct && (int) $a->created_by_membership_id === (int) $myId))

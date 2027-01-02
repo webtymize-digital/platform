@@ -4,6 +4,9 @@
     <dt>E-posta</dt><dd>{{ $lead->email ?: '—' }}</dd>
     <dt>Telefon</dt><dd>{{ $lead->phone ?: '—' }}</dd>
     <dt>Kaynak</dt><dd>{{ $lead->source?->name ?: '—' }}</dd>
+    <dt>İlgilenilen</dt><dd>{{ $lead->interest ?: '—' }}</dd>
+    <dt>Son iletişim</dt><dd>{{ $lead->last_contact_on?->format('d.m.Y') ?: '—' }}</dd>
+    <dt>Sonraki takip</dt><dd @if ($lead->next_follow_up_on && $lead->next_follow_up_on->isPast() && ! $lead->isConverted()) style="color:var(--danger);font-weight:600;" @endif>{{ $lead->next_follow_up_on?->format('d.m.Y') ?: '—' }}</dd>
     <dt>Sorumlu</dt><dd>{{ $lead->owner?->user?->name ?: '—' }}</dd>
     <dt>Etiketler</dt><dd>@forelse ($lead->labels ?? [] as $l)<span class="cr-pill">{{ $l }}</span>@empty — @endforelse</dd>
     <dt>Notlar</dt><dd style="white-space:pre-line;">{{ $lead->notes ?: '—' }}</dd>

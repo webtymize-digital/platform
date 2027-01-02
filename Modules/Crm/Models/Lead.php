@@ -18,7 +18,7 @@ class Lead extends Model
 
     protected function casts(): array
     {
-        return ['labels' => 'array', 'converted_at' => 'datetime', 'archived_at' => 'datetime'];
+        return ['labels' => 'array', 'converted_at' => 'datetime', 'archived_at' => 'datetime', 'last_contact_on' => 'date', 'next_follow_up_on' => 'date'];
     }
 
     public function source(): BelongsTo

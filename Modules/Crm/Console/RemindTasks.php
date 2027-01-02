@@ -25,6 +25,16 @@ class RemindTasks extends Command
         $sent = 0;
 
         $runner->forEachActive(function () use ($notifier, &$sent) {
+            // Bitiş tarihi geçen görevler (her görev için bir kez)
+            Task::whereNotNull('due_at')->whereNull('overdue_notified_at')->where('due_at', '<', now())
+                ->where('status', '!=', 'done')->whereNotNull('owner_membership_id')
+                ->orderBy('id')->limit(500)->get()
+                ->each(function (Task $task) use ($notifier, &$sent) {
+                    $notifier->overdue($task);
+                    $task->forceFill(['overdue_notified_at' => now()])->save();
+                    $sent++;
+                });
+
             Task::whereNotNull('remind_at')->whereNull('reminded_at')->where('remind_at', '<=', now())
                 ->where('status', '!=', 'done')->whereNotNull('owner_membership_id')
                 ->orderBy('id')->limit(500)->get()

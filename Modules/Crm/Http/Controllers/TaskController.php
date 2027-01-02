@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Modules\Crm\Http\Controllers\Concerns\PreparesRecords;
+use Modules\Crm\Models\Activity;
 use Modules\Crm\Models\Task;
 use Modules\Crm\Support\CrmAccess;
 use Modules\Crm\Support\Notifier;
@@ -31,6 +32,7 @@ class TaskController
             ->when($durum === 'acik', fn ($x) => $x->where('status', '!=', 'done'))
             ->when(isset(Task::STATUSES[$durum]), fn ($x) => $x->where('status', $durum))
             ->when($durum === 'gecikmis', fn ($x) => $x->where('status', '!=', 'done')->whereNotNull('due_at')->where('due_at', '<', now()))
+            ->when(isset(Task::PRIORITIES[(string) $request->query('oncelik')]), fn ($x) => $x->where('priority', $request->query('oncelik')))
             ->when($request->query('benim') === '1', fn ($x) => $x->where('owner_membership_id', $this->access->membershipId()))
             ->when($request->filled('sorumlu') && $this->access->isAdmin(), fn ($x) => $x->where('owner_membership_id', (int) $request->query('sorumlu')))
             ->orderByRaw('case when status = ? then 1 else 0 end', ['done'])
@@ -49,7 +51,7 @@ class TaskController
     public function create(Request $request): View
     {
         abort_unless($this->access->canWrite(), 403);
-        $task = new Task(['status' => 'assigned', 'owner_membership_id' => $this->access->membershipId()]);
+        $task = new Task(['status' => 'assigned', 'priority' => 'normal', 'owner_membership_id' => $this->access->membershipId()]);
         $rel = Related::find($request->query('tur'), $request->query('kayit'), $this->access);
         if ($rel) {
             $task->related_type = $request->query('tur');
@@ -65,6 +67,9 @@ class TaskController
         $data = $this->validated($request);
 
         $task = Task::create($data + ['created_by_membership_id' => $this->access->membershipId(), 'completed_at' => $data['status'] === 'done' ? now() : null]);
+        if ($task->isDone()) {
+            $this->logCompletion($task);
+        }
         $this->audit->tenant('crm.task.created', "Görev oluşturuldu: {$task->title}", $task);
         $this->notifier->assigned($task, $this->access->membershipId());
 
@@ -97,8 +102,15 @@ class TaskController
         if (($data['remind_at']?->getTimestamp()) !== ($task->remind_at?->getTimestamp())) {
             $data['reminded_at'] = null;
         }
+        $wasDone = $task->isDone();
         $data['completed_at'] = $data['status'] === 'done' ? ($task->completed_at ?? now()) : null;
+        if ($task->due_at?->getTimestamp() !== $data['due_at']?->getTimestamp()) {
+            $data['overdue_notified_at'] = null;
+        }
         $task->update($data);
+        if (! $wasDone && $task->isDone()) {
+            $this->logCompletion($task);
+        }
         $this->audit->tenant('crm.task.updated', "Görev güncellendi: {$task->title}", $task);
         if ($task->owner_membership_id !== $previousOwner) {
             $this->notifier->assigned($task, $this->access->membershipId());
@@ -114,7 +126,11 @@ class TaskController
         $status = (string) $request->input('status');
         abort_unless(isset(Task::STATUSES[$status]), 422, 'Geçersiz durum.');
 
+        $wasDone = $task->isDone();
         $task->update(['status' => $status, 'completed_at' => $status === 'done' ? ($task->completed_at ?? now()) : null]);
+        if (! $wasDone && $task->isDone()) {
+            $this->logCompletion($task);
+        }
         $this->audit->tenant('crm.task.status', "Görev durumu değişti: {$task->title} → ".Task::STATUSES[$status], $task);
 
         return back()->with('status', 'Görev durumu güncellendi.');
@@ -128,6 +144,19 @@ class TaskController
         $task->delete();
 
         return redirect()->route('crm.tasks.index')->with('status', 'Görev silindi.');
+    }
+
+    /** Tamamlanan görev, bağlı kaydın aktivite geçmişine not olarak düşer. */
+    private function logCompletion(Task $task): void
+    {
+        if (! $task->related_type || ! $task->related_id) {
+            return;
+        }
+        Activity::create([
+            'type' => 'note', 'subject' => 'Görev tamamlandı: '.$task->title, 'occurred_at' => now(),
+            'related_type' => $task->related_type, 'related_id' => $task->related_id,
+            'created_by_membership_id' => $this->access->membershipId(),
+        ]);
     }
 
     private function find(int $id, bool $forEdit = false): Task
@@ -156,6 +185,8 @@ class TaskController
             'title' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:5000'],
             'status' => ['required', 'in:'.implode(',', array_keys(Task::STATUSES))],
+            'priority' => ['nullable', 'in:'.implode(',', array_keys(Task::PRIORITIES))],
+            'start_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'due_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'remind_at' => ['nullable', 'date_format:Y-m-d\TH:i'],
             'related_type' => ['nullable', 'string', 'max:20'],
@@ -188,6 +219,8 @@ class TaskController
             'title' => $v['title'],
             'description' => $v['description'] ?? null,
             'status' => $v['status'],
+            'priority' => $v['priority'] ?? 'normal',
+            'start_at' => $this->local($v['start_at'] ?? null),
             'due_at' => $this->local($v['due_at'] ?? null),
             'remind_at' => $this->local($v['remind_at'] ?? null),
             'related_type' => $relatedId ? $type : null,

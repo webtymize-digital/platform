@@ -4,6 +4,7 @@ namespace Modules\Crm\Support;
 
 use App\Core\Memberships\Models\Membership;
 use App\Core\Tenancy\CurrentOrganization;
+use Illuminate\Database\Eloquent\Model;
 use Modules\Crm\Models\Task;
 use Modules\Crm\Models\UserPreference;
 use Modules\Crm\Notifications\CrmNotification;
@@ -35,6 +36,41 @@ class Notifier
         $when = $task->due_at ? ' Bitiş: '.$task->due_at->timezone('Europe/Istanbul')->format('d.m.Y H:i').'.' : '';
         $this->send($task->owner_membership_id, null, 'notify_task_reminder',
             'CRM görev hatırlatması', "“{$task->title}” görevi için hatırlatma.".$when, '/crm/gorevler/'.$task->id);
+    }
+
+    /** Göreve ait bitiş tarihi geçti (komuttan). */
+    public function overdue(Task $task): void
+    {
+        if (! $task->owner_membership_id) {
+            return;
+        }
+        $this->send($task->owner_membership_id, null, 'notify_task_overdue',
+            'CRM görevi gecikti', "“{$task->title}” görevinin bitiş tarihi geçti.", '/crm/gorevler/'.$task->id);
+    }
+
+    /** Bir kayıt (şirket, kişi, potansiyel, fırsat) kullanıcıya atandı. */
+    public function recordAssigned(string $type, Model $record, ?int $ownerId, ?int $actorMembershipId): void
+    {
+        if (! $ownerId || ! Related::valid($type)) {
+            return;
+        }
+        $this->send($ownerId, $actorMembershipId, 'notify_record_assigned',
+            'Size bir kayıt atandı', Related::label($type).': '.Related::name($type, $record).' size atandı.', $this->recordPath($type, $record->id));
+    }
+
+    /** Önemli değişiklik (ör. fırsat aşaması): kaydın sorumlusuna, değişikliği yapana gitmez. */
+    public function recordChanged(string $type, Model $record, ?int $ownerId, ?int $actorMembershipId, string $what): void
+    {
+        if (! $ownerId || ! Related::valid($type)) {
+            return;
+        }
+        $this->send($ownerId, $actorMembershipId, 'notify_record_change',
+            'Kayıtta değişiklik', Related::label($type).': '.Related::name($type, $record).' — '.$what, $this->recordPath($type, $record->id));
+    }
+
+    private function recordPath(string $type, int $id): string
+    {
+        return '/crm/'.['company' => 'sirketler', 'contact' => 'kisiler', 'lead' => 'potansiyeller', 'opportunity' => 'firsatlar'][$type].'/'.$id;
     }
 
     private function send(int $membershipId, ?int $actorMembershipId, string $pref, string $title, string $body, string $path): void

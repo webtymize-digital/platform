@@ -16,7 +16,9 @@ use Modules\Crm\Models\Opportunity;
 use Modules\Crm\Models\Pipeline;
 use Modules\Crm\Models\Stage;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Notifier;
 use Modules\Crm\Support\CrmDefaults;
+use Modules\Crm\Support\FieldRules;
 
 class LeadController
 {
@@ -42,6 +44,7 @@ class LeadController
             ->when($request->filled('kaynak'), fn ($x) => $x->where('source_id', (int) $request->query('kaynak')))
             ->when($request->filled('sorumlu') && $this->access->isAdmin(), fn ($x) => $x->where('owner_membership_id', (int) $request->query('sorumlu')))
             ->orderByDesc('id');
+        $this->commonFilters($query, $request);
 
         return view('crm::leads.index', [
             'leads' => $query->paginate(25)->withQueryString(),
@@ -74,6 +77,7 @@ class LeadController
             'labels' => $this->labels($request),
         ]);
         $this->audit->tenant('crm.lead.created', "Potansiyel oluşturuldu: {$lead->fullName()}", $lead);
+        app(Notifier::class)->recordAssigned('lead', $lead, $lead->owner_membership_id, $this->access->membershipId());
 
         return redirect()->route('crm.leads.show', $lead->id)->with('status', 'Potansiyel oluşturuldu.');
     }
@@ -111,13 +115,17 @@ class LeadController
         $lead = $this->find($lead, true);
         $data = $this->validated($request);
 
+        $prevOwner = $lead->owner_membership_id;
         $lead->update($data + [
-            'source_id' => $this->optionId($request, 'source_id', CrmOption::TYPE_LEAD_SOURCE),
+            'source_id' => $request->has('source_id') ? $this->optionId($request, 'source_id', CrmOption::TYPE_LEAD_SOURCE) : $lead->source_id,
             'status_id' => $lead->isConverted() ? $lead->status_id : ($this->statusId($request) ?? $lead->status_id),
             'owner_membership_id' => $this->ownerId($request, $this->access, $lead->owner_membership_id),
             'labels' => $this->labels($request),
         ]);
         $this->audit->tenant('crm.lead.updated', "Potansiyel güncellendi: {$lead->fullName()}", $lead);
+        if ($lead->owner_membership_id !== $prevOwner) {
+            app(Notifier::class)->recordAssigned('lead', $lead, $lead->owner_membership_id, $this->access->membershipId());
+        }
 
         return redirect()->route('crm.leads.show', $lead->id)->with('status', 'Potansiyel güncellendi.');
     }
@@ -283,13 +291,19 @@ class LeadController
 
     private function validated(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['nullable', 'string', 'max:100'],
             'company_name' => ['nullable', 'string', 'max:200'],
             'email' => ['nullable', 'email', 'max:200'],
             'phone' => ['nullable', 'string', 'max:60'],
+            'interest' => ['nullable', 'string', 'max:200'],
+            'last_contact_on' => ['nullable', 'date'],
+            'next_follow_up_on' => ['nullable', 'date'],
             'notes' => ['nullable', 'string', 'max:5000'],
         ]);
+        app(FieldRules::class)->enforce('lead', $request);
+
+        return $data;
     }
 }

@@ -45,6 +45,27 @@ trait PreparesRecords
         return $list ?: null;
     }
 
+    /** Ortak liste filtreleri: etiket, tarih türü (kayıt/güncelleme) ve tarih aralığı (İstanbul saatiyle gün sınırları). */
+    protected function commonFilters(\Illuminate\Database\Eloquent\Builder $query, Request $request, bool $tags = true): \Illuminate\Database\Eloquent\Builder
+    {
+        $tag = $tags ? trim((string) $request->query('etiket', '')) : '';
+        if ($tag !== '') {
+            // JSON içinde "etiket" olarak aranır; LIKE joker karakterleri etiketten çıkarılır
+            $json = json_encode(str_replace(['%', '_'], '', mb_substr($tag, 0, 40)));
+            $col = \Illuminate\Support\Facades\DB::getDriverName() === 'pgsql' ? 'labels::text' : 'labels';
+            $query->whereRaw("lower({$col}) like ?", ['%'.mb_strtolower($json).'%']);
+        }
+        $column = $request->query('tarih') === 'guncelleme' ? 'updated_at' : 'created_at';
+        foreach (['bas' => ['>=', 'startOfDay'], 'son' => ['<=', 'endOfDay']] as $param => [$op, $edge]) {
+            $v = (string) $request->query($param, '');
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && checkdate((int) substr($v, 5, 2), (int) substr($v, 8, 2), (int) substr($v, 0, 4))) {
+                $query->where($column, $op, \Carbon\Carbon::parse($v, 'Europe/Istanbul')->{$edge}()->setTimezone(config('app.timezone')));
+            }
+        }
+
+        return $query;
+    }
+
     protected function like(string $q): string
     {
         return '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%';

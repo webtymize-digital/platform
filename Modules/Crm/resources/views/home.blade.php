@@ -21,17 +21,53 @@
         <div class="cr-stat"><b>{{ $myTaskCount }}</b><span>Açık görevlerim</span></div>
         <div class="cr-stat"><b @if ($myOverdue) style="color:var(--danger);" @endif>{{ $myOverdue }}</b><span>Geciken görevlerim</span></div>
     </div>
-    <div class="card">
-        <h2>Görevlerim</h2>
-        @forelse ($myTasks as $t)
-            <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;display:flex;gap:10px;flex-wrap:wrap;">
-                <a class="cr-name" href="{{ route('crm.tasks.show', $t->id) }}" style="flex:1 1 220px;">{{ $t->title }}</a>
-                <span class="cr-pill">{{ $t->statusLabel() }}</span>
-                <span class="muted" style="font-size:13px;@if ($t->isOverdue()) color:var(--danger); @endif">{{ $t->due_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') ?: 'Tarihsiz' }}</span>
-            </div>
-        @empty
-            <div class="cr-empty">Açık göreviniz yok.</div>
-        @endforelse
+    <div class="cr-cols">
+        <div class="card">
+            <h2>Yaklaşan görevlerim <span class="muted" style="font-size:12px;font-weight:400;">7 gün</span></h2>
+            @forelse ($upcomingTasks as $t)
+                <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;display:flex;gap:10px;flex-wrap:wrap;">
+                    <a class="cr-name" href="{{ route('crm.tasks.show', $t->id) }}" style="flex:1 1 180px;">{{ $t->title }}</a>
+                    <span class="muted" style="font-size:13px;">{{ $t->due_at->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</span>
+                </div>
+            @empty
+                <div class="cr-empty">Yaklaşan göreviniz yok.</div>
+            @endforelse
+        </div>
+        <div class="card">
+            <h2>Geciken görevlerim</h2>
+            @forelse ($overdueTasks as $t)
+                <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;display:flex;gap:10px;flex-wrap:wrap;">
+                    <a class="cr-name" href="{{ route('crm.tasks.show', $t->id) }}" style="flex:1 1 180px;">{{ $t->title }}</a>
+                    <span style="font-size:13px;color:var(--danger);">{{ $t->due_at->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</span>
+                </div>
+            @empty
+                <div class="cr-empty">Geciken göreviniz yok.</div>
+            @endforelse
+        </div>
+    </div>
+    <div class="cr-cols">
+        <div class="card">
+            <h2>Aşamalara göre fırsatlar @if ($stageChart['pipeline'])<span class="muted" style="font-size:12px;font-weight:400;">{{ $stageChart['pipeline'] }}</span>@endif</h2>
+            @forelse ($stageChart['rows'] as $r)
+                <div style="margin:8px 0;">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;"><span>{{ $r['name'] }}</span><b>{{ $r['n'] }}</b></div>
+                    <div style="background:#ececf3;border-radius:6px;height:10px;overflow:hidden;"><div style="height:10px;width:{{ round($r['n'] / $stageChart['max'] * 100) }}%;background:{{ $r['kind'] === 'won' ? 'var(--ok)' : ($r['kind'] === 'lost' ? 'var(--danger)' : 'var(--primary)') }};"></div></div>
+                </div>
+            @empty
+                <div class="cr-empty">Henüz satış hattı yok.</div>
+            @endforelse
+        </div>
+        <div class="card">
+            <h2>Son aktiviteler</h2>
+            @forelse ($recentActivities as $a)
+                <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;font-size:14px;">
+                    <span class="cr-pill">{{ $a->typeLabel() }}</span> {{ $a->subject }}
+                    <div class="muted" style="font-size:12px;">{{ $a->occurred_at->timezone('Europe/Istanbul')->format('d.m.Y H:i') }} · {{ $a->author?->user?->name }}</div>
+                </div>
+            @empty
+                <div class="cr-empty">Henüz aktivite yok.</div>
+            @endforelse
+        </div>
     </div>
     <div class="card">
         <h2>Son Eklenen Şirketler</h2>

@@ -11,6 +11,7 @@ use Modules\Crm\Http\Controllers\Concerns\PreparesRecords;
 use Modules\Crm\Models\Company;
 use Modules\Crm\Models\Contact;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Notifier;
 
 class ContactController
 {
@@ -31,6 +32,7 @@ class ContactController
             ->when($request->filled('sirket'), fn ($x) => $x->where('company_id', (int) $request->query('sirket')))
             ->when($request->filled('sehir'), fn ($x) => $x->where('city', $op, $this->like((string) $request->query('sehir'))))
             ->when($request->filled('sorumlu') && $this->access->isAdmin(), fn ($x) => $x->where('owner_membership_id', (int) $request->query('sorumlu')));
+        $this->commonFilters($query, $request);
 
         match ($request->query('sirala')) {
             'new' => $query->orderByDesc('id'),
@@ -73,6 +75,7 @@ class ContactController
             'labels' => $this->labels($request),
         ]);
         $this->audit->tenant('crm.contact.created', "Kişi oluşturuldu: {$contact->fullName()}", $contact);
+        app(Notifier::class)->recordAssigned('contact', $contact, $contact->owner_membership_id, $this->access->membershipId());
 
         return redirect()->route('crm.contacts.show', $contact->id)->with('status', 'Kişi oluşturuldu.');
     }
@@ -102,12 +105,16 @@ class ContactController
             return $back;
         }
 
+        $prevOwner = $contact->owner_membership_id;
         $contact->update($data + [
             'company_id' => $this->companyId($request),
             'owner_membership_id' => $this->ownerId($request, $this->access, $contact->owner_membership_id),
             'labels' => $this->labels($request),
         ]);
         $this->audit->tenant('crm.contact.updated', "Kişi güncellendi: {$contact->fullName()}", $contact);
+        if ($contact->owner_membership_id !== $prevOwner) {
+            app(Notifier::class)->recordAssigned('contact', $contact, $contact->owner_membership_id, $this->access->membershipId());
+        }
 
         return redirect()->route('crm.contacts.show', $contact->id)->with('status', 'Kişi güncellendi.');
     }

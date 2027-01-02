@@ -1,6 +1,8 @@
 @php $rel = $task->related_type ? ($related[$task->related_type][$task->related_id] ?? null) : null; @endphp
 <dl class="cr-dl">
     <dt>Durum</dt><dd><span class="cr-pill @if ($task->isDone()) off @endif">{{ $task->statusLabel() }}</span></dd>
+    <dt>Öncelik</dt><dd>{{ $task->priorityLabel() }}</dd>
+    <dt>Başlangıç</dt><dd>{{ $task->start_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') ?: '—' }}</dd>
     <dt>Bitiş</dt><dd @if ($task->isOverdue()) style="color:var(--danger);font-weight:600;" @endif>{{ $task->due_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') ?: '—' }}@if ($task->isOverdue()) (gecikti)@endif</dd>
     <dt>Hatırlatma</dt><dd>{{ $task->remind_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') ?: '—' }}</dd>
     <dt>Bağlı kayıt</dt><dd>@if ($rel)<a href="{{ $rel['url'] }}">{{ \Modules\Crm\Support\Related::label($task->related_type) }}: {{ $rel['name'] }}</a>@else — @endif</dd>

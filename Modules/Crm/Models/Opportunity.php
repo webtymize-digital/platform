@@ -40,6 +40,11 @@ class Opportunity extends Model
         return $this->belongsTo(Contact::class, 'contact_id');
     }
 
+    public function source(): BelongsTo
+    {
+        return $this->belongsTo(CrmOption::class, 'source_id');
+    }
+
     public function lead(): BelongsTo
     {
         return $this->belongsTo(Lead::class, 'lead_id');

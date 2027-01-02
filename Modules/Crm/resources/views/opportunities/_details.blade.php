@@ -2,6 +2,8 @@
     <dt>Satış hattı</dt><dd>{{ $opp->pipeline?->name }}</dd>
     <dt>Aşama</dt><dd><span class="cr-pill">{{ $opp->stage?->name }}</span></dd>
     <dt>Tutar</dt><dd>{{ $opp->amountLabel() }}</dd>
+    <dt>Olasılık</dt><dd>{{ $opp->probability !== null ? '%'.$opp->probability : '—' }}</dd>
+    <dt>Kaynak</dt><dd>{{ $opp->source?->name ?: '—' }}</dd>
     <dt>Beklenen kapanış</dt><dd>{{ $opp->expected_close_date?->format('d.m.Y') ?: '—' }}</dd>
     <dt>Şirket</dt><dd>@if ($opp->company)<a href="{{ route('crm.companies.show', $opp->company_id) }}">{{ $opp->company->name }}</a>@else — @endif</dd>
     <dt>Kişi</dt><dd>@if ($opp->contact)<a href="{{ route('crm.contacts.show', $opp->contact_id) }}">{{ $opp->contact->fullName() }}</a>@else — @endif</dd>

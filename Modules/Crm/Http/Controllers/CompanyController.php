@@ -11,6 +11,7 @@ use Modules\Crm\Http\Controllers\Concerns\PreparesRecords;
 use Modules\Crm\Models\Company;
 use Modules\Crm\Models\CrmOption;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Notifier;
 
 class CompanyController
 {
@@ -35,6 +36,7 @@ class CompanyController
             ->when($request->filled('sektor'), fn ($x) => $x->where('sector_id', (int) $request->query('sektor')))
             ->when($request->filled('sehir'), fn ($x) => $x->where('city', $op, $this->like((string) $request->query('sehir'))))
             ->when($request->filled('sorumlu') && $this->access->isAdmin(), fn ($x) => $x->where('owner_membership_id', (int) $request->query('sorumlu')));
+        $this->commonFilters($query, $request);
 
         match ($request->query('sirala')) {
             'new' => $query->orderByDesc('id'),
@@ -75,6 +77,7 @@ class CompanyController
             'labels' => $this->labels($request),
         ]);
         $this->audit->tenant('crm.company.created', "Şirket oluşturuldu: {$company->name}", $company);
+        app(Notifier::class)->recordAssigned('company', $company, $company->owner_membership_id, $this->access->membershipId());
 
         return redirect()->route('crm.companies.show', $company->id)->with('status', 'Şirket oluşturuldu.');
     }
@@ -107,6 +110,7 @@ class CompanyController
             return $back;
         }
 
+        $prevOwner = $company->owner_membership_id;
         $company->update($data + [
             'category_id' => $this->optionId($request, 'category_id', CrmOption::TYPE_COMPANY_CATEGORY),
             'sector_id' => $this->optionId($request, 'sector_id', CrmOption::TYPE_SECTOR),
@@ -114,6 +118,9 @@ class CompanyController
             'labels' => $this->labels($request),
         ]);
         $this->audit->tenant('crm.company.updated', "Şirket güncellendi: {$company->name}", $company);
+        if ($company->owner_membership_id !== $prevOwner) {
+            app(Notifier::class)->recordAssigned('company', $company, $company->owner_membership_id, $this->access->membershipId());
+        }
 
         return redirect()->route('crm.companies.show', $company->id)->with('status', 'Şirket güncellendi.');
     }

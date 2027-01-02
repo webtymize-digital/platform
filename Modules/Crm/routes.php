@@ -6,12 +6,15 @@ use Modules\Crm\Http\Controllers\CompanyController;
 use Modules\Crm\Http\Controllers\ContactController;
 use Modules\Crm\Http\Controllers\EmailController;
 use Modules\Crm\Http\Controllers\EmailTemplateController;
+use Modules\Crm\Http\Controllers\FieldRuleController;
 use Modules\Crm\Http\Controllers\HomeController;
+use Modules\Crm\Http\Controllers\LabelController;
 use Modules\Crm\Http\Controllers\LeadController;
 use Modules\Crm\Http\Controllers\OpportunityController;
 use Modules\Crm\Http\Controllers\PipelineController;
 use Modules\Crm\Http\Controllers\PreferenceController;
 use Modules\Crm\Http\Controllers\QuickSearchController;
+use Modules\Crm\Http\Controllers\ReportController;
 use Modules\Crm\Http\Controllers\SettingsController;
 use Modules\Crm\Http\Controllers\TaskController;
 
@@ -22,6 +25,7 @@ use Modules\Crm\Http\Controllers\TaskController;
  * Kayıt erişimi ayrıca CrmAccess ile denetlenir (görme yetkisi olmayan 404 görür).
  */
 Route::get('/', [HomeController::class, 'home'])->name('home');
+Route::get('/raporlar', [ReportController::class, 'index'])->name('reports.index');
 Route::get('/hakkinda', [HomeController::class, 'about'])->name('about');
 Route::get('/hizli-ara', QuickSearchController::class)->name('quicksearch');
 
@@ -102,6 +106,8 @@ Route::post('/eposta/gonder', [EmailController::class, 'send'])->middleware('thr
 
 Route::get('/bildirim-tercihleri', [PreferenceController::class, 'edit'])->name('preferences.edit');
 Route::put('/bildirim-tercihleri', [PreferenceController::class, 'update'])->name('preferences.update');
+Route::put('/bildirim-tercihleri/eposta-hesabi', [PreferenceController::class, 'smtp'])->name('preferences.smtp');
+Route::delete('/bildirim-tercihleri/eposta-hesabi', [PreferenceController::class, 'smtpRemove'])->name('preferences.smtp.remove');
 
 Route::prefix('ayarlar/eposta-sablonlari')->group(function () {
     Route::get('/', [EmailTemplateController::class, 'index'])->name('templates.index');
@@ -109,6 +115,12 @@ Route::prefix('ayarlar/eposta-sablonlari')->group(function () {
     Route::put('/{template}', [EmailTemplateController::class, 'update'])->whereNumber('template')->name('templates.update');
     Route::delete('/{template}', [EmailTemplateController::class, 'destroy'])->whereNumber('template')->name('templates.destroy');
 });
+
+Route::get('ayarlar/alanlar', [FieldRuleController::class, 'index'])->name('fields.index');
+Route::put('ayarlar/alanlar/{entity}', [FieldRuleController::class, 'update'])->name('fields.update');
+Route::get('ayarlar/etiketler', [LabelController::class, 'index'])->name('labels.index');
+Route::put('ayarlar/etiketler', [LabelController::class, 'update'])->name('labels.update');
+Route::delete('ayarlar/etiketler', [LabelController::class, 'destroy'])->name('labels.destroy');
 
 Route::prefix('ayarlar/satis-hatlari')->group(function () {
     Route::get('/', [PipelineController::class, 'index'])->name('pipelines.index');

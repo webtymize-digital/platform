@@ -14,13 +14,15 @@ class Task extends Model
 
     public const STATUSES = ['assigned' => 'Atandı', 'in_progress' => 'Devam Ediyor', 'done' => 'Tamamlandı'];
 
+    public const PRIORITIES = ['low' => 'Düşük', 'normal' => 'Normal', 'high' => 'Yüksek'];
+
     protected $table = 'crm_tasks';
 
     protected $guarded = ['id', 'organization_id'];
 
     protected function casts(): array
     {
-        return ['due_at' => 'datetime', 'remind_at' => 'datetime', 'reminded_at' => 'datetime', 'completed_at' => 'datetime'];
+        return ['start_at' => 'datetime', 'due_at' => 'datetime', 'remind_at' => 'datetime', 'reminded_at' => 'datetime', 'completed_at' => 'datetime'];
     }
 
     public function owner(): BelongsTo
@@ -31,6 +33,11 @@ class Task extends Model
     public function statusLabel(): string
     {
         return self::STATUSES[$this->status] ?? $this->status;
+    }
+
+    public function priorityLabel(): string
+    {
+        return self::PRIORITIES[$this->priority] ?? $this->priority;
     }
 
     public function isDone(): bool

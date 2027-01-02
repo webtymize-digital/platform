@@ -4,11 +4,7 @@
 
 @section('crm')
     <div class="head"><h1>Ayarlar</h1></div>
-    <div class="cr-toolbar">
-        @foreach (\Modules\Crm\Models\CrmOption::TYPES as $k => $l)<a class="btn ghost" href="{{ route('crm.settings.index', ['tur' => $k]) }}">{{ $l }}</a>@endforeach
-        <a class="btn accent" href="{{ route('crm.pipelines.index') }}">Satış hatları</a>
-        <a class="btn ghost" href="{{ route('crm.templates.index') }}">E-posta şablonları</a>
-    </div>
+    @include('crm::settings._nav')
     @if ($errors->any())<div class="alert" style="background:#fbe7e5;color:var(--danger);">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
 
     <div class="card" style="max-width: 860px;">

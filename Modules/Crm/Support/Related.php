@@ -18,6 +18,21 @@ class Related
         'opportunity' => ['label' => 'Fırsat', 'model' => Opportunity::class, 'route' => 'crm.opportunities.show'],
     ];
 
+    /** Aktivite sorgusunu kullanıcının görebildiği kayıtlarla sınırlar (yönetici hepsini görür). */
+    public static function visibleActivities(\Illuminate\Database\Eloquent\Builder $query, CrmAccess $access): \Illuminate\Database\Eloquent\Builder
+    {
+        if ($access->isAdmin()) {
+            return $query;
+        }
+
+        return $query->where(function (\Illuminate\Database\Eloquent\Builder $w) use ($access) {
+            foreach (self::TYPES as $type => $def) {
+                $w->orWhere(fn (\Illuminate\Database\Eloquent\Builder $y) => $y->where('related_type', $type)
+                    ->whereIn('related_id', $access->scope($def['model']::query())->select('id')));
+            }
+        });
+    }
+
     public static function valid(?string $type): bool
     {
         return $type !== null && isset(self::TYPES[$type]);

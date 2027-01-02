@@ -17,6 +17,7 @@
         @endif
         <select name="sirala" onchange="this.form.submit()"><option value="name" @selected(request('sirala', 'name') === 'name')>Ada göre</option><option value="new" @selected(request('sirala') === 'new')>En yeni</option><option value="updated" @selected(request('sirala') === 'updated')>Son güncellenen</option></select>
         <select name="arsiv" onchange="this.form.submit()"><option value="0" @selected(! $archived)>Aktif</option><option value="1" @selected($archived)>Arşiv</option></select>
+        @include('crm::partials.common-filters')
         <button class="btn ghost small" type="submit">Ara</button>
     </form>
 

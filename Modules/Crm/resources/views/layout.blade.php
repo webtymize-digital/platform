@@ -6,6 +6,7 @@
 
 @section('content')
     <style>
+        .cr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } @media (max-width: 800px) { .cr-cols { grid-template-columns: 1fr; } }
         .cr-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
         .cr-toolbar input[type=search], .cr-toolbar input[type=text], .cr-toolbar select { padding: 8px 11px; min-height: 40px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 14px; }
         .cr-toolbar select { padding-right: 34px; }

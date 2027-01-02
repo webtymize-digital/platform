@@ -28,12 +28,7 @@ class ActivityController
         $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $query = Activity::query()->with('author.user:id,name')
-            ->when(! $this->access->isAdmin(), fn (Builder $x) => $x->where(function (Builder $w) {
-                foreach (Related::TYPES as $type => $def) {
-                    $w->orWhere(fn (Builder $y) => $y->where('related_type', $type)
-                        ->whereIn('related_id', $this->access->scope($def['model']::query())->select('id')));
-                }
-            }))
+            ->tap(fn ($x) => Related::visibleActivities($x, $this->access))
             ->when(isset(Activity::TYPES[$tur]), fn ($x) => $x->where('type', $tur))
             ->when($q !== '', fn ($x) => $x->where('subject', $op, $this->like($q)))
             ->when($request->filled('yazan') && $this->access->isAdmin(), fn ($x) => $x->where('created_by_membership_id', (int) $request->query('yazan')))

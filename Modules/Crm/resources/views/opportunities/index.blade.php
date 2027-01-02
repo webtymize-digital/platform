@@ -30,6 +30,7 @@
             <select name="sorumlu" onchange="this.form.submit()"><option value="">Tüm sorumlular</option>@foreach ($owners as $m)<option value="{{ $m->id }}" @selected((string) request('sorumlu') === (string) $m->id)>{{ $m->user->name }}</option>@endforeach</select>
         @endif
         <select name="arsiv" onchange="this.form.submit()"><option value="0" @selected(! $archived)>Aktif</option><option value="1" @selected($archived)>Arşiv</option></select>
+        @include('crm::partials.common-filters', ['noTag' => true])
         <button class="btn ghost small" type="submit">Ara</button>
     </form>
 
