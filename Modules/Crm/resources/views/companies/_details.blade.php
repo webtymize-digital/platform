@@ -21,6 +21,7 @@
     <div class="cr-actions">
         <a class="btn accent" href="{{ route('crm.companies.edit', $company->id) }}">Düzenle</a>
         <a class="btn" href="{{ route('crm.contacts.create', ['sirket' => $company->id]) }}">Kişi Ekle</a>
+        <a class="btn" href="{{ route('crm.opportunities.create', ['sirket' => $company->id]) }}">Fırsat Ekle</a>
         <form method="POST" action="{{ route('crm.companies.archive', $company->id) }}">@csrf<button class="btn" type="submit">{{ $company->archived_at ? 'Geri Al' : 'Arşivle' }}</button></form>
         @if ($isAdmin)
             <form method="POST" action="{{ route('crm.companies.destroy', $company->id) }}" onsubmit="return confirm('Şirket kalıcı olarak silinsin mi? Bağlı kişiler silinmez.')">@csrf @method('DELETE')<button class="btn" type="submit" style="color:var(--danger);">Sil</button></form>

@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use Modules\Crm\Http\Controllers\CompanyController;
 use Modules\Crm\Http\Controllers\ContactController;
 use Modules\Crm\Http\Controllers\HomeController;
+use Modules\Crm\Http\Controllers\LeadController;
+use Modules\Crm\Http\Controllers\OpportunityController;
+use Modules\Crm\Http\Controllers\PipelineController;
 use Modules\Crm\Http\Controllers\QuickSearchController;
 use Modules\Crm\Http\Controllers\SettingsController;
 
@@ -41,6 +44,44 @@ Route::prefix('kisiler')->group(function () {
         Route::post('/arsivle', [ContactController::class, 'archive'])->name('contacts.archive');
         Route::delete('/', [ContactController::class, 'destroy'])->name('contacts.destroy');
     });
+});
+
+Route::prefix('potansiyeller')->group(function () {
+    Route::get('/', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('/yeni', [LeadController::class, 'create'])->name('leads.create');
+    Route::post('/', [LeadController::class, 'store'])->name('leads.store');
+    Route::prefix('{lead}')->whereNumber('lead')->group(function () {
+        Route::get('/', [LeadController::class, 'show'])->name('leads.show');
+        Route::get('/duzenle', [LeadController::class, 'edit'])->name('leads.edit');
+        Route::put('/', [LeadController::class, 'update'])->name('leads.update');
+        Route::post('/cevir', [LeadController::class, 'convert'])->name('leads.convert');
+        Route::post('/arsivle', [LeadController::class, 'archive'])->name('leads.archive');
+        Route::delete('/', [LeadController::class, 'destroy'])->name('leads.destroy');
+    });
+});
+
+Route::prefix('firsatlar')->group(function () {
+    Route::get('/', [OpportunityController::class, 'index'])->name('opportunities.index');
+    Route::get('/yeni', [OpportunityController::class, 'create'])->name('opportunities.create');
+    Route::post('/', [OpportunityController::class, 'store'])->name('opportunities.store');
+    Route::prefix('{opportunity}')->whereNumber('opportunity')->group(function () {
+        Route::get('/', [OpportunityController::class, 'show'])->name('opportunities.show');
+        Route::get('/duzenle', [OpportunityController::class, 'edit'])->name('opportunities.edit');
+        Route::put('/', [OpportunityController::class, 'update'])->name('opportunities.update');
+        Route::post('/asama', [OpportunityController::class, 'move'])->name('opportunities.move');
+        Route::post('/arsivle', [OpportunityController::class, 'archive'])->name('opportunities.archive');
+        Route::delete('/', [OpportunityController::class, 'destroy'])->name('opportunities.destroy');
+    });
+});
+
+Route::prefix('ayarlar/satis-hatlari')->group(function () {
+    Route::get('/', [PipelineController::class, 'index'])->name('pipelines.index');
+    Route::post('/', [PipelineController::class, 'store'])->name('pipelines.store');
+    Route::put('/asama/{stage}', [PipelineController::class, 'updateStage'])->whereNumber('stage')->name('pipelines.stages.update');
+    Route::delete('/asama/{stage}', [PipelineController::class, 'destroyStage'])->whereNumber('stage')->name('pipelines.stages.destroy');
+    Route::put('/{pipeline}', [PipelineController::class, 'update'])->whereNumber('pipeline')->name('pipelines.update');
+    Route::delete('/{pipeline}', [PipelineController::class, 'destroy'])->whereNumber('pipeline')->name('pipelines.destroy');
+    Route::post('/{pipeline}/asama', [PipelineController::class, 'storeStage'])->whereNumber('pipeline')->name('pipelines.stages.store');
 });
 
 Route::prefix('ayarlar')->group(function () {

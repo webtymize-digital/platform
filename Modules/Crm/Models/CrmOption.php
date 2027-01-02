@@ -13,10 +13,18 @@ class CrmOption extends Model
     public const TYPE_COMPANY_CATEGORY = 'company_category';
     public const TYPE_SECTOR = 'sector';
 
+    public const TYPE_LEAD_SOURCE = 'lead_source';
+    public const TYPE_LEAD_STATUS = 'lead_status';
+
     public const TYPES = [
         self::TYPE_COMPANY_CATEGORY => 'Şirket kategorileri',
         self::TYPE_SECTOR => 'Sektörler',
+        self::TYPE_LEAD_SOURCE => 'Potansiyel kaynakları',
+        self::TYPE_LEAD_STATUS => 'Potansiyel durumları',
     ];
+
+    public const FLAG_CONVERTED = 'converted';
+    public const FLAG_DEAD = 'dead';
 
     protected $table = 'crm_options';
 

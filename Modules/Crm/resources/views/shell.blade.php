@@ -29,6 +29,8 @@
         'takvim' => '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
         'ara' => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
         'sirketler' => '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+        'potansiyel' => '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+        'firsat' => '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
         'kisiler' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
         'pano' => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
     ];
@@ -40,10 +42,12 @@
         $sItem('Ana Sayfa', route('crm.home'), 'home', request()->routeIs('crm.home')),
         $sItem('Şirketler', route('crm.companies.index'), 'sirketler', request()->routeIs('crm.companies.*')),
         $sItem('Kişiler', route('crm.contacts.index'), 'kisiler', request()->routeIs('crm.contacts.*')),
+        $sItem('Potansiyeller', route('crm.leads.index'), 'potansiyel', request()->routeIs('crm.leads.*')),
+        $sItem('Fırsatlar', route('crm.opportunities.index'), 'firsat', request()->routeIs('crm.opportunities.*')),
     ];
     if ($canMembers) {
         $sMenu['Yönetim'][] = $sItem('Kullanıcılar', route('members.index'), 'kullanicilar', request()->routeIs('members.*'));
-        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('crm.settings.index'), 'ayarlar', request()->routeIs('crm.settings.*') || request()->routeIs('settings.*'));
+        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('crm.settings.index'), 'ayarlar', request()->routeIs('crm.settings.*') || request()->routeIs('crm.pipelines.*') || request()->routeIs('settings.*'));
         $sMenu['Yönetim'][] = $sItem('İşlem Kayıtları', route('audit.index'), 'kayitlar', request()->routeIs('audit.*'));
     }
     $sMenu['Ürün'][] = $sItem('Hakkında', route('crm.about'), 'hakkinda', request()->routeIs('crm.about'));

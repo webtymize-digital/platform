@@ -49,4 +49,30 @@ trait PreparesRecords
     {
         return '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q).'%';
     }
+
+    /** Boş olabilir; doluysa kullanıcının görebildiği bir şirket olmalıdır. */
+    protected function visibleCompanyId(Request $request, string $field = 'company_id'): ?int
+    {
+        $id = $request->input($field);
+        if ($id === null || $id === '') {
+            return null;
+        }
+        $company = \Modules\Crm\Models\Company::find((int) $id);
+        abort_unless($company !== null && $this->access->canSee($company), 422, 'Geçersiz şirket.');
+
+        return (int) $id;
+    }
+
+    /** Boş olabilir; doluysa kullanıcının görebildiği bir kişi olmalıdır. */
+    protected function visibleContactId(Request $request, string $field = 'contact_id'): ?int
+    {
+        $id = $request->input($field);
+        if ($id === null || $id === '') {
+            return null;
+        }
+        $contact = \Modules\Crm\Models\Contact::find((int) $id);
+        abort_unless($contact !== null && $this->access->canSee($contact), 422, 'Geçersiz kişi.');
+
+        return (int) $id;
+    }
 }

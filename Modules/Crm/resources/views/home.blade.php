@@ -13,6 +13,11 @@
     <div class="cr-stats">
         <div class="cr-stat"><b>{{ $stats['companies'] }}</b><span>Şirket</span></div>
         <div class="cr-stat"><b>{{ $stats['contacts'] }}</b><span>Kişi</span></div>
+        <div class="cr-stat"><b>{{ $stats['leads'] }}</b><span>Açık potansiyel</span></div>
+        <div class="cr-stat"><b>{{ $stats['open'] }}</b><span>Açık fırsat</span></div>
+        <div class="cr-stat"><b>{{ number_format($openAmount, 0, ',', '.') }}</b><span>Açık fırsat tutarı (₺)</span></div>
+        <div class="cr-stat"><b>{{ $stats['won'] }}</b><span>Kazanılan fırsat</span></div>
+        <div class="cr-stat"><b>{{ $stats['lost'] }}</b><span>Kaybedilen fırsat</span></div>
     </div>
     <div class="card">
         <h2>Son Eklenen Şirketler</h2>

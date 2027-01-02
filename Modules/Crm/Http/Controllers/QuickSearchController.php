@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Modules\Crm\Http\Controllers\Concerns\PreparesRecords;
 use Modules\Crm\Models\Company;
 use Modules\Crm\Models\Contact;
+use Modules\Crm\Models\Lead;
+use Modules\Crm\Models\Opportunity;
 use Modules\Crm\Support\CrmAccess;
 
 /** Üstteki genel arama: yalnızca kullanıcının görebildiği şirket ve kişiler döner. */
@@ -35,6 +37,16 @@ class QuickSearchController
             ->orderBy('first_name')->limit(6)->get();
         foreach ($contacts as $c) {
             $out[] = ['group' => 'Kişi', 'label' => $c->fullName(), 'sub' => (string) ($c->company?->name ?? $c->email), 'url' => route('crm.contacts.show', $c->id)];
+        }
+
+        $leads = $this->access->scope(Lead::query())->whereNull('archived_at')
+            ->where(fn ($w) => $w->where('first_name', $op, $like)->orWhere('last_name', $op, $like)->orWhere('company_name', $op, $like)->orWhere('email', $op, $like))
+            ->orderByDesc('id')->limit(5)->get();
+        foreach ($leads as $l) {
+            $out[] = ['group' => 'Potansiyel', 'label' => $l->fullName(), 'sub' => (string) ($l->company_name ?: $l->email), 'url' => route('crm.leads.show', $l->id)];
+        }
+        foreach ($this->access->scope(Opportunity::query())->whereNull('archived_at')->where('name', $op, $like)->orderByDesc('id')->limit(5)->get(['id', 'name']) as $o) {
+            $out[] = ['group' => 'Fırsat', 'label' => $o->name, 'sub' => '', 'url' => route('crm.opportunities.show', $o->id)];
         }
 
         return response()->json(['results' => $out]);
