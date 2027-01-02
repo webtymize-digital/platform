@@ -1,14 +1,19 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Crm\Http\Controllers\ActivityController;
 use Modules\Crm\Http\Controllers\CompanyController;
 use Modules\Crm\Http\Controllers\ContactController;
+use Modules\Crm\Http\Controllers\EmailController;
+use Modules\Crm\Http\Controllers\EmailTemplateController;
 use Modules\Crm\Http\Controllers\HomeController;
 use Modules\Crm\Http\Controllers\LeadController;
 use Modules\Crm\Http\Controllers\OpportunityController;
 use Modules\Crm\Http\Controllers\PipelineController;
+use Modules\Crm\Http\Controllers\PreferenceController;
 use Modules\Crm\Http\Controllers\QuickSearchController;
 use Modules\Crm\Http\Controllers\SettingsController;
+use Modules\Crm\Http\Controllers\TaskController;
 
 /*
  * CRM rotaları. Buradaki her rota otomatik olarak korunur:
@@ -72,6 +77,37 @@ Route::prefix('firsatlar')->group(function () {
         Route::post('/arsivle', [OpportunityController::class, 'archive'])->name('opportunities.archive');
         Route::delete('/', [OpportunityController::class, 'destroy'])->name('opportunities.destroy');
     });
+});
+
+Route::prefix('gorevler')->group(function () {
+    Route::get('/', [TaskController::class, 'index'])->name('tasks.index');
+    Route::get('/yeni', [TaskController::class, 'create'])->name('tasks.create');
+    Route::post('/', [TaskController::class, 'store'])->name('tasks.store');
+    Route::prefix('{task}')->whereNumber('task')->group(function () {
+        Route::get('/', [TaskController::class, 'show'])->name('tasks.show');
+        Route::get('/duzenle', [TaskController::class, 'edit'])->name('tasks.edit');
+        Route::put('/', [TaskController::class, 'update'])->name('tasks.update');
+        Route::post('/durum', [TaskController::class, 'status'])->name('tasks.status');
+        Route::delete('/', [TaskController::class, 'destroy'])->name('tasks.destroy');
+    });
+});
+
+Route::prefix('aktiviteler')->group(function () {
+    Route::get('/', [ActivityController::class, 'index'])->name('activities.index');
+    Route::post('/', [ActivityController::class, 'store'])->name('activities.store');
+    Route::delete('/{activity}', [ActivityController::class, 'destroy'])->whereNumber('activity')->name('activities.destroy');
+});
+
+Route::post('/eposta/gonder', [EmailController::class, 'send'])->middleware('throttle:30,1')->name('email.send');
+
+Route::get('/bildirim-tercihleri', [PreferenceController::class, 'edit'])->name('preferences.edit');
+Route::put('/bildirim-tercihleri', [PreferenceController::class, 'update'])->name('preferences.update');
+
+Route::prefix('ayarlar/eposta-sablonlari')->group(function () {
+    Route::get('/', [EmailTemplateController::class, 'index'])->name('templates.index');
+    Route::post('/', [EmailTemplateController::class, 'store'])->name('templates.store');
+    Route::put('/{template}', [EmailTemplateController::class, 'update'])->whereNumber('template')->name('templates.update');
+    Route::delete('/{template}', [EmailTemplateController::class, 'destroy'])->whereNumber('template')->name('templates.destroy');
 });
 
 Route::prefix('ayarlar/satis-hatlari')->group(function () {

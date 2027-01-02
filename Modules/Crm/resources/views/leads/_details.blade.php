@@ -85,3 +85,4 @@
         @endif
     </div>
 @endif
+@include('crm::partials.timeline', ['relType' => 'lead', 'rel' => $lead])

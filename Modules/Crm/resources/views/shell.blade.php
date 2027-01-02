@@ -44,12 +44,15 @@
         $sItem('Kişiler', route('crm.contacts.index'), 'kisiler', request()->routeIs('crm.contacts.*')),
         $sItem('Potansiyeller', route('crm.leads.index'), 'potansiyel', request()->routeIs('crm.leads.*')),
         $sItem('Fırsatlar', route('crm.opportunities.index'), 'firsat', request()->routeIs('crm.opportunities.*')),
+        $sItem('Görevler', route('crm.tasks.index'), 'gorevlerim', request()->routeIs('crm.tasks.*')),
+        $sItem('Aktiviteler', route('crm.activities.index'), 'takvim', request()->routeIs('crm.activities.*')),
     ];
     if ($canMembers) {
         $sMenu['Yönetim'][] = $sItem('Kullanıcılar', route('members.index'), 'kullanicilar', request()->routeIs('members.*'));
-        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('crm.settings.index'), 'ayarlar', request()->routeIs('crm.settings.*') || request()->routeIs('crm.pipelines.*') || request()->routeIs('settings.*'));
+        $sMenu['Yönetim'][] = $sItem('Ayarlar', route('crm.settings.index'), 'ayarlar', request()->routeIs('crm.settings.*') || request()->routeIs('crm.pipelines.*') || request()->routeIs('crm.templates.*') || request()->routeIs('settings.*'));
         $sMenu['Yönetim'][] = $sItem('İşlem Kayıtları', route('audit.index'), 'kayitlar', request()->routeIs('audit.*'));
     }
+    $sMenu['Ürün'][] = $sItem('Bildirim Tercihleri', route('crm.preferences.edit'), 'bell', request()->routeIs('crm.preferences.*'));
     $sMenu['Ürün'][] = $sItem('Hakkında', route('crm.about'), 'hakkinda', request()->routeIs('crm.about'));
 
     $bandTitle = null;

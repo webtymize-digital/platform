@@ -28,3 +28,4 @@
         @endif
     </div>
 @endif
+@include('crm::partials.timeline', ['relType' => 'company', 'rel' => $company])

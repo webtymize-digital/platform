@@ -10,6 +10,7 @@ use Modules\Crm\Models\Company;
 use Modules\Crm\Models\Contact;
 use Modules\Crm\Models\Lead;
 use Modules\Crm\Models\Opportunity;
+use Modules\Crm\Models\Task;
 use Modules\Crm\Support\CrmAccess;
 
 /** Üstteki genel arama: yalnızca kullanıcının görebildiği şirket ve kişiler döner. */
@@ -47,6 +48,9 @@ class QuickSearchController
         }
         foreach ($this->access->scope(Opportunity::query())->whereNull('archived_at')->where('name', $op, $like)->orderByDesc('id')->limit(5)->get(['id', 'name']) as $o) {
             $out[] = ['group' => 'Fırsat', 'label' => $o->name, 'sub' => '', 'url' => route('crm.opportunities.show', $o->id)];
+        }
+        foreach ($this->access->scope(Task::query())->where('status', '!=', 'done')->where('title', $op, $like)->orderByDesc('id')->limit(5)->get(['id', 'title']) as $t) {
+            $out[] = ['group' => 'Görev', 'label' => $t->title, 'sub' => '', 'url' => route('crm.tasks.show', $t->id)];
         }
 
         return response()->json(['results' => $out]);

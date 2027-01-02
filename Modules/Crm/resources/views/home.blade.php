@@ -18,6 +18,20 @@
         <div class="cr-stat"><b>{{ number_format($openAmount, 0, ',', '.') }}</b><span>Açık fırsat tutarı (₺)</span></div>
         <div class="cr-stat"><b>{{ $stats['won'] }}</b><span>Kazanılan fırsat</span></div>
         <div class="cr-stat"><b>{{ $stats['lost'] }}</b><span>Kaybedilen fırsat</span></div>
+        <div class="cr-stat"><b>{{ $myTaskCount }}</b><span>Açık görevlerim</span></div>
+        <div class="cr-stat"><b @if ($myOverdue) style="color:var(--danger);" @endif>{{ $myOverdue }}</b><span>Geciken görevlerim</span></div>
+    </div>
+    <div class="card">
+        <h2>Görevlerim</h2>
+        @forelse ($myTasks as $t)
+            <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="cr-name" href="{{ route('crm.tasks.show', $t->id) }}" style="flex:1 1 220px;">{{ $t->title }}</a>
+                <span class="cr-pill">{{ $t->statusLabel() }}</span>
+                <span class="muted" style="font-size:13px;@if ($t->isOverdue()) color:var(--danger); @endif">{{ $t->due_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') ?: 'Tarihsiz' }}</span>
+            </div>
+        @empty
+            <div class="cr-empty">Açık göreviniz yok.</div>
+        @endforelse
     </div>
     <div class="card">
         <h2>Son Eklenen Şirketler</h2>
