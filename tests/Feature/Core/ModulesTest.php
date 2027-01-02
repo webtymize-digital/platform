@@ -44,7 +44,7 @@ class ModulesTest extends TestCase
 
     public function test_erisimi_olan_modulu_acar(): void
     {
-        $this->get_('/crm')->assertOk()->assertSee('CRM')->assertSee('Personel');
+        $this->get_('/crm')->assertOk()->assertSee('Son Eklenen Şirketler')->assertSee('Yeni Şirket');
     }
 
     public function test_abonelikte_olup_erisimi_olmayan_modul_acilmaz(): void

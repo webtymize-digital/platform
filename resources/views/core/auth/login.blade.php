@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="card">
-        @if (in_array(request()->attributes->get('product_host'), ['hrm', 'projects'], true))
+        @if (in_array(request()->attributes->get('product_host'), ['hrm', 'projects', 'crm'], true))
             <h1 style="margin-bottom: 36px;">{{ config('platform.product_names')[request()->attributes->get('product_host')] }}'e Giriş Yapın</h1>
         @else
             <h1>Panele Giriş Yapın</h1>

@@ -12,7 +12,7 @@
     $brandMode = $org?->brandDisplay() ?? 'text';
     // Şirketin kendi ürün adresi (hrm.<alan adı>): üst çalışma alanı menüsü yerine sol menülü ürün düzeni
     $productHostKey = request()->attributes->get('product_host');
-    $shellView = ['hrm' => 'hrm::shell', 'projects' => 'projects::shell'][$productHostKey] ?? null;
+    $shellView = ['hrm' => 'hrm::shell', 'projects' => 'projects::shell', 'crm' => 'crm::shell'][$productHostKey] ?? null;
     $productShell = $shellView !== null;
     $productName = (string) (config('platform.product_names')[$productHostKey] ?? 'Webtymize');
     // Ürün adresinde sol menü + bant önce çizilir ki tarayıcı sekmesi başlığı seçili modülden üretilebilsin

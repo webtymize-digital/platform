@@ -1,0 +1,41 @@
+@extends('crm::layout')
+
+@section('title', 'Ana Sayfa')
+
+@section('crm')
+    <div class="head">
+        <h1>Ana Sayfa</h1>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn" href="{{ route('crm.contacts.create') }}">Yeni Kişi</a>
+            <a class="btn accent" href="{{ route('crm.companies.create') }}">Yeni Şirket</a>
+        </div>
+    </div>
+    <div class="cr-stats">
+        <div class="cr-stat"><b>{{ $stats['companies'] }}</b><span>Şirket</span></div>
+        <div class="cr-stat"><b>{{ $stats['contacts'] }}</b><span>Kişi</span></div>
+    </div>
+    <div class="card">
+        <h2>Son Eklenen Şirketler</h2>
+        @forelse ($recentCompanies as $c)
+            <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="cr-name" href="{{ route('crm.companies.show', $c->id) }}" style="flex:1 1 220px;">{{ $c->name }}</a>
+                <span class="muted" style="font-size:13px;">{{ $c->city }}</span>
+                <span class="muted" style="font-size:13px;">{{ $c->created_at->timezone('Europe/Istanbul')->format('d.m.Y') }}</span>
+            </div>
+        @empty
+            <div class="cr-empty">Henüz şirket yok.</div>
+        @endforelse
+    </div>
+    <div class="card">
+        <h2>Son Eklenen Kişiler</h2>
+        @forelse ($recentContacts as $c)
+            <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;display:flex;gap:10px;flex-wrap:wrap;">
+                <a class="cr-name" href="{{ route('crm.contacts.show', $c->id) }}" style="flex:1 1 220px;">{{ $c->fullName() }}</a>
+                <span class="muted" style="font-size:13px;">{{ $c->company?->name }}</span>
+                <span class="muted" style="font-size:13px;">{{ $c->created_at->timezone('Europe/Istanbul')->format('d.m.Y') }}</span>
+            </div>
+        @empty
+            <div class="cr-empty">Henüz kişi yok.</div>
+        @endforelse
+    </div>
+@endsection

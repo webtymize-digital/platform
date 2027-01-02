@@ -415,7 +415,7 @@ class MemberController
     {
         $host = request()->attributes->get('product_host');
 
-        return in_array($host, ['hrm', 'projects'], true) ? $host : null;
+        return in_array($host, ['hrm', 'projects', 'crm'], true) ? $host : null;
     }
 
     /** Panelde görünen rol: firma sahibi/yöneticisi ya da bu ürünün Yöneticisi → manager, diğerleri → staff. */

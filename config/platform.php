@@ -25,6 +25,7 @@ return [
     'product_names' => [
         'hrm' => 'Webtymize HRM',
         'projects' => 'Webtymize Projects',
+        'crm' => 'Webtymize CRM',
     ],
 
     // Firmaların alamayacağı alt alan adları (şirketin kendi servisleri ve teknik adresler)

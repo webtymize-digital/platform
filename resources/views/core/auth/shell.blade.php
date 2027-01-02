@@ -6,7 +6,7 @@
     $shellMode = $shellOrg?->brandDisplay() ?? 'text';
     $shellName = $shellOrg?->brandText() ?? 'Webtymize';
     $productHost = request()->attributes->get('product_host');
-    $isProductHost = in_array($productHost, ['hrm', 'projects'], true);
+    $isProductHost = in_array($productHost, ['hrm', 'projects', 'crm'], true);
     $productName = (string) (config('platform.product_names')[$productHost] ?? '');
     $icons = [
         'calendar' => '<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/>',
@@ -31,6 +31,14 @@
             ['grid', 'Kanban Panoları', 'Görevleri sürükleyip bırakarak iş akışınızı görsel olarak takip edin.'],
             ['user', 'Ekip ve Görevler', 'Görevleri ekip üyelerine atayın, yorum ve alt görevlerle ilerleyin.'],
             ['bell', 'Bildirimler', 'Atanan görevleri ve gelişmeleri anında takip edin.'],
+        ];
+    } elseif ($productHost === 'crm') {
+        $shellTitle = 'Müşteri İlişkileri';
+        $shellSub = 'Müşterilerinizi, potansiyellerinizi ve satış fırsatlarınızı tek yerden yönetin.';
+        $shellCards = [
+            ['user', 'Şirketler ve Kişiler', 'Müşteri bilgilerini ve iletişim geçmişini düzenli tutun.'],
+            ['grid', 'Satış Fırsatları', 'Fırsatları aşamalar arasında taşıyarak satış sürecinizi takip edin.'],
+            ['bell', 'Görevler ve Bildirimler', 'Takip etmeniz gereken işleri ve hatırlatmaları kaçırmayın.'],
         ];
     } else {
         $shellTitle = 'Çalışma Alanı';
@@ -137,7 +145,7 @@
             <div class="box">@yield('content')</div>
             <div class="auth-foot">
                 @if ($isProductHost)
-                    {{ $productName }} {{ $productHost === 'projects' ? \Modules\Projects\Support\Info::VERSION : \Modules\Hrm\Support\Catalog::VERSION }}<br>Tüm hakları saklıdır. © {{ date('Y') }} | Webtymize Digital
+                    {{ $productName }} {{ ['projects' => \Modules\Projects\Support\Info::VERSION, 'crm' => \Modules\Crm\Support\Info::VERSION][$productHost] ?? \Modules\Hrm\Support\Catalog::VERSION }}<br>Tüm hakları saklıdır. © {{ date('Y') }} | Webtymize Digital
                 @else
                     © {{ date('Y') }} Webtymize. Tüm hakları saklıdır.
                 @endif

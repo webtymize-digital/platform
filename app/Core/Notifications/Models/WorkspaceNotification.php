@@ -23,7 +23,7 @@ class WorkspaceNotification extends DatabaseNotification
      */
     public function scopeForProductHost(Builder $query, ?string $host): Builder
     {
-        $namespaces = ['hrm' => 'Modules\\Hrm\\Notifications\\', 'projects' => 'Modules\\Projects\\Notifications\\'];
+        $namespaces = ['hrm' => 'Modules\\Hrm\\Notifications\\', 'projects' => 'Modules\\Projects\\Notifications\\', 'crm' => 'Modules\\Crm\\Notifications\\'];
 
         if ($host === null || ! isset($namespaces[$host])) {
             return $query;
