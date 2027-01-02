@@ -239,6 +239,19 @@ class TaskController
         return $this->respond($request, $task);
     }
 
+    /** Yorumu yalnızca yazarı düzenler (başkasının sözü değiştirilmez). */
+    public function updateComment(Request $request, int $comment): View|RedirectResponse
+    {
+        $c = ProjectComment::findOrFail($comment);
+        $task = $this->loadTask($c->task_id, 'work');
+        abort_unless($c->membership_id !== null && $c->membership_id === $this->access()->membershipId(), 403);
+        $data = $request->validate(['body' => ['required', 'string', 'max:5000']]);
+        $c->update(['body' => $data['body']]);
+        ProjectActivity::log($task->project_id, $task, 'comment.edited', 'Yorumu düzenledi');
+
+        return $this->respond($request, $task);
+    }
+
     public function destroyComment(Request $request, int $comment): View|RedirectResponse
     {
         $c = ProjectComment::findOrFail($comment);

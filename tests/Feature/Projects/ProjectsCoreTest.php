@@ -314,9 +314,9 @@ class ProjectsCoreTest extends TestCase
         $this->as('uye')->get($this->url($base))->assertOk()->assertDontSee('/duzenle')->assertDontSee('/otomasyon')->assertDontSee('Arşivle');
         $this->as('yonetici')->get($this->url($base))->assertOk()->assertSee('/duzenle')->assertSee('/otomasyon')->assertSee('Arşivle');
 
-        // Pano: sütun menüsü ve pano ayarları yalnızca panel yöneticisinde
-        $this->as('uye')->get($this->url($base.'/pano/'.$board->id))->assertOk()->assertDontSee('Sütun ayarları')->assertDontSee('Pano Ayarları');
-        $this->as('yonetici')->get($this->url($base.'/pano/'.$board->id))->assertOk()->assertSee('Sütun ayarları')->assertSee('Sütuna yeni görev ekle');
+        // Pano: sütunu gizleme herkese açık; sütun yönetimi (yeni görev, ad, silme) yalnızca panel yöneticisinde; pano ayarları kutusu yok
+        $this->as('uye')->get($this->url($base.'/pano/'.$board->id))->assertOk()->assertDontSee('Sütuna yeni görev ekle')->assertDontSee('Sütunu Sil')->assertDontSee('Pano Ayarları');
+        $this->as('yonetici')->get($this->url($base.'/pano/'.$board->id))->assertOk()->assertSee('Sütun ayarları')->assertSee('Sütuna yeni görev ekle')->assertDontSee('Pano Ayarları');
     }
 
     public function test_proje_bilgisi_sade_duzenle_sayfasinda_panolar_sutunlar_ekip_ve_silme_var(): void
@@ -446,5 +446,40 @@ class ProjectsCoreTest extends TestCase
         $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
 
         $this->as('yonetici')->get($this->url('/projeler/p/'.$project->id.'/pano/'.$board->id))->assertOk()->assertDontSee('pjPanelWide', false);
+    }
+
+    public function test_yorumu_yalnizca_yazari_duzenler_ve_panelde_duzenle_dugmesi_vardir(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+        $task = ProjectTask::create(['project_id' => $project->id, 'board_id' => $board->id, 'column_id' => $board->columns()->first()->id, 'title' => 'Yorumlu', 'priority' => 'normal', 'position' => 1]);
+        $this->as('uye')->post($this->url('/projeler/gorev/'.$task->id.'/yorum'), ['body' => 'İlk söz'])->assertRedirect();
+        $this->inA();
+        $comment = ProjectComment::where('task_id', $task->id)->firstOrFail();
+        $ajax = ['X-Requested-With' => 'XMLHttpRequest'];
+
+        $this->as('uye')->withHeaders($ajax)->get($this->url('/projeler/gorev/'.$task->id))->assertOk()->assertSee('Düzenle')->assertSee('projeler/yorum/'.$comment->id, false);
+        $this->as('yonetici')->withHeaders($ajax)->get($this->url('/projeler/gorev/'.$task->id))->assertOk()->assertDontSee('data-edit', false);
+
+        $this->as('yonetici')->put($this->url('/projeler/yorum/'.$comment->id), ['body' => 'Başkası'])->assertForbidden();
+        $this->as('gorur')->put($this->url('/projeler/yorum/'.$comment->id), ['body' => 'Görüntüleyici'])->assertForbidden();
+        $this->as('uye')->put($this->url('/projeler/yorum/'.$comment->id), ['body' => ''])->assertSessionHasErrors('body');
+        // withHeaders kalıcıdır: istek ajax sayılır ve panel döner
+        $this->as('uye')->put($this->url('/projeler/yorum/'.$comment->id), ['body' => 'Düzeltilmiş söz'])->assertOk();
+        $this->inA();
+        $this->assertSame('Düzeltilmiş söz', $comment->fresh()->body);
+    }
+
+    public function test_pano_ayarlari_kutusu_yok_sutun_menusu_herkese_gizle_sunar(): void
+    {
+        $project = $this->makeProject();
+        $this->inA();
+        $board = ProjectBoard::where('project_id', $project->id)->firstOrFail();
+        $url = $this->url('/projeler/p/'.$project->id.'/pano/'.$board->id);
+
+        $this->as('yonetici')->get($url)->assertOk()->assertDontSee('Pano Ayarları')->assertSee('data-colhide', false)->assertSee('Sütuna yeni görev ekle');
+        $this->as('uye')->get($url)->assertOk()->assertSee('data-colhide', false)->assertDontSee('Sütuna yeni görev ekle')->assertDontSee('Sütunu Sil');
+        $this->as('gorur')->get($url)->assertOk()->assertSee('data-colhide', false);
     }
 }

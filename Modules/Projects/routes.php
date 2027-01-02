@@ -85,6 +85,7 @@ Route::prefix('gorev/{task}')->whereNumber('task')->group(function () {
 });
 Route::post('/alt-gorev/{subtask}/degistir', [TaskController::class, 'toggleSubtask'])->whereNumber('subtask')->name('subtasks.toggle');
 Route::delete('/alt-gorev/{subtask}', [TaskController::class, 'destroySubtask'])->whereNumber('subtask')->name('subtasks.destroy');
+Route::put('/yorum/{comment}', [TaskController::class, 'updateComment'])->whereNumber('comment')->name('comments.update');
 Route::delete('/yorum/{comment}', [TaskController::class, 'destroyComment'])->whereNumber('comment')->name('comments.destroy');
 
 // Kanboard aktarımı (yalnızca sistem yöneticisi)

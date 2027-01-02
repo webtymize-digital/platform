@@ -69,13 +69,25 @@
 
 <h3 style="margin:24px 0 8px;">Yorumlar</h3>
 @forelse ($task->comments as $c)
-    <div style="background:#f6f6fb;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
-        <div style="display:flex;gap:8px;font-size:13px;"><b>{{ $c->author?->user?->name ?? $c->legacy_author ?? 'Kanboard' }}</b><span class="muted">{{ $c->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</span>
-            @if ($c->membership_id === $myId || $canManage)
-                <form method="POST" action="{{ route('projects.comments.destroy', $c->id) }}" style="margin:0 0 0 auto;" data-confirm="Yorum silinsin mi?">@csrf @method('DELETE')<button class="btn danger small" type="submit">Sil</button></form>
-            @endif
+    <div data-comment style="background:#f6f6fb;border-radius:12px;padding:10px 12px;margin-bottom:8px;">
+        <div style="display:flex;gap:8px;font-size:13px;align-items:center;"><b>{{ $c->author?->user?->name ?? $c->legacy_author ?? 'Kanboard' }}</b><span class="muted">{{ $c->created_at?->timezone('Europe/Istanbul')->format('d.m.Y H:i') }}</span>
+            <span style="margin:0 0 0 auto;display:flex;gap:6px;">
+                @if ($canWork && $c->membership_id !== null && $c->membership_id === $myId)
+                    <button type="button" class="btn ghost small" onclick="var w=this.closest('[data-comment]');w.querySelector('[data-view]').hidden=true;w.querySelector('[data-edit]').hidden=false;">Düzenle</button>
+                @endif
+                @if ($c->membership_id === $myId || $canManage)
+                    <form method="POST" action="{{ route('projects.comments.destroy', $c->id) }}" style="margin:0;" data-confirm="Yorum silinsin mi?">@csrf @method('DELETE')<button class="btn danger small" type="submit">Sil</button></form>
+                @endif
+            </span>
         </div>
-        <div style="white-space:pre-line;margin-top:4px;">{{ $c->body }}</div>
+        <div data-view style="white-space:pre-line;margin-top:4px;">{{ $c->body }}</div>
+        @if ($canWork && $c->membership_id !== null && $c->membership_id === $myId)
+            <form data-edit hidden method="POST" action="{{ route('projects.comments.update', $c->id) }}" style="margin-top:6px;">@csrf @method('PUT')
+                <textarea name="body" rows="3" required maxlength="5000" style="width:100%;">{{ $c->body }}</textarea>
+                <button class="btn small" type="submit">Kaydet</button>
+                <button class="btn ghost small" type="button" onclick="var w=this.closest('[data-comment]');w.querySelector('[data-edit]').hidden=true;w.querySelector('[data-view]').hidden=false;">Vazgeç</button>
+            </form>
+        @endif
     </div>
 @empty
     <p class="muted">Henüz yorum yok.</p>

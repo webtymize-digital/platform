@@ -22,6 +22,12 @@
         .kb-menu { position: absolute; right: 0; top: 24px; z-index: 5; background: #fff; border-radius: 12px; box-shadow: 0 8px 28px rgba(20,20,43,.18); padding: 12px; width: 250px; }
         .kb-menu form { margin-bottom: 10px; } .kb-menu label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
         .kb-menu input[type=text], .kb-menu input[type=number], .kb-menu select { width: 100%; padding: 6px 8px; border: 1px solid #d6d6dc; border-radius: 8px; font-size: 13px; box-sizing: border-box; }
+        .kb-col.collapsed { flex: 0 0 56px; width: 56px; padding: 12px 6px; }
+        .kb-col.collapsed header { flex-direction: column; align-items: center; padding: 2px 0 8px; }
+        .kb-col.collapsed header details { order: -1; }
+        .kb-col.collapsed header b { flex: 0 1 auto; writing-mode: vertical-rl; white-space: nowrap; max-height: 55vh; overflow: hidden; text-overflow: ellipsis; }
+        .kb-col.collapsed [data-list], .kb-col.collapsed .kb-add { display: none; }
+        .kb-col.collapsed .kb-menu { left: 0; right: auto; }
         .kb-list { overflow-y: auto; min-height: 30px; display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; }
         .kb-card { background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 2px rgba(20,20,43,.08); cursor: pointer; border-left: 4px solid transparent; }
         .kb-card[draggable=true] { cursor: grab; }
@@ -69,10 +75,11 @@
                 <header>
                     <b>{{ $col->name }}</b>
                     <span class="cnt {{ $full ? 'full' : '' }}">{{ $list->count() }}@if ($col->wip_limit !== null) / {{ $col->wip_limit }}@endif</span>
-                    @if ($canManage)
-                        <details>
-                            <summary title="Sütun ayarları">⋯</summary>
-                            <div class="kb-menu">
+                    <details>
+                        <summary title="Sütun ayarları">⋯</summary>
+                        <div class="kb-menu">
+                            <button type="button" class="btn ghost small kb-menu-item" data-colhide="{{ $col->id }}"><span data-hidelabel>Sütunu gizle</span></button>
+                            @if ($canManage)
                                 <button type="button" class="btn ghost small kb-menu-item" data-newtask="{{ $col->id }}">+ Sütuna yeni görev ekle</button>
                                 <form method="POST" action="{{ route('projects.columns.update', $col->id) }}">@csrf @method('PUT')
                                     <label>Ad<input type="text" name="name" value="{{ $col->name }}" required maxlength="80"></label>
@@ -91,9 +98,9 @@
                                     @endif
                                     <button class="btn danger small" type="submit">Sütunu Sil</button>
                                 </form>
-                            </div>
-                        </details>
-                    @endif
+                            @endif
+                        </div>
+                    </details>
                 </header>
                 <div class="kb-list" data-list>
                     @foreach ($list as $t)
@@ -127,19 +134,6 @@
             </div>
         @endif
     </div>
-
-    @if ($canManage)
-        <div class="card" style="margin-top: 14px;">
-            <h2>Pano Ayarları</h2>
-            <form method="POST" action="{{ route('projects.boards.update', $board->id) }}" class="pj-inline" style="display:flex;">@csrf @method('PUT')
-                <input type="text" name="name" value="{{ $board->name }}" required maxlength="120">
-                <button class="btn small" type="submit">Adı Kaydet</button>
-            </form>
-            @if ($boards->count() > 1)
-                <form method="POST" action="{{ route('projects.boards.destroy', $board->id) }}" style="margin-top:10px;" onsubmit="return confirm('Pano ve üzerindeki tüm görevler silinecek. Emin misiniz?')">@csrf @method('DELETE')<button class="btn danger small" type="submit">Panoyu Sil</button></form>
-            @endif
-        </div>
-    @endif
 
     <div id="pPanelBack"></div>
     <aside id="pPanel" aria-label="Görev ayrıntısı"><div class="pp" id="pPanelBody"></div></aside>
@@ -195,9 +189,23 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('open')) close(); });
 
         kb.addEventListener('click', function (e) {
+            var hide = e.target.closest('[data-colhide]');
+            if (hide) {
+                var hc = hide.closest('.kb-col'), on = !hc.classList.contains('collapsed'), hid = parseInt(hc.dataset.column, 10);
+                var list = loadCollapsed().filter(function (x) { return x !== hid; }); if (on) list.push(hid);
+                saveCollapsed(list); applyCollapsed(hc, on);
+                var hd = hide.closest('details'); if (hd) hd.removeAttribute('open');
+                return;
+            }
             var add = e.target.closest('[data-newtask]'); if (add) { openNew(add.dataset.newtask); return; }
             var card = e.target.closest('.kb-card'); if (card) open(card.dataset.task);
         });
+        // Gizlenen sütunlar bu tarayıcıda, bu pano için hatırlanır (yalnızca görünüm; sütun ve görevler silinmez)
+        var colKey = 'pjCollapsed:{{ $board->id }}';
+        function loadCollapsed() { try { return JSON.parse(localStorage.getItem(colKey) || '[]'); } catch (e) { return []; } }
+        function saveCollapsed(a) { try { localStorage.setItem(colKey, JSON.stringify(a)); } catch (e) {} }
+        function applyCollapsed(col, on) { col.classList.toggle('collapsed', on); var l = col.querySelector('[data-hidelabel]'); if (l) l.textContent = on ? 'Sütunu göster' : 'Sütunu gizle'; }
+        (function () { var saved = loadCollapsed(); document.querySelectorAll('.kb-col').forEach(function (c) { applyCollapsed(c, saved.indexOf(parseInt(c.dataset.column, 10)) !== -1); }); })();
         // Sütun menüsü: menünün dışına tıklayınca ya da Esc ile kapanır
         document.addEventListener('click', function (e) {
             document.querySelectorAll('.kb-col header details[open]').forEach(function (d) { if (!d.contains(e.target)) d.removeAttribute('open'); });
@@ -212,14 +220,14 @@
             kb.addEventListener('dragstart', function (e) { var c = e.target.closest('.kb-card'); if (!c) return; dragging = c; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', c.dataset.task); } catch (x) {} });
             kb.addEventListener('dragend', function () { if (dragging) dragging.classList.remove('dragging'); document.querySelectorAll('.kb-col.over').forEach(function (c) { c.classList.remove('over'); }); dragging = null; });
             kb.addEventListener('dragover', function (e) {
-                var col = e.target.closest('.kb-col'); if (!col || !dragging) return;
+                var col = e.target.closest('.kb-col'); if (!col || !dragging || col.classList.contains('collapsed')) return;
                 e.preventDefault(); document.querySelectorAll('.kb-col.over').forEach(function (c) { if (c !== col) c.classList.remove('over'); }); col.classList.add('over');
                 var list = col.querySelector('[data-list]'), after = null;
                 Array.prototype.some.call(list.querySelectorAll('.kb-card:not(.dragging)'), function (c) { var r = c.getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { after = c; return true; } });
                 after ? list.insertBefore(dragging, after) : list.appendChild(dragging);
             });
             kb.addEventListener('drop', function (e) {
-                var col = e.target.closest('.kb-col'); if (!col || !dragging) return; e.preventDefault();
+                var col = e.target.closest('.kb-col'); if (!col || !dragging || col.classList.contains('collapsed')) return; e.preventDefault();
                 var next = dragging.nextElementSibling, fd = new FormData();
                 fd.append('column_id', col.dataset.column); if (next && next.dataset.task) fd.append('before_id', next.dataset.task);
                 fetch(moveUrl + dragging.dataset.task + '/tasi', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf }, credentials: 'same-origin' })
