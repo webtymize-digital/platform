@@ -5,4 +5,5 @@
     <a class="btn {{ str_starts_with((string) $navRoute, 'crm.fields') ? 'accent' : 'ghost' }}" href="{{ route('crm.fields.index') }}">Alanlar</a>
     <a class="btn {{ str_starts_with((string) $navRoute, 'crm.templates') ? 'accent' : 'ghost' }}" href="{{ route('crm.templates.index') }}">E-posta şablonları</a>
     <a class="btn {{ str_starts_with((string) $navRoute, 'crm.labels') ? 'accent' : 'ghost' }}" href="{{ route('crm.labels.index') }}">Etiketler</a>
+    <a class="btn {{ str_starts_with((string) $navRoute, 'crm.import') ? 'accent' : 'ghost' }}" href="{{ route('crm.import.index') }}">İçe aktarma</a>
 </div>

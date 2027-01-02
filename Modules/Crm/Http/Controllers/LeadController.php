@@ -16,6 +16,7 @@ use Modules\Crm\Models\Opportunity;
 use Modules\Crm\Models\Pipeline;
 use Modules\Crm\Models\Stage;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Exporter;
 use Modules\Crm\Support\Notifier;
 use Modules\Crm\Support\CrmDefaults;
 use Modules\Crm\Support\FieldRules;
@@ -32,9 +33,27 @@ class LeadController
         $q = trim((string) $request->query('q', ''));
         $archived = $request->query('arsiv') === '1';
         $durum = (string) $request->query('durum', '');
+
+        $query = $this->filtered($request)->with(['source:id,name', 'status:id,name', 'owner.user:id,name']);
+
+        return view('crm::leads.index', [
+            'leads' => $query->paginate(25)->withQueryString(),
+            'q' => $q, 'archived' => $archived, 'durum' => $durum,
+            'statuses' => $this->options(CrmOption::TYPE_LEAD_STATUS), 'sources' => $this->options(CrmOption::TYPE_LEAD_SOURCE),
+            'owners' => $this->access->isAdmin() ? $this->access->assignableMemberships() : collect(),
+            'canWrite' => $this->access->canWrite(),
+        ]);
+    }
+
+    /** Liste filtrelerini uygular; liste sayfası ve dışa aktarma aynı sorguyu kullanır. */
+    private function filtered(Request $request): \Illuminate\Database\Eloquent\Builder
+    {
+        $q = trim((string) $request->query('q', ''));
+        $archived = $request->query('arsiv') === '1';
+        $durum = (string) $request->query('durum', '');
         $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
-        $query = $this->access->scope(Lead::query())->with(['source:id,name', 'status:id,name', 'owner.user:id,name'])
+        $query = $this->access->scope(Lead::query())
             ->when($archived, fn ($x) => $x->whereNotNull('archived_at'), fn ($x) => $x->whereNull('archived_at'))
             ->when($durum === 'cevrilen', fn ($x) => $x->whereNotNull('converted_at'))
             ->when($durum === '' , fn ($x) => $x->whereNull('converted_at'))
@@ -46,13 +65,12 @@ class LeadController
             ->orderByDesc('id');
         $this->commonFilters($query, $request);
 
-        return view('crm::leads.index', [
-            'leads' => $query->paginate(25)->withQueryString(),
-            'q' => $q, 'archived' => $archived, 'durum' => $durum,
-            'statuses' => $this->options(CrmOption::TYPE_LEAD_STATUS), 'sources' => $this->options(CrmOption::TYPE_LEAD_SOURCE),
-            'owners' => $this->access->isAdmin() ? $this->access->assignableMemberships() : collect(),
-            'canWrite' => $this->access->canWrite(),
-        ]);
+        return $query;
+    }
+
+    public function export(Request $request)
+    {
+        return app(Exporter::class)->download('leads', $this->filtered($request), $request);
     }
 
     public function create(): View

@@ -33,10 +33,18 @@
         'firsat' => '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
         'kisiler' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
         'raporlar' => '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+        'duyuru' => '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
         'pano' => '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M8 7v7"/><path d="M12 7v4"/><path d="M16 7v9"/>',
     ];
 
     $sBadges = [];
+    try {
+        $sUnread = \Modules\Crm\Models\Announcement::live()->whereNotIn('id', \Modules\Crm\Models\AnnouncementRead::where('membership_id', app(\Modules\Crm\Support\CrmAccess::class)->membershipId())->select('announcement_id'))->count();
+        if ($sUnread > 0) {
+            $sBadges['duyuru'] = [$sUnread];
+        }
+    } catch (\Throwable) {
+    }
     $sItem = fn (string $label, string $url, string $icon, bool $active) => compact('label', 'url', 'icon', 'active');
     $sMenu = [];
     $sMenu[''] = [
@@ -47,6 +55,7 @@
         $sItem('Fırsatlar', route('crm.opportunities.index'), 'firsat', request()->routeIs('crm.opportunities.*')),
         $sItem('Görevler', route('crm.tasks.index'), 'gorevlerim', request()->routeIs('crm.tasks.*')),
         $sItem('Aktiviteler', route('crm.activities.index'), 'takvim', request()->routeIs('crm.activities.*')),
+        $sItem('Duyurular', route('crm.announcements.index'), 'duyuru', request()->routeIs('crm.announcements.*')),
     ];
     if ($canMembers) {
         $sMenu['Yönetim'][] = $sItem('Raporlar', route('crm.reports.index'), 'raporlar', request()->routeIs('crm.reports.*'));

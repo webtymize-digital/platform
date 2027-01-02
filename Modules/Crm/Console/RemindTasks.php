@@ -43,6 +43,14 @@ class RemindTasks extends Command
                     $task->forceFill(['reminded_at' => now()])->save();
                     $sent++;
                 });
+
+            // Yayın zamanı gelen duyurular (her duyuru bir kez)
+            \Modules\Crm\Models\Announcement::live()->whereNull('notified_at')->orderBy('id')->limit(50)->get()
+                ->each(function (\Modules\Crm\Models\Announcement $a) use ($notifier, &$sent) {
+                    $a->forceFill(['notified_at' => now()])->save();
+                    $notifier->announced($a, $a->created_by_membership_id);
+                    $sent++;
+                });
         });
 
         $this->info("{$sent} hatırlatma gönderildi.");

@@ -68,12 +68,27 @@ class Notifier
             'Kayıtta değişiklik', Related::label($type).': '.Related::name($type, $record).' — '.$what, $this->recordPath($type, $record->id));
     }
 
+    /** Yeni duyuru: bütün CRM kullanıcılarına (yayınlayan hariç); uygulama içi her zaman, e-posta kişinin tercihine göre. */
+    public function announced(\Modules\Crm\Models\Announcement $a, ?int $actorMembershipId): int
+    {
+        $sent = 0;
+        foreach (app(CrmAccess::class)->assignableMemberships() as $m) {
+            if ($m->id === $actorMembershipId) {
+                continue;
+            }
+            $this->send($m->id, $actorMembershipId, null, 'Yeni duyuru', $a->title, '/crm/duyurular/'.$a->id);
+            $sent++;
+        }
+
+        return $sent;
+    }
+
     private function recordPath(string $type, int $id): string
     {
         return '/crm/'.['company' => 'sirketler', 'contact' => 'kisiler', 'lead' => 'potansiyeller', 'opportunity' => 'firsatlar'][$type].'/'.$id;
     }
 
-    private function send(int $membershipId, ?int $actorMembershipId, string $pref, string $title, string $body, string $path): void
+    private function send(int $membershipId, ?int $actorMembershipId, ?string $pref, string $title, string $body, string $path): void
     {
         if ($actorMembershipId !== null && $membershipId === $actorMembershipId) {
             return;
@@ -85,7 +100,7 @@ class Notifier
                 return;
             }
             $prefs = UserPreference::forMembership($membershipId);
-            if (! $prefs->{$pref}) {
+            if ($pref !== null && ! $prefs->{$pref}) {
                 return;
             }
             $membership->user->notify(new CrmNotification($organization, $title, $body, $path, (bool) $prefs->notify_mail));

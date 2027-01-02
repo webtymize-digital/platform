@@ -30,6 +30,7 @@ class HomeController
         $myTasks = fn () => $this->access->scope(Task::query())->where('owner_membership_id', $this->access->membershipId())->where('status', '!=', 'done');
 
         return view('crm::home', [
+            'announcements' => \Modules\Crm\Models\Announcement::live()->orderByDesc('publish_at')->limit(3)->get(['id', 'title', 'publish_at']),
             'upcomingTasks' => $myTasks()->whereNotNull('due_at')->where('due_at', '>=', now())->where('due_at', '<=', now()->addDays(7))->orderBy('due_at')->limit(6)->get(),
             'overdueTasks' => $myTasks()->whereNotNull('due_at')->where('due_at', '<', now())->orderBy('due_at')->limit(6)->get(),
             'recentActivities' => Related::visibleActivities(Activity::query(), $this->access)->with('author.user:id,name')->orderByDesc('occurred_at')->orderByDesc('id')->limit(8)->get(),

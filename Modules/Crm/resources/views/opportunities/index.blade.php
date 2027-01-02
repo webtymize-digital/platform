@@ -16,7 +16,7 @@
     </style>
     <div class="head">
         <h1>Fırsatlar</h1>
-        @if ($canWrite && ! $archived)<a class="btn accent" href="{{ route('crm.opportunities.create', ['hat' => $pipeline?->id]) }}">Yeni Fırsat</a>@endif
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">@include('crm::partials.io-buttons', ['entity' => 'opportunities', 'canWrite' => $canWrite]) @if ($canWrite && ! $archived)<a class="btn accent" href="{{ route('crm.opportunities.create', ['hat' => $pipeline?->id]) }}">Yeni Fırsat</a>@endif</div>
     </div>
 
     <form method="GET" class="cr-toolbar">

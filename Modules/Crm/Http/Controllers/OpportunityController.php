@@ -15,6 +15,7 @@ use Modules\Crm\Models\Opportunity;
 use Modules\Crm\Models\Pipeline;
 use Modules\Crm\Models\Stage;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Exporter;
 use Modules\Crm\Support\Notifier;
 use Modules\Crm\Support\CrmDefaults;
 use Modules\Crm\Support\FieldRules;
@@ -39,14 +40,7 @@ class OpportunityController
         $pipelines = Pipeline::with('stages')->orderBy('position')->orderBy('id')->get();
         $pipeline = $pipelines->firstWhere('id', (int) $request->query('hat')) ?? $pipelines->firstWhere('is_default', true) ?? $pipelines->first();
 
-        $query = $this->access->scope(Opportunity::query())->with(['stage:id,name,kind', 'company:id,name', 'contact:id,first_name,last_name', 'owner.user:id,name'])
-            ->where('pipeline_id', $pipeline?->id)
-            ->when($archived, fn ($x) => $x->whereNotNull('archived_at'), fn ($x) => $x->whereNull('archived_at'))
-            ->when($q !== '', fn ($x) => $x->where('name', $op, $this->like($q)))
-            ->when($request->filled('sorumlu') && $this->access->isAdmin(), fn ($x) => $x->where('owner_membership_id', (int) $request->query('sorumlu')))
-            ->when(! $board && $request->filled('asama'), fn ($x) => $x->where('stage_id', (int) $request->query('asama')))
-            ->orderByDesc('id');
-        $this->commonFilters($query, $request, false); // fırsatlarda etiket yok
+        $query = $this->filtered($request, $pipeline?->id, $board)->with(['stage:id,name,kind', 'company:id,name', 'contact:id,first_name,last_name', 'owner.user:id,name']);
 
         $data = [
             'pipelines' => $pipelines, 'pipeline' => $pipeline, 'q' => $q, 'archived' => $archived, 'board' => $board,
@@ -62,6 +56,34 @@ class OpportunityController
         }
 
         return view('crm::opportunities.index', $data);
+    }
+
+    /** Liste filtrelerini uygular; liste sayfası ve dışa aktarma aynı sorguyu kullanır. */
+    private function filtered(Request $request, ?int $pipelineId, bool $board): \Illuminate\Database\Eloquent\Builder
+    {
+        $q = trim((string) $request->query('q', ''));
+        $archived = $request->query('arsiv') === '1';
+        $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        $query = $this->access->scope(Opportunity::query())
+            ->where('pipeline_id', $pipelineId)
+            ->when($archived, fn ($x) => $x->whereNotNull('archived_at'), fn ($x) => $x->whereNull('archived_at'))
+            ->when($q !== '', fn ($x) => $x->where('name', $op, $this->like($q)))
+            ->when($request->filled('sorumlu') && $this->access->isAdmin(), fn ($x) => $x->where('owner_membership_id', (int) $request->query('sorumlu')))
+            ->when(! $board && $request->filled('asama'), fn ($x) => $x->where('stage_id', (int) $request->query('asama')))
+            ->orderByDesc('id');
+        $this->commonFilters($query, $request, false); // fırsatlarda etiket yok
+
+        return $query;
+    }
+
+    public function export(Request $request)
+    {
+        CrmDefaults::ensure();
+        $pipelines = Pipeline::orderBy('position')->orderBy('id')->get();
+        $pipeline = $pipelines->firstWhere('id', (int) $request->query('hat')) ?? $pipelines->firstWhere('is_default', true) ?? $pipelines->first();
+
+        return app(Exporter::class)->download('opportunities', $this->filtered($request, $pipeline?->id, false), $request);
     }
 
     public function create(Request $request): View

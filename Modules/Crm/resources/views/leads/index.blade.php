@@ -5,7 +5,7 @@
 @section('crm')
     <div class="head">
         <h1>Potansiyeller</h1>
-        @if ($canWrite && ! $archived)<a class="btn accent" href="{{ route('crm.leads.create') }}">Yeni Potansiyel</a>@endif
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">@include('crm::partials.io-buttons', ['entity' => 'leads', 'canWrite' => $canWrite]) @if ($canWrite && ! $archived)<a class="btn accent" href="{{ route('crm.leads.create') }}">Yeni Potansiyel</a>@endif</div>
     </div>
 
     <form method="GET" class="cr-toolbar">

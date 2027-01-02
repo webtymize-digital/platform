@@ -11,6 +11,7 @@ use Modules\Crm\Http\Controllers\Concerns\PreparesRecords;
 use Modules\Crm\Models\Company;
 use Modules\Crm\Models\Contact;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Exporter;
 use Modules\Crm\Support\Notifier;
 
 class ContactController
@@ -23,9 +24,26 @@ class ContactController
     {
         $q = trim((string) $request->query('q', ''));
         $archived = $request->query('arsiv') === '1';
+
+        $query = $this->filtered($request)->with(['company:id,name', 'owner.user:id,name']);
+
+        return view('crm::contacts.index', [
+            'contacts' => $query->paginate(25)->withQueryString(),
+            'q' => $q, 'archived' => $archived,
+            'companies' => $this->access->scope(Company::query())->whereNull('archived_at')->orderBy('name')->get(['id', 'name']),
+            'owners' => $this->access->isAdmin() ? $this->access->assignableMemberships() : collect(),
+            'canWrite' => $this->access->canWrite(),
+        ]);
+    }
+
+    /** Liste filtrelerini uygular; liste sayfası ve dışa aktarma aynı sorguyu kullanır. */
+    private function filtered(Request $request): \Illuminate\Database\Eloquent\Builder
+    {
+        $q = trim((string) $request->query('q', ''));
+        $archived = $request->query('arsiv') === '1';
         $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
-        $query = $this->access->scope(Contact::query())->with(['company:id,name', 'owner.user:id,name'])
+        $query = $this->access->scope(Contact::query())
             ->when($archived, fn ($x) => $x->whereNotNull('archived_at'), fn ($x) => $x->whereNull('archived_at'))
             ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('first_name', $op, $this->like($q))->orWhere('last_name', $op, $this->like($q))
                 ->orWhere('email', $op, $this->like($q))->orWhere('phone', $op, $this->like($q))))
@@ -40,13 +58,12 @@ class ContactController
             default => $query->orderBy('first_name')->orderBy('last_name'),
         };
 
-        return view('crm::contacts.index', [
-            'contacts' => $query->paginate(25)->withQueryString(),
-            'q' => $q, 'archived' => $archived,
-            'companies' => $this->access->scope(Company::query())->whereNull('archived_at')->orderBy('name')->get(['id', 'name']),
-            'owners' => $this->access->isAdmin() ? $this->access->assignableMemberships() : collect(),
-            'canWrite' => $this->access->canWrite(),
-        ]);
+        return $query;
+    }
+
+    public function export(Request $request)
+    {
+        return app(Exporter::class)->download('contacts', $this->filtered($request), $request);
     }
 
     public function create(Request $request): View

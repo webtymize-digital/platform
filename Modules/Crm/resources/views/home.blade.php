@@ -69,6 +69,17 @@
             @endforelse
         </div>
     </div>
+    @if ($announcements->isNotEmpty())
+        <div class="card">
+            <h2>Son Duyurular <a href="{{ route('crm.announcements.index') }}" style="font-size:13px;font-weight:400;">Tümü</a></h2>
+            @foreach ($announcements as $a)
+                <div style="padding:8px 0;border-bottom:1px solid #f0f0f5;display:flex;gap:10px;flex-wrap:wrap;">
+                    <a class="cr-name" href="{{ route('crm.announcements.show', $a->id) }}" style="flex:1 1 220px;">{{ $a->title }}</a>
+                    <span class="muted" style="font-size:13px;">{{ $a->publish_at->timezone('Europe/Istanbul')->format('d.m.Y') }}</span>
+                </div>
+            @endforeach
+        </div>
+    @endif
     <div class="card">
         <h2>Son Eklenen Şirketler</h2>
         @forelse ($recentCompanies as $c)

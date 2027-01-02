@@ -11,6 +11,7 @@ use Modules\Crm\Http\Controllers\Concerns\PreparesRecords;
 use Modules\Crm\Models\Company;
 use Modules\Crm\Models\CrmOption;
 use Modules\Crm\Support\CrmAccess;
+use Modules\Crm\Support\Exporter;
 use Modules\Crm\Support\Notifier;
 
 class CompanyController
@@ -25,10 +26,27 @@ class CompanyController
     {
         $q = trim((string) $request->query('q', ''));
         $archived = $request->query('arsiv') === '1';
+
+        $query = $this->filtered($request)->with(['category:id,name', 'sector:id,name', 'owner.user:id,name'])->withCount('contacts');
+
+        return view('crm::companies.index', [
+            'companies' => $query->paginate(25)->withQueryString(),
+            'q' => $q, 'archived' => $archived, 'sorts' => self::SORTS,
+            'categories' => CrmOption::where('type', CrmOption::TYPE_COMPANY_CATEGORY)->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
+            'sectors' => CrmOption::where('type', CrmOption::TYPE_SECTOR)->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
+            'owners' => $this->access->isAdmin() ? $this->access->assignableMemberships() : collect(),
+            'canWrite' => $this->access->canWrite(),
+        ]);
+    }
+
+    /** Liste filtrelerini uygular; liste sayfası ve dışa aktarma aynı sorguyu kullanır. */
+    private function filtered(Request $request): \Illuminate\Database\Eloquent\Builder
+    {
+        $q = trim((string) $request->query('q', ''));
+        $archived = $request->query('arsiv') === '1';
         $op = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
-        $query = $this->access->scope(Company::query())->with(['category:id,name', 'sector:id,name', 'owner.user:id,name'])
-            ->withCount('contacts')
+        $query = $this->access->scope(Company::query())
             ->when($archived, fn ($x) => $x->whereNotNull('archived_at'), fn ($x) => $x->whereNull('archived_at'))
             ->when($q !== '', fn ($x) => $x->where(fn ($w) => $w->where('name', $op, $this->like($q))
                 ->orWhere('email', $op, $this->like($q))->orWhere('phone', $op, $this->like($q))->orWhere('website', $op, $this->like($q))))
@@ -44,14 +62,13 @@ class CompanyController
             default => $query->orderBy('name'),
         };
 
-        return view('crm::companies.index', [
-            'companies' => $query->paginate(25)->withQueryString(),
-            'q' => $q, 'archived' => $archived, 'sorts' => self::SORTS,
-            'categories' => CrmOption::where('type', CrmOption::TYPE_COMPANY_CATEGORY)->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
-            'sectors' => CrmOption::where('type', CrmOption::TYPE_SECTOR)->where('is_active', true)->orderBy('position')->orderBy('name')->get(),
-            'owners' => $this->access->isAdmin() ? $this->access->assignableMemberships() : collect(),
-            'canWrite' => $this->access->canWrite(),
-        ]);
+        return $query;
+    }
+
+    /** Listedeki filtrelere göre CSV / Excel dışa aktarma. */
+    public function export(Request $request)
+    {
+        return app(Exporter::class)->download('companies', $this->filtered($request), $request);
     }
 
     public function create(): View

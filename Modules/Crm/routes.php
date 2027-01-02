@@ -2,12 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Crm\Http\Controllers\ActivityController;
+use Modules\Crm\Http\Controllers\AnnouncementController;
 use Modules\Crm\Http\Controllers\CompanyController;
 use Modules\Crm\Http\Controllers\ContactController;
 use Modules\Crm\Http\Controllers\EmailController;
 use Modules\Crm\Http\Controllers\EmailTemplateController;
 use Modules\Crm\Http\Controllers\FieldRuleController;
 use Modules\Crm\Http\Controllers\HomeController;
+use Modules\Crm\Http\Controllers\ImportController;
 use Modules\Crm\Http\Controllers\LabelController;
 use Modules\Crm\Http\Controllers\LeadController;
 use Modules\Crm\Http\Controllers\OpportunityController;
@@ -31,6 +33,7 @@ Route::get('/hizli-ara', QuickSearchController::class)->name('quicksearch');
 
 Route::prefix('sirketler')->group(function () {
     Route::get('/', [CompanyController::class, 'index'])->name('companies.index');
+    Route::get('/disa-aktar', [CompanyController::class, 'export'])->middleware('throttle:20,1')->name('companies.export');
     Route::get('/yeni', [CompanyController::class, 'create'])->name('companies.create');
     Route::post('/', [CompanyController::class, 'store'])->name('companies.store');
     Route::prefix('{company}')->whereNumber('company')->group(function () {
@@ -44,6 +47,7 @@ Route::prefix('sirketler')->group(function () {
 
 Route::prefix('kisiler')->group(function () {
     Route::get('/', [ContactController::class, 'index'])->name('contacts.index');
+    Route::get('/disa-aktar', [ContactController::class, 'export'])->middleware('throttle:20,1')->name('contacts.export');
     Route::get('/yeni', [ContactController::class, 'create'])->name('contacts.create');
     Route::post('/', [ContactController::class, 'store'])->name('contacts.store');
     Route::prefix('{contact}')->whereNumber('contact')->group(function () {
@@ -57,6 +61,7 @@ Route::prefix('kisiler')->group(function () {
 
 Route::prefix('potansiyeller')->group(function () {
     Route::get('/', [LeadController::class, 'index'])->name('leads.index');
+    Route::get('/disa-aktar', [LeadController::class, 'export'])->middleware('throttle:20,1')->name('leads.export');
     Route::get('/yeni', [LeadController::class, 'create'])->name('leads.create');
     Route::post('/', [LeadController::class, 'store'])->name('leads.store');
     Route::prefix('{lead}')->whereNumber('lead')->group(function () {
@@ -71,6 +76,7 @@ Route::prefix('potansiyeller')->group(function () {
 
 Route::prefix('firsatlar')->group(function () {
     Route::get('/', [OpportunityController::class, 'index'])->name('opportunities.index');
+    Route::get('/disa-aktar', [OpportunityController::class, 'export'])->middleware('throttle:20,1')->name('opportunities.export');
     Route::get('/yeni', [OpportunityController::class, 'create'])->name('opportunities.create');
     Route::post('/', [OpportunityController::class, 'store'])->name('opportunities.store');
     Route::prefix('{opportunity}')->whereNumber('opportunity')->group(function () {
@@ -137,4 +143,27 @@ Route::prefix('ayarlar')->group(function () {
     Route::post('/', [SettingsController::class, 'store'])->name('settings.store');
     Route::put('/{option}', [SettingsController::class, 'update'])->whereNumber('option')->name('settings.update');
     Route::delete('/{option}', [SettingsController::class, 'destroy'])->whereNumber('option')->name('settings.destroy');
+});
+
+Route::prefix('iceaktar')->group(function () {
+    Route::get('/', [ImportController::class, 'index'])->name('import.index');
+    Route::get('/sablon/{entity}', [ImportController::class, 'template'])->name('import.template');
+    Route::post('/', [ImportController::class, 'upload'])->middleware('throttle:10,1')->name('import.upload');
+    Route::get('/eslestir/{token}', [ImportController::class, 'map'])->name('import.map');
+    Route::post('/eslestir/{token}', [ImportController::class, 'run'])->middleware('throttle:10,1')->name('import.run');
+    Route::get('/rapor/{token}', [ImportController::class, 'report'])->name('import.report');
+});
+
+Route::prefix('duyurular')->group(function () {
+    Route::get('/', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/yonetim', [AnnouncementController::class, 'manage'])->name('announcements.manage');
+    Route::get('/yeni', [AnnouncementController::class, 'create'])->name('announcements.create');
+    Route::post('/', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::prefix('{id}')->whereNumber('id')->group(function () {
+        Route::get('/', [AnnouncementController::class, 'show'])->name('announcements.show');
+        Route::get('/gorsel', [AnnouncementController::class, 'image'])->name('announcements.image');
+        Route::get('/duzenle', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+        Route::put('/', [AnnouncementController::class, 'update'])->name('announcements.update');
+        Route::delete('/', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    });
 });
